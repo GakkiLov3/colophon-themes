@@ -27,7 +27,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
-    published: z.coerce.date(),
+    published: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     cover: z.string().default(""),
     link: z.string().optional(),
