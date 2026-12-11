@@ -1,4 +1,5 @@
 import profile from "./data/profile.json";
+import siteOptions from "./data/site.json";
 import type {
 	ExpressiveCodeConfig,
 	LicenseConfig,
@@ -18,7 +19,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: profile.tagline || "",
 	lang: "zh_CN",
 	themeColor: {
-		hue: 250,
+		hue: siteOptions.themeColorHue ?? 250,
 		fixed: false,
 	},
 	banner: {
