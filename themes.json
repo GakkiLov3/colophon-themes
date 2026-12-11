@@ -5,21 +5,24 @@
       "name": "Fuwari",
       "description": "侧栏卡片式，适合作品集 + 随笔。",
       "demo": "https://gakkilov3.github.io/colophon-demo/",
-      "dir": "themes/fuwari"
+      "dir": "themes/fuwari",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/fuwari.png"
     },
     {
       "id": "sphere",
       "name": "Astro Sphere",
       "description": "大标题首页，单页叙事感强。",
       "demo": "https://gakkilov3.github.io/colophon-theme-sphere/",
-      "dir": "themes/sphere"
+      "dir": "themes/sphere",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/sphere.png"
     },
     {
       "id": "cactus",
       "name": "Astro Cactus",
       "description": "极简单栏，适合纯文字博客。",
       "demo": "https://gakkilov3.github.io/colophon-cactus/",
-      "dir": "themes/cactus"
+      "dir": "themes/cactus",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png"
     }
   ]
 }
