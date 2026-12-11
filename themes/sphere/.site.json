@@ -1,4 +1,5 @@
 {
+  "id": "sphere",
   "name": "Astro Sphere",
   "demo": "https://astro-sphere-demo.vercel.app",
   "build": {
@@ -13,7 +14,19 @@
     "projects": "src/content/projects",
     "profile": "src/data/profile.json"
   },
-  "postFields": ["title", "published", "description", "tags", "cover"],
-  "projectFields": ["title", "cover", "link", "description", "order"],
+  "postFields": [
+    "title",
+    "published",
+    "description",
+    "tags",
+    "cover"
+  ],
+  "projectFields": [
+    "title",
+    "cover",
+    "link",
+    "description",
+    "order"
+  ],
   "options": []
 }

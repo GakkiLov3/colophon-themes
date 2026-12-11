@@ -1,4 +1,5 @@
 {
+  "id": "fuwari",
   "name": "Fuwari",
   "demo": "https://fuwari.vercel.app",
   "build": {
