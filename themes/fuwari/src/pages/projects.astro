@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import ImageWrapper from "../components/misc/ImageWrapper.astro";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+
+const projects = (await getCollection("projects")).sort(
+	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
+);
+---
+
+<MainGridLayout title="作品" description="作品">
+    <div class="flex flex-col gap-4">
+        {projects.length === 0 && (
+            <div class="card-base p-6 text-neutral-400">还没有作品。在 src/content/projects 里加一个 .md 就会出现在这里。</div>
+        )}
+        {projects.map((project) => (
+            <article class="card-base overflow-hidden">
+                {project.data.cover && (
+                    <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9]" />
+                )}
+                <div class="p-5">
+                    <h2 class="text-lg font-bold mb-1">{project.data.title}</h2>
+                    {project.data.description && (
+                        <p class="text-neutral-400 text-sm mb-3">{project.data.description}</p>
+                    )}
+                    {project.data.link && (
+                        <a href={project.data.link} target="_blank" rel="noopener" class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
+                            查看项目 ↗
+                        </a>
+                    )}
+                </div>
+            </article>
+        ))}
+    </div>
+</MainGridLayout>

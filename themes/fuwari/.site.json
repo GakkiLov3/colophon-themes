@@ -1,0 +1,37 @@
+{
+  "name": "Fuwari",
+  "demo": "https://fuwari.vercel.app",
+  "build": {
+    "packageManager": "pnpm",
+    "node": "22",
+    "command": "pnpm build",
+    "output": "dist"
+  },
+  "content": {
+    "posts": "src/content/posts",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json"
+  },
+  "postFields": [
+    "title",
+    "published",
+    "description",
+    "tags",
+    "cover"
+  ],
+  "projectFields": [
+    "title",
+    "cover",
+    "link",
+    "description",
+    "order"
+  ],
+  "options": [
+    {
+      "key": "themeColorHue",
+      "label": "主题色",
+      "type": "number",
+      "default": 250
+    }
+  ]
+}

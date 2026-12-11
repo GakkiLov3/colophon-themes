@@ -1,0 +1,18 @@
+{
+  "themes": [
+    {
+      "id": "fuwari",
+      "name": "Fuwari",
+      "description": "侧栏卡片式，适合作品集 + 随笔。",
+      "demo": "https://gakkilov3.github.io/colophon-demo/",
+      "dir": "themes/fuwari"
+    },
+    {
+      "id": "sphere",
+      "name": "Astro Sphere",
+      "description": "大标题首页，单页叙事感强。",
+      "demo": "https://gakkilov3.github.io/colophon-theme-sphere/",
+      "dir": "themes/sphere"
+    }
+  ]
+}

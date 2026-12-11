@@ -1,0 +1,19 @@
+{
+  "name": "Astro Sphere",
+  "demo": "https://astro-sphere-demo.vercel.app",
+  "build": {
+    "packageManager": "npm",
+    "node": "20",
+    "command": "npm run build",
+    "output": "dist",
+    "rewriteBase": true
+  },
+  "content": {
+    "posts": "src/content/blog",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json"
+  },
+  "postFields": ["title", "published", "description", "tags", "cover"],
+  "projectFields": ["title", "cover", "link", "description", "order"],
+  "options": []
+}
