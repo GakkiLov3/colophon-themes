@@ -156,7 +156,19 @@ const bannerOffset =
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
-	</body>
+		<script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
+		(function () {
+			if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+			var site = location.hostname + base.replace(/\/$/, "");
+			fetch("https://colophonapp.pages.dev/api/hit", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ site: site, path: location.pathname }),
+				keepalive: true,
+			}).catch(function () {});
+		})();
+	</script>
+</body>
 </html>
 
 <style is:global define:vars={{
