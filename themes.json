@@ -13,6 +13,13 @@
       "description": "大标题首页，单页叙事感强。",
       "demo": "https://gakkilov3.github.io/colophon-theme-sphere/",
       "dir": "themes/sphere"
+    },
+    {
+      "id": "cactus",
+      "name": "Astro Cactus",
+      "description": "极简单栏，适合纯文字博客。",
+      "demo": "",
+      "dir": "themes/cactus"
     }
   ]
 }

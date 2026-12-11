@@ -1,0 +1,13 @@
+{
+  "name": "你的名字",
+  "tagline": "在下面写一句话介绍自己",
+  "avatar": "",
+  "bio": "这里是一小段自我介绍。",
+  "email": "you@example.com",
+  "social": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/your-name"
+    }
+  ]
+}

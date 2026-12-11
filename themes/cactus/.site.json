@@ -1,0 +1,32 @@
+{
+  "id": "cactus",
+  "name": "Astro Cactus",
+  "demo": "",
+  "build": {
+    "packageManager": "pnpm",
+    "node": "24",
+    "command": "pnpm build",
+    "output": "dist",
+    "rewriteBase": true
+  },
+  "content": {
+    "posts": "src/content/posts",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json"
+  },
+  "postFields": [
+    "title",
+    "published",
+    "description",
+    "tags",
+    "cover"
+  ],
+  "projectFields": [
+    "title",
+    "cover",
+    "link",
+    "description",
+    "order"
+  ],
+  "options": []
+}
