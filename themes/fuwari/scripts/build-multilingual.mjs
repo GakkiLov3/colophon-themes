@@ -52,6 +52,43 @@ const run = (command, args, env) =>
 		child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`${command} exited with ${code}`))));
 	});
 
+/**
+ * 把产物里的根绝对路径（/uploads/x.png、/posts/y/）加上本次语言的前缀。
+ *
+ * 正文里的图片和链接是学生按「站内路径」写的（Colophon 上传后返回 /uploads/…），
+ * Astro 不会给它们补 base；不补的话项目站（/repo/）上全部 404。
+ * 必须是幂等的：Astro 已经加过 base 的路径（/_astro/…）不能再加一次。
+ */
+const rewriteRootUrls = async (dir, basePathForLanguage) => {
+	const base = basePathForLanguage.replace(/\/+$/, "");
+	if (!base) return;
+	const prefix = `${base}/`;
+	const addBase = (value) => (value === base || value.startsWith(prefix) ? value : `${base}${value}`);
+	const exts = new Set([".html", ".css"]);
+
+	const patch = async (file) => {
+		const before = await fs.promises.readFile(file, "utf8");
+		let out = before;
+		out = out.replace(/(href|src|action)="(\/(?!\/)[^"]*)"/g, (_, attr, value) => `${attr}="${addBase(value)}"`);
+		out = out.replace(/(srcset|imagesrcset)="([^"]*)"/g, (_, attr, value) => {
+			const next = value.replace(/(^|,\s*)(\/(?!\/)[^\s,]*)/g, (m, sep, p) => sep + addBase(p));
+			return `${attr}="${next}"`;
+		});
+		out = out.replace(/url\(\s*(\/(?!\/)[^)]*?)\s*\)/g, (_, value) => `url(${addBase(value)})`);
+		if (out !== before) await fs.promises.writeFile(file, out);
+	};
+
+	const walk = async (input) => {
+		for (const entry of await fs.promises.readdir(input, { withFileTypes: true })) {
+			const full = path.join(input, entry.name);
+			if (entry.isDirectory()) await walk(full);
+			else if (exts.has(path.extname(entry.name))) await patch(full);
+		}
+	};
+
+	await walk(path.join(root, dir));
+};
+
 const build = async (language, target, basePathForLanguage) => {
 	console.log(`\n▶ building ${language} → ${target} (base ${basePathForLanguage})`);
 	await run(bin("astro"), ["build"], {
@@ -60,6 +97,7 @@ const build = async (language, target, basePathForLanguage) => {
 		BASE_PATH: basePathForLanguage,
 		SITE_OUT_DIR: target,
 	});
+	await rewriteRootUrls(target, basePathForLanguage);
 	await run(bin("pagefind"), ["--site", target]);
 };
 
