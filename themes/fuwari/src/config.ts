@@ -17,7 +17,7 @@ import { LinkPreset } from "./types/config";
 export const siteConfig: SiteConfig = {
 	title: profile.name || "我的网站",
 	subtitle: profile.tagline || "",
-	lang: "zh_CN",
+	lang: (siteOptions.lang as SiteConfig["lang"] | undefined) ?? "zh_CN",
 	themeColor: {
 		hue: siteOptions.themeColorHue ?? 250,
 		fixed: false,
@@ -39,11 +39,23 @@ export const siteConfig: SiteConfig = {
 	favicon: [],
 };
 
+/**
+ * 站点的"作品"导航项。这里不走 i18n：i18n 依赖 config，config 再依赖 i18n 会成环。
+ * 只覆盖主题声明支持的四种语言，其余回退英文。
+ */
+const PROJECTS_LABEL: Record<string, string> = {
+	zh_CN: "作品",
+	zh_TW: "作品",
+	en: "Projects",
+	ko: "프로젝트",
+	ja: "作品",
+};
+
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		{
-			name: "作品",
+			name: PROJECTS_LABEL[(siteOptions.lang as string) ?? "zh_CN"] ?? "Projects",
 			url: "/projects/",
 			external: false,
 		},

@@ -27,6 +27,7 @@
     "description",
     "order"
   ],
+  "languages": ["zh_CN", "zh_TW", "en", "ko"],
   "options": [
     {
       "key": "themeColorHue",

@@ -28,5 +28,6 @@
     "description",
     "order"
   ],
+  "languages": ["zh_CN"],
   "options": []
 }
