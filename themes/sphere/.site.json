@@ -29,7 +29,8 @@
 		"order"
 	],
 	"languages": [
-		"zh_CN"
+		"zh_CN",
+		"en"
 	],
 	"options": [],
 	"routes": [
