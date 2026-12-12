@@ -63,6 +63,12 @@ export const LINKS: Links = (() => {
   return links.length > 0 ? links : defaultLinks
 })()
 
+export const siteIdentity = ((siteOptions as { identity?: { logo?: string; favicon?: string; footer?: string } }).identity ?? {}) as {
+  logo?: string
+  favicon?: string
+  footer?: string
+}
+
 export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
   id?: string
   showOnSite?: boolean
