@@ -8,7 +8,7 @@ const robotsTxt = allow
 User-agent: *
 Allow: /
 
-Sitemap: ${new URL("sitemap-index.xml", import.meta.env.SITE).href}
+Sitemap: ${new URL(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/sitemap-index.xml`, import.meta.env.SITE).href}
 `.trim()
   : `
 User-agent: *
