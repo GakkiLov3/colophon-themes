@@ -31,26 +31,7 @@
 	"languages": [
 		"zh_CN"
 	],
-	"options": [
-		{
-			"key": "analytics.id",
-			"label": "GoatCounter 站点代码",
-			"labelEn": "GoatCounter site code",
-			"type": "string",
-			"default": "",
-			"group": "features",
-			"hint": "在 goatcounter.com 注册后得到；留空就不统计。",
-			"hintEn": "The code from goatcounter.com. Empty means no counting."
-		},
-		{
-			"key": "analytics.showOnSite",
-			"label": "在文章页显示阅读数",
-			"labelEn": "Show view counts on posts",
-			"type": "boolean",
-			"default": false,
-			"group": "features"
-		}
-	],
+	"options": [],
 	"routes": [
 		{
 			"path": "/",
