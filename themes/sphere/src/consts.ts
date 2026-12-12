@@ -64,6 +64,8 @@ export const LINKS: Links = (() => {
   return links.length > 0 ? links : defaultLinks
 })()
 
+export const siteLang = String(((siteOptions as { lang?: string }).lang ?? "en")).replace("_", "-")
+
 export const siteVerification = ((siteOptions as { verification?: { google?: string; bing?: string } }).verification ?? {}) as {
   google?: string
   bing?: string

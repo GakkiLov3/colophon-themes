@@ -33,9 +33,9 @@ export const siteConfig: SiteConfig = {
 	// Used as the default description meta property and webmanifest description
 	description: profile.tagline || "",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
-	lang: "zh-CN",
+	lang: String((siteOptions as { lang?: string }).lang ?? "zh-CN").replace("_", "-"),
 	// Meta property, found in src/components/BaseHead.astro L:42
-  ogLocale: "en_GB",
+  ogLocale: String((siteOptions as { lang?: string }).lang ?? "en_GB").replace("zh_CN", "zh_CN").replace("en", "en_GB"),
   // Determines whether to show the logo in the templates header
 	showLogo: true,
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
