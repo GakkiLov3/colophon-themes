@@ -4,7 +4,8 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import { profileConfig, siteConfig } from "@/config";
+import { profileConfig, siteConfig, siteDefaultLanguage, siteLanguages } from "@/config";
+import { languagePath } from "../constants/languages";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -63,6 +64,11 @@ if (!lang) {
 }
 const siteLang = lang.replace("_", "-");
 
+// 多语言站点：同一页面在每种语言下的地址，用于 hreflang 和首屏跳转
+const baseUrl = import.meta.env.BASE_URL;
+const isDefaultLanguage = siteConfig.lang === siteDefaultLanguage;
+const multilingual = siteLanguages.length > 1;
+
 const bannerOffsetByPosition = {
 	top: `${BANNER_HEIGHT_EXTEND}vh`,
 	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
@@ -99,6 +105,36 @@ const bannerOffset =
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={description || pageTitle}>
 
+		{multilingual && siteLanguages.map((code) => (
+			<link rel="alternate"
+				  hreflang={code.replace("_", "-")}
+				  href={new URL(languagePath(code, siteConfig.lang, siteDefaultLanguage, baseUrl, Astro.url.pathname), Astro.site ?? Astro.url).href}
+			/>
+		))}
+		{multilingual && isDefaultLanguage && (
+			<script is:inline define:vars={{ base: baseUrl, langs: siteLanguages, def: siteDefaultLanguage, current: siteConfig.lang }}>
+				(function () {
+					var KEY = "colophon-lang";
+					var pref = null;
+					try { pref = localStorage.getItem(KEY); } catch (e) {}
+					var target = null;
+					if (pref && langs.indexOf(pref) >= 0) target = pref;
+					if (!target) {
+						var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+						for (var i = 0; i < list.length && !target; i++) {
+							var want = String(list[i] || "").toLowerCase().replace("_", "-");
+							for (var j = 0; j < langs.length; j++) {
+								var have = String(langs[j]).toLowerCase().replace("_", "-");
+								if (want === have || want.split("-")[0] === have.split("-")[0]) { target = langs[j]; break; }
+							}
+						}
+					}
+					if (!target || target === current) return;
+					var rest = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, "");
+					location.replace(base + target + "/" + rest + location.search + location.hash);
+				})();
+			</script>
+		)}
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		{favicons.map(favicon => (

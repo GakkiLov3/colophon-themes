@@ -28,6 +28,7 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 export default defineConfig({
 	site: process.env.SITE_URL || "https://example.com/",
 	base: process.env.BASE_PATH || "/",
+	outDir: process.env.SITE_OUT_DIR || "./dist",
 	trailingSlash: "always",
 	integrations: [
 		tailwind({

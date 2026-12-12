@@ -14,10 +14,28 @@ import { LinkPreset } from "./types/config";
  * 站点与作者信息全部来自 src/data/profile.json（Colophon 内容契约）。
  */
 
+const fallbackLang = (siteOptions.lang as string | undefined) ?? "zh_CN";
+
+/**
+ * 本次构建的站点语言：构建脚本按语言各跑一次 astro build，用 SITE_LANG 指定。
+ * 不开多语言时就是 site.json 里那一个。
+ */
+const buildLang = typeof process.env.SITE_LANG === "string" && process.env.SITE_LANG !== "" ? process.env.SITE_LANG : fallbackLang;
+
+/** 站点声明能提供的全部语言，第一个是默认（无前缀）语言。 */
+export const siteLanguages: string[] = (() => {
+	const raw = process.env.SITE_LANGUAGES ?? "";
+	const list = raw.split(",").map((item) => item.trim()).filter(Boolean);
+	if (list.length === 0) return [fallbackLang];
+	return list.includes(fallbackLang) ? [fallbackLang, ...list.filter((item) => item !== fallbackLang)] : [fallbackLang, ...list];
+})();
+
+export const siteDefaultLanguage = siteLanguages[0];
+
 export const siteConfig: SiteConfig = {
 	title: profile.name || "我的网站",
 	subtitle: profile.tagline || "",
-	lang: (siteOptions.lang as SiteConfig["lang"] | undefined) ?? "zh_CN",
+	lang: (buildLang as SiteConfig["lang"]) ?? "zh_CN",
 	themeColor: {
 		hue: siteOptions.themeColorHue ?? 250,
 		fixed: false,
@@ -55,7 +73,7 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		{
-			name: PROJECTS_LABEL[(siteOptions.lang as string) ?? "zh_CN"] ?? "Projects",
+			name: PROJECTS_LABEL[buildLang] ?? "Projects",
 			url: "/projects/",
 			external: false,
 		},
