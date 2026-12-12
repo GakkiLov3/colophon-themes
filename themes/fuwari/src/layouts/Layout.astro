@@ -4,7 +4,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import { profileConfig, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteVerification } from "@/config";
+import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteVerification } from "@/config";
 import { languagePath } from "../constants/languages";
 import {
 	AUTO_MODE,
@@ -237,18 +237,15 @@ const bannerOffset =
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
-		<script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
-		(function () {
-			if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
-			var site = location.hostname + base.replace(/\/$/, "");
-			fetch("https://colophonapp.pages.dev/api/hit", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ site: site, path: location.pathname }),
-				keepalive: true,
-			}).catch(function () {});
-		})();
-	</script>
+		{/* 统计属于学生自己的 GoatCounter 账号：只放脚本，数据不经过我们 */}
+		{siteAnalytics.id && (
+			<script
+				is:inline
+				data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
+				async
+				src="https://gc.zgo.at/count.js"
+			></script>
+		)}
 </body>
 </html>
 

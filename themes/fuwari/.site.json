@@ -101,6 +101,26 @@
 			"group": "features",
 			"hint": "关掉后 robots.txt 会禁止所有爬虫。",
 			"hintEn": "Turning it off makes robots.txt disallow every crawler."
+		},
+		{
+			"key": "analytics.id",
+			"label": "GoatCounter 站点代码",
+			"labelEn": "GoatCounter site code",
+			"type": "string",
+			"default": "",
+			"group": "features",
+			"hint": "在 goatcounter.com 注册后得到，形如 yourname；留空就不统计。",
+			"hintEn": "The code goatcounter.com gives you, e.g. yourname. Empty means no counting."
+		},
+		{
+			"key": "analytics.showOnSite",
+			"label": "在文章页显示阅读数",
+			"labelEn": "Show view counts on posts",
+			"type": "boolean",
+			"default": false,
+			"group": "features",
+			"hint": "在站点上直接显示每页阅读数。",
+			"hintEn": "Show the per-page view count on the site itself."
 		}
 	],
 	"routes": [

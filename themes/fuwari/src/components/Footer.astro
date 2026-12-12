@@ -1,6 +1,6 @@
 ---
 
-import { profileConfig, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages } from "../config";
+import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages } from "../config";
 import { LANGUAGE_LABELS, languagePath } from "../constants/languages";
 import { url } from "../utils/url-utils";
 
@@ -45,8 +45,47 @@ const multilingual = siteLanguages.length > 1;
             </>
         )}
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+        {siteAnalytics.id && siteAnalytics.showOnSite && (
+            <span class="gc-views" data-gc-id={siteAnalytics.id} data-gc-path={Astro.url.pathname} hidden> · </span>
+        )}
         Powered by
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
     </div>
 </div>
+
+<script is:inline>
+	// 每页阅读数：直接问学生自己的 GoatCounter，不经过我们
+	(function () {
+		var nodes = document.querySelectorAll(".gc-views");
+		if (!nodes.length) return;
+		var cacheKey = "colophon.views.";
+		nodes.forEach(function (node) {
+			var id = node.getAttribute("data-gc-id");
+			var path = node.getAttribute("data-gc-path") || "/";
+			if (!id) return;
+			var key = cacheKey + id + ":" + path;
+			var cached = null;
+			try {
+				cached = sessionStorage.getItem(key);
+			} catch (e) {}
+			if (cached) {
+				node.textContent = " · " + cached + " 次阅读";
+				node.hidden = false;
+				return;
+			}
+			fetch("https://" + id + ".goatcounter.com/counter/" + encodeURIComponent(path) + ".json")
+				.then(function (response) { return response.ok ? response.json() : null; })
+				.then(function (data) {
+					if (!data || data.count === undefined) return;
+					var text = String(data.count);
+					try {
+						sessionStorage.setItem(key, text);
+					} catch (e) {}
+					node.textContent = " · " + text + " 次阅读";
+					node.hidden = false;
+				})
+				.catch(function () {});
+		});
+	})();
+</script>
