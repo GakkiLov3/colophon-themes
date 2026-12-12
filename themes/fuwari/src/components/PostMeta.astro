@@ -46,7 +46,8 @@ const className = Astro.props.class;
         </div>
     )}
 
-    <!-- categories -->
+    <!-- 分类不做：Colophon 只用标签；空分类不再显示「未分类」 -->
+    {category && (
     <div class="flex items-center">
         <div class="meta-icon"
         >
@@ -56,10 +57,11 @@ const className = Astro.props.class;
             <a href={getCategoryUrl(category)} aria-label={`View all posts in the ${category} category`}
                class="link-lg transition text-50 text-sm font-medium
                             hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                {category || i18n(I18nKey.uncategorized)}
+                {category}
             </a>
         </div>
     </div>
+    )}
 
     <!-- tags -->
     <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>

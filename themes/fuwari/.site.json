@@ -71,6 +71,36 @@
 			"group": "features",
 			"hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
 			"hintEn": "Turning it off builds faster, but $math$ will not typeset."
+		},
+		{
+			"key": "verification.google",
+			"label": "Google 验证码",
+			"labelEn": "Google verification",
+			"type": "string",
+			"default": "",
+			"group": "content",
+			"hint": "从 Search Console 复制，粘在这里就能被收录。",
+			"hintEn": "Paste the code from Search Console so it can index the site."
+		},
+		{
+			"key": "verification.bing",
+			"label": "Bing 验证码",
+			"labelEn": "Bing verification",
+			"type": "string",
+			"default": "",
+			"group": "content",
+			"hint": "Bing Webmaster 给的 msvalidate.01。",
+			"hintEn": "The msvalidate.01 code from Bing Webmaster."
+		},
+		{
+			"key": "features.robots",
+			"label": "允许搜索引擎收录",
+			"labelEn": "Let search engines index",
+			"type": "boolean",
+			"default": true,
+			"group": "features",
+			"hint": "关掉后 robots.txt 会禁止所有爬虫。",
+			"hintEn": "Turning it off makes robots.txt disallow every crawler."
 		}
 	],
 	"routes": [

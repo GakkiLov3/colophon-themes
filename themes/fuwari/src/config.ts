@@ -37,9 +37,14 @@ const identity = (siteOptions.identity ?? {}) as { logo?: string; favicon?: stri
 export const siteIdentity = identity;
 
 /** 主题支持的功能开关，写在 src/data/site.json#features */
+/** 站长验证码（Google / Bing 给的），写在 src/data/site.json#verification */
+export const siteVerification = ((siteOptions as { verification?: { google?: string; bing?: string } }).verification ??
+	{}) as { google?: string; bing?: string };
+
 export const siteFeatures = {
 	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
 	katex: (siteOptions as { features?: { katex?: boolean } }).features?.katex !== false,
+	robots: (siteOptions as { features?: { robots?: boolean } }).features?.robots !== false,
 };
 
 /** 学生自己排的菜单；为空就用主题默认的四个入口 */

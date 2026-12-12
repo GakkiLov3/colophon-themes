@@ -4,7 +4,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import { profileConfig, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages } from "@/config";
+import { profileConfig, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteVerification } from "@/config";
 import { languagePath } from "../constants/languages";
 import {
 	AUTO_MODE,
@@ -27,9 +27,11 @@ interface Props {
 	description?: string;
 	lang?: string;
 	setOGTypeArticle?: boolean;
+	/** 文章封面，用来做分享卡片图 */
+	cover?: string;
 }
 
-let { title, banner, description, lang, setOGTypeArticle } = Astro.props;
+let { title, banner, description, lang, setOGTypeArticle, cover } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
@@ -69,6 +71,30 @@ const baseUrl = import.meta.env.BASE_URL;
 const isDefaultLanguage = siteConfig.lang === siteDefaultLanguage;
 const multilingual = siteLanguages.length > 1;
 
+// 文章页给搜索引擎一份结构化数据（谁写的、什么时候发的）
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const shareImage = (cover || "").trim()
+	? new URL(cover!.startsWith("/") ? cover!.slice(1) : cover!, Astro.site ?? Astro.url).href
+	: undefined;
+
+const jsonLd = setOGTypeArticle
+	? {
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			headline: title ?? siteConfig.title,
+			description: description || pageTitle,
+			url: canonicalUrl,
+			author: { "@type": "Person", name: profileConfig.name },
+			publisher: { "@type": "Organization", name: siteConfig.title },
+	  }
+	: {
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			name: siteConfig.title,
+			description: siteConfig.subtitle || pageTitle,
+			url: canonicalUrl,
+	  };
+
 const bannerOffsetByPosition = {
 	top: `${BANNER_HEIGHT_EXTEND}vh`,
 	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
@@ -100,7 +126,9 @@ const bannerOffset =
         <meta property="og:type" content="website" />
         )}
 
-		<meta name="twitter:card" content="summary_large_image">
+		{shareImage && <meta property="og:image" content={shareImage} />}
+		{shareImage && <meta name="twitter:image" content={shareImage} />}
+		<meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"}>
 		<meta property="twitter:url" content={Astro.url}>
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={description || pageTitle}>
@@ -186,6 +214,16 @@ const bannerOffset =
 
 		<slot name="head"></slot>
 
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
+		{siteVerification.google && (
+			<meta name="google-site-verification" content={siteVerification.google} />
+		)}
+		{siteVerification.bing && (
+			<meta name="msvalidate.01" content={siteVerification.bing} />
+		)}
+		{jsonLd && (
+			<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		)}
 		{siteFeatures.rss && (
 			<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 		)}

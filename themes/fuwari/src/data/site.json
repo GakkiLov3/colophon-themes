@@ -3,7 +3,12 @@
   "lang": "zh_CN",
   "features": {
     "rss": true,
-    "katex": true
+    "katex": true,
+    "robots": true
   },
-  "postsPerPage": 8
+  "postsPerPage": 8,
+  "verification": {
+    "google": "",
+    "bing": ""
+  }
 }
