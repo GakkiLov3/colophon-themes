@@ -121,11 +121,16 @@ const bannerOffset =
 					if (pref && langs.indexOf(pref) >= 0) target = pref;
 					if (!target) {
 						var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
-						for (var i = 0; i < list.length && !target; i++) {
-							var want = String(list[i] || "").toLowerCase().replace("_", "-");
-							for (var j = 0; j < langs.length; j++) {
-								var have = String(langs[j]).toLowerCase().replace("_", "-");
-								if (want === have || want.split("-")[0] === have.split("-")[0]) { target = langs[j]; break; }
+						var norm = function (code) { return String(code || "").toLowerCase().replace("_", "-"); };
+						// 先精确匹配（zh-TW 不该被 zh-CN 抢走），再退到主语言
+						for (var pass = 0; pass < 2 && !target; pass++) {
+							for (var i = 0; i < list.length && !target; i++) {
+								var want = norm(list[i]);
+								for (var j = 0; j < langs.length; j++) {
+									var have = norm(langs[j]);
+									var hit = pass === 0 ? want === have : want.split("-")[0] === have.split("-")[0];
+									if (hit) { target = langs[j]; break; }
+								}
 							}
 						}
 					}
