@@ -3,5 +3,8 @@
   "analytics": {
     "id": "",
     "showOnSite": false
+  },
+  "identity": {
+    "footer": ""
   }
 }

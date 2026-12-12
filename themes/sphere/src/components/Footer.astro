@@ -1,5 +1,5 @@
 ---
-import { SITE, SOCIALS } from "@consts"
+import { SITE, SOCIALS, siteIdentity } from "@consts"
 import Container from "@components/Container.astro"
 ---
 
@@ -56,7 +56,7 @@ import Container from "@components/Container.astro"
               </a>
             </div>
             <div class="text-sm mt-2">
-              &copy; 2024 | All rights reserved
+              {siteIdentity.footer ? siteIdentity.footer : <>© 2024 | All rights reserved</>}
             </div>
           </div>
   
