@@ -4,7 +4,7 @@ import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
-import { siteConfig } from "@/config";
+import { siteConfig, siteFeatures } from "@/config";
 
 const parser = new MarkdownIt();
 
@@ -17,7 +17,7 @@ function stripInvalidXmlChars(str: string): string {
 }
 
 export async function GET(context: APIContext) {
-	const blog = await getSortedPosts();
+	const blog = siteFeatures.rss ? await getSortedPosts() : [];
 
 	return rss({
 		title: siteConfig.title,

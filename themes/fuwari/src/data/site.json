@@ -1,4 +1,9 @@
 {
   "themeColorHue": 250,
-  "lang": "zh_CN"
+  "lang": "zh_CN",
+  "features": {
+    "rss": true,
+    "katex": true
+  },
+  "postsPerPage": 8
 }

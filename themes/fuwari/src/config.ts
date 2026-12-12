@@ -32,6 +32,26 @@ export const siteLanguages: string[] = (() => {
 
 export const siteDefaultLanguage = siteLanguages[0];
 
+/** 站点身份（应用里「站点身份」那块写的值），没有就用主题默认 */
+const identity = (siteOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+export const siteIdentity = identity;
+
+/** 主题支持的功能开关，写在 src/data/site.json#features */
+export const siteFeatures = {
+	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
+	katex: (siteOptions as { features?: { katex?: boolean } }).features?.katex !== false,
+};
+
+/** 学生自己排的菜单；为空就用主题默认的四个入口 */
+const customMenu = (() => {
+	const raw = siteOptions.menu;
+	if (!Array.isArray(raw) || raw.length === 0) return null;
+	const links = raw
+		.filter((item) => item && typeof item.label === "string" && typeof item.href === "string" && item.label !== "")
+		.map((item) => ({ name: item.label as string, url: item.href as string, external: false }));
+	return links.length > 0 ? links : null;
+})();
+
 export const siteConfig: SiteConfig = {
 	title: profile.name || "我的网站",
 	subtitle: profile.tagline || "",
@@ -54,7 +74,7 @@ export const siteConfig: SiteConfig = {
 		enable: true,
 		depth: 2,
 	},
-	favicon: [],
+	favicon: identity.favicon ? [{ src: identity.favicon }] : [],
 };
 
 /**
@@ -70,16 +90,18 @@ const PROJECTS_LABEL: Record<string, string> = {
 };
 
 export const navBarConfig: NavBarConfig = {
-	links: [
-		LinkPreset.Home,
-		{
-			name: PROJECTS_LABEL[buildLang] ?? "Projects",
-			url: "/projects/",
-			external: false,
-		},
-		LinkPreset.Archive,
-		LinkPreset.About,
-	],
+	links:
+		customMenu ??
+		[
+			LinkPreset.Home,
+			{
+				name: PROJECTS_LABEL[buildLang] ?? "Projects",
+				url: "/projects/",
+				external: false,
+			},
+			LinkPreset.Archive,
+			LinkPreset.About,
+		],
 };
 
 const iconFor = (name: string): string => {

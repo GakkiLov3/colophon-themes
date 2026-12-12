@@ -1,39 +1,98 @@
 {
-  "id": "fuwari",
-  "name": "Fuwari",
-  "demo": "https://fuwari.vercel.app",
-  "build": {
-    "packageManager": "pnpm",
-    "node": "22",
-    "command": "pnpm build",
-    "output": "dist"
-  },
-  "content": {
-    "posts": "src/content/posts",
-    "projects": "src/content/projects",
-    "profile": "src/data/profile.json"
-  },
-  "postFields": [
-    "title",
-    "published",
-    "description",
-    "tags",
-    "cover"
-  ],
-  "projectFields": [
-    "title",
-    "cover",
-    "link",
-    "description",
-    "order"
-  ],
-  "languages": ["zh_CN", "zh_TW", "en", "ko"],
-  "options": [
-    {
-      "key": "themeColorHue",
-      "label": "主题色",
-      "type": "number",
-      "default": 250
-    }
-  ]
+	"id": "fuwari",
+	"name": "Fuwari",
+	"demo": "https://fuwari.vercel.app",
+	"build": {
+		"packageManager": "pnpm",
+		"node": "22",
+		"command": "pnpm build",
+		"output": "dist"
+	},
+	"content": {
+		"posts": "src/content/posts",
+		"projects": "src/content/projects",
+		"profile": "src/data/profile.json"
+	},
+	"postFields": [
+		"title",
+		"published",
+		"description",
+		"tags",
+		"cover"
+	],
+	"projectFields": [
+		"title",
+		"cover",
+		"link",
+		"description",
+		"order"
+	],
+	"languages": [
+		"zh_CN",
+		"zh_TW",
+		"en",
+		"ko"
+	],
+	"options": [
+		{
+			"key": "themeColorHue",
+			"label": "主题色",
+			"labelEn": "Accent colour",
+			"type": "number",
+			"default": 250,
+			"min": 0,
+			"max": 360,
+			"group": "look"
+		},
+		{
+			"key": "postsPerPage",
+			"label": "每页文章数",
+			"labelEn": "Posts per page",
+			"type": "number",
+			"default": 8,
+			"min": 1,
+			"max": 50,
+			"group": "content"
+		},
+		{
+			"key": "features.rss",
+			"label": "RSS 订阅",
+			"labelEn": "RSS feed",
+			"type": "boolean",
+			"default": true,
+			"group": "features"
+		},
+		{
+			"key": "features.katex",
+			"label": "数学公式（KaTeX）",
+			"labelEn": "Maths (KaTeX)",
+			"type": "boolean",
+			"default": true,
+			"group": "features",
+			"hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
+			"hintEn": "Turning it off builds faster, but $math$ will not typeset."
+		}
+	],
+	"routes": [
+		{
+			"path": "/",
+			"label": "首页",
+			"labelEn": "Home"
+		},
+		{
+			"path": "/archive/",
+			"label": "归档",
+			"labelEn": "Archive"
+		},
+		{
+			"path": "/projects/",
+			"label": "作品",
+			"labelEn": "Projects"
+		},
+		{
+			"path": "/about/",
+			"label": "关于",
+			"labelEn": "About"
+		}
+	]
 }

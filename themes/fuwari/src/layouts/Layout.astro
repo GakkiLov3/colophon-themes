@@ -4,7 +4,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import { profileConfig, siteConfig, siteDefaultLanguage, siteLanguages } from "@/config";
+import { profileConfig, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages } from "@/config";
 import { languagePath } from "../constants/languages";
 import {
 	AUTO_MODE,
@@ -186,7 +186,9 @@ const bannerOffset =
 
 		<slot name="head"></slot>
 
-		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
+		{siteFeatures.rss && (
+			<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
+		)}
 
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
