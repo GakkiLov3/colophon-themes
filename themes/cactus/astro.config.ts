@@ -17,7 +17,7 @@ import {
 	satteriReadingTimePlugin,
 	satteriUnwrapImagesPlugin,
 } from "./src/plugins/satteri";
-import { expressiveCodeOptions, siteConfig } from "./src/site.config";
+import { expressiveCodeOptions, siteConfig, siteFeatures } from "./src/site.config";
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,7 +31,11 @@ export default defineConfig({
 		icon(),
 		sitemap(),
 		mdx(),
-		robotsTxt(),
+		robotsTxt({
+			// 站点是否允许收录，由 site.json#features.robots 决定
+			policy: siteFeatures.robots === false ? [{ userAgent: "*", disallow: "/" }] : [{ userAgent: "*", allow: "/" }],
+			sitemap: siteFeatures.robots === false ? false : true,
+		}),
 		webmanifest({
 			// See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md
 			name: siteConfig.title,

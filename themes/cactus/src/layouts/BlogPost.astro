@@ -1,4 +1,5 @@
 ---
+import { t } from "../i18n";
 import { type CollectionEntry, render } from "astro:content";
 
 import Masthead from "@/components/blog/Masthead.astro";
@@ -44,7 +45,7 @@ const readingTime: string = remarkPluginFrontmatter.readingTime;
 		data-show="false"
 		id="to-top-btn"
 	>
-		<span class="sr-only">Back to top</span>
+		<span class="sr-only">{t("backToTop")}</span>
 		<svg
 			aria-hidden="true"
 			class="h-6 w-6"

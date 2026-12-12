@@ -10,6 +10,14 @@ export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showO
 	showOnSite?: boolean;
 };
 
+export const siteVerification = ((siteOptions as {
+	verification?: { google?: string; bing?: string };
+}).verification ?? {}) as { google?: string; bing?: string };
+
+export const siteFeatures = ((siteOptions as {
+	features?: { robots?: boolean; rss?: boolean };
+}).features ?? {}) as { robots?: boolean; rss?: boolean };
+
 export const siteConfig: SiteConfig = {
 	// ! Please remember to replace the following site property with your own domain, used in astro.config.ts
 	url: process.env.SITE_URL || "https://example.com/",

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import siteOptions from "./data/site.json"
 
 import type { Site, Page, Links, Socials } from "@types"
@@ -36,19 +37,19 @@ export const SEARCH: Page = {
 // Links
 const defaultLinks: Links = [
   { 
-    TEXT: "Home", 
+    TEXT: t("home"), 
     HREF: "/", 
   },
   { 
-    TEXT: "Work", 
+    TEXT: t("work"), 
     HREF: "/work", 
   },
   { 
-    TEXT: "Blog", 
+    TEXT: t("blog"), 
     HREF: "/blog", 
   },
   { 
-    TEXT: "Projects", 
+    TEXT: t("projects"), 
     HREF: "/projects", 
   },
 ]
@@ -62,6 +63,15 @@ export const LINKS: Links = (() => {
     .map((item) => ({ TEXT: item.label as string, HREF: item.href as string }))
   return links.length > 0 ? links : defaultLinks
 })()
+
+export const siteVerification = ((siteOptions as { verification?: { google?: string; bing?: string } }).verification ?? {}) as {
+  google?: string
+  bing?: string
+}
+
+export const siteFeatures = ((siteOptions as { features?: { robots?: boolean } }).features ?? {}) as {
+  robots?: boolean
+}
 
 export const siteIdentity = ((siteOptions as { identity?: { logo?: string; favicon?: string; footer?: string } }).identity ?? {}) as {
   logo?: string

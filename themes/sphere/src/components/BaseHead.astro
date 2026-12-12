@@ -1,6 +1,6 @@
 ---
 import { ViewTransitions } from "astro:transitions"
-import { siteIdentity } from "@consts"
+import { siteFeatures, siteIdentity, siteVerification } from "@consts"
 
 interface Props {
   title: string
@@ -21,6 +21,9 @@ const { title, description, image = "/open-graph.jpg" } = Astro.props
 ) : (
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 )}
+{siteVerification.google && <meta name="google-site-verification" content={siteVerification.google} />}
+{siteVerification.bing && <meta name="msvalidate.01" content={siteVerification.bing} />}
+{siteFeatures.robots === false && <meta name="robots" content="noindex" />}
 <meta name="generator" content={Astro.generator} />
 
 <link rel="preload" href="/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin>

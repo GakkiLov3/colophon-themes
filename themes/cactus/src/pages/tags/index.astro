@@ -1,4 +1,5 @@
 ---
+import { t } from "../../i18n";
 import { getAllPosts, getUniqueTagsWithCount } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 
@@ -12,7 +13,7 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">Tags</h1>
+	<h1 class="title mb-6">{t("tags")}</h1>
 	<ul class="space-y-4">
 		{
 			allTags.map(([tag, val]) => (
