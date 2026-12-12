@@ -1,3 +1,7 @@
 {
-  "themeColorHue": 250
+  "themeColorHue": 250,
+  "analytics": {
+    "id": "",
+    "showOnSite": false
+  }
 }

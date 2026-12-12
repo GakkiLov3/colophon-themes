@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
-import { siteConfig } from "@/site.config";
+import { siteAnalytics, siteConfig } from "@/site.config";
 import type { SiteMeta } from "@/types";
 
 interface Props {
@@ -50,17 +50,13 @@ const {
 				]
 			}
 		</script>
-		<script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
-		(function () {
-			if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
-			var site = location.hostname + base.replace(/\/$/, "");
-			fetch("https://colophonapp.pages.dev/api/hit", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ site: site, path: location.pathname }),
-				keepalive: true,
-			}).catch(function () {});
-		})();
-	</script>
+				{siteAnalytics.id && (
+			<script
+				is:inline
+				data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
+				async
+				src="https://gc.zgo.at/count.js"
+			></script>
+		)}
 </body>
 </html>

@@ -1,3 +1,5 @@
+import siteOptions from "./data/site.json"
+
 import type { Site, Page, Links, Socials } from "@types"
 
 // Global
@@ -32,7 +34,7 @@ export const SEARCH: Page = {
 }
 
 // Links
-export const LINKS: Links = [
+const defaultLinks: Links = [
   { 
     TEXT: "Home", 
     HREF: "/", 
@@ -50,6 +52,21 @@ export const LINKS: Links = [
     HREF: "/projects", 
   },
 ]
+
+/** 学生自己排的菜单优先（site.json#menu），否则用主题默认 */
+export const LINKS: Links = (() => {
+  const raw = (siteOptions as { menu?: unknown }).menu
+  if (!Array.isArray(raw) || raw.length === 0) return defaultLinks
+  const links = raw
+    .filter((item) => item && typeof item.label === "string" && typeof item.href === "string" && item.label !== "")
+    .map((item) => ({ TEXT: item.label as string, HREF: item.href as string }))
+  return links.length > 0 ? links : defaultLinks
+})()
+
+export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
+  id?: string
+  showOnSite?: boolean
+}
 
 // Socials
 export const SOCIALS: Socials = [

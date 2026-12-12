@@ -1,33 +1,76 @@
 {
-  "id": "sphere",
-  "name": "Astro Sphere",
-  "demo": "https://astro-sphere-demo.vercel.app",
-  "build": {
-    "packageManager": "npm",
-    "node": "20",
-    "command": "npm run build",
-    "output": "dist",
-    "rewriteBase": true
-  },
-  "content": {
-    "posts": "src/content/blog",
-    "projects": "src/content/projects",
-    "profile": "src/data/profile.json"
-  },
-  "postFields": [
-    "title",
-    "published",
-    "description",
-    "tags",
-    "cover"
-  ],
-  "projectFields": [
-    "title",
-    "cover",
-    "link",
-    "description",
-    "order"
-  ],
-  "languages": ["zh_CN"],
-  "options": []
+	"id": "sphere",
+	"name": "Astro Sphere",
+	"demo": "https://astro-sphere-demo.vercel.app",
+	"build": {
+		"packageManager": "npm",
+		"node": "20",
+		"command": "npm run build",
+		"output": "dist",
+		"rewriteBase": true
+	},
+	"content": {
+		"posts": "src/content/blog",
+		"projects": "src/content/projects",
+		"profile": "src/data/profile.json"
+	},
+	"postFields": [
+		"title",
+		"published",
+		"description",
+		"tags",
+		"cover"
+	],
+	"projectFields": [
+		"title",
+		"cover",
+		"link",
+		"description",
+		"order"
+	],
+	"languages": [
+		"zh_CN"
+	],
+	"options": [
+		{
+			"key": "analytics.id",
+			"label": "GoatCounter 站点代码",
+			"labelEn": "GoatCounter site code",
+			"type": "string",
+			"default": "",
+			"group": "features",
+			"hint": "在 goatcounter.com 注册后得到；留空就不统计。",
+			"hintEn": "The code from goatcounter.com. Empty means no counting."
+		},
+		{
+			"key": "analytics.showOnSite",
+			"label": "在文章页显示阅读数",
+			"labelEn": "Show view counts on posts",
+			"type": "boolean",
+			"default": false,
+			"group": "features"
+		}
+	],
+	"routes": [
+		{
+			"path": "/",
+			"label": "首页",
+			"labelEn": "Home"
+		},
+		{
+			"path": "/work",
+			"label": "作品",
+			"labelEn": "Work"
+		},
+		{
+			"path": "/blog",
+			"label": "文章",
+			"labelEn": "Blog"
+		},
+		{
+			"path": "/projects",
+			"label": "项目",
+			"labelEn": "Projects"
+		}
+	]
 }

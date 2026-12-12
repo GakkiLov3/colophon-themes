@@ -1,6 +1,14 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
 import profile from "./data/profile.json";
+import siteOptions from "./data/site.json";
+
+const identity = (siteOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+export const siteIdentity = identity;
+export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
+	id?: string;
+	showOnSite?: boolean;
+};
 
 export const siteConfig: SiteConfig = {
 	// ! Please remember to replace the following site property with your own domain, used in astro.config.ts
@@ -33,24 +41,22 @@ export const siteConfig: SiteConfig = {
 };
 
 // Used to generate links in both the Header & Footer.
-export const menuLinks: { path: string; title: string }[] = [
-	{
-		path: "/",
-		title: "Home",
-	},
-	{
-		path: "/about/",
-		title: "About",
-	},
-	{
-		path: "/posts/",
-		title: "Blog",
-	},
-	{
-		path: "/projects/",
-		title: "作品",
-	},
+// Colophon 学生自己排的菜单优先；没有就用主题默认的四个入口。
+const defaultMenu: { path: string; title: string }[] = [
+	{ path: "/", title: "Home" },
+	{ path: "/about/", title: "About" },
+	{ path: "/posts/", title: "Blog" },
+	{ path: "/projects/", title: "作品" },
 ];
+
+export const menuLinks: { path: string; title: string }[] = (() => {
+	const raw = siteOptions.menu;
+	if (!Array.isArray(raw) || raw.length === 0) return defaultMenu;
+	const links = raw
+		.filter((item) => item && typeof item.label === "string" && typeof item.href === "string" && item.label !== "")
+		.map((item) => ({ path: item.href as string, title: item.label as string }));
+	return links.length > 0 ? links : defaultMenu;
+})();
 
 // https://expressive-code.com/reference/configuration/
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {

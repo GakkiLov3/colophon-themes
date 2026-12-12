@@ -1,33 +1,76 @@
 {
-  "id": "cactus",
-  "name": "Astro Cactus",
-  "demo": "",
-  "build": {
-    "packageManager": "pnpm",
-    "node": "24",
-    "command": "pnpm build",
-    "output": "dist",
-    "rewriteBase": true
-  },
-  "content": {
-    "posts": "src/content/posts",
-    "projects": "src/content/projects",
-    "profile": "src/data/profile.json"
-  },
-  "postFields": [
-    "title",
-    "published",
-    "description",
-    "tags",
-    "cover"
-  ],
-  "projectFields": [
-    "title",
-    "cover",
-    "link",
-    "description",
-    "order"
-  ],
-  "languages": ["zh_CN"],
-  "options": []
+	"id": "cactus",
+	"name": "Astro Cactus",
+	"demo": "",
+	"build": {
+		"packageManager": "pnpm",
+		"node": "24",
+		"command": "pnpm build",
+		"output": "dist",
+		"rewriteBase": true
+	},
+	"content": {
+		"posts": "src/content/posts",
+		"projects": "src/content/projects",
+		"profile": "src/data/profile.json"
+	},
+	"postFields": [
+		"title",
+		"published",
+		"description",
+		"tags",
+		"cover"
+	],
+	"projectFields": [
+		"title",
+		"cover",
+		"link",
+		"description",
+		"order"
+	],
+	"languages": [
+		"zh_CN"
+	],
+	"options": [
+		{
+			"key": "analytics.id",
+			"label": "GoatCounter 站点代码",
+			"labelEn": "GoatCounter site code",
+			"type": "string",
+			"default": "",
+			"group": "features",
+			"hint": "在 goatcounter.com 注册后得到；留空就不统计。",
+			"hintEn": "The code from goatcounter.com. Empty means no counting."
+		},
+		{
+			"key": "analytics.showOnSite",
+			"label": "在文章页显示阅读数",
+			"labelEn": "Show view counts on posts",
+			"type": "boolean",
+			"default": false,
+			"group": "features"
+		}
+	],
+	"routes": [
+		{
+			"path": "/",
+			"label": "首页",
+			"labelEn": "Home"
+		},
+		{
+			"path": "/about/",
+			"label": "关于",
+			"labelEn": "About"
+		},
+		{
+			"path": "/posts/",
+			"label": "文章",
+			"labelEn": "Blog"
+		},
+		{
+			"path": "/projects/",
+			"label": "作品",
+			"labelEn": "Projects"
+		}
+	]
 }

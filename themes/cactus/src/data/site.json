@@ -1,0 +1,11 @@
+{
+  "themeColorHue": 250,
+  "lang": "zh_CN",
+  "features": {
+    "rss": true
+  },
+  "analytics": {
+    "id": "",
+    "showOnSite": false
+  }
+}
