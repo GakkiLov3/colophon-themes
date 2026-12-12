@@ -1,5 +1,7 @@
 # build output
 dist/
+# multilingual build staging
+.build/
 
 # generated types
 .astro/
