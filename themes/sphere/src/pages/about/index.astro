@@ -1,0 +1,38 @@
+---
+import { getEntry } from "astro:content"
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import { ABOUT } from "@consts"
+import profile from "../../data/profile.json"
+
+const aboutEntry = await getEntry("spec", "about")
+const rendered = aboutEntry ? await aboutEntry.render() : null
+const Content = rendered?.Content
+---
+
+<PageLayout title={ABOUT.TITLE} description={ABOUT.DESCRIPTION}>
+  <TopLayout>
+    <div class="animate">
+      <h1 class="text-3xl font-semibold text-black dark:text-white mt-2">
+        {ABOUT.TITLE}
+      </h1>
+      {profile.tagline && (
+        <div class="mt-1">
+          {profile.tagline}
+        </div>
+      )}
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <div class="animate">
+      <article>
+        {Content ? (
+          <Content />
+        ) : (
+          <p>{profile.bio || profile.tagline || profile.name}</p>
+        )}
+      </article>
+    </div>
+  </BottomLayout>
+</PageLayout>

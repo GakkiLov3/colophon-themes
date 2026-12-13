@@ -1,12 +1,13 @@
 import type { APIRoute } from "astro";
 import { siteFeatures } from "@/config";
+import { url } from "@utils/url-utils";
 
 const robotsTxt = siteFeatures.robots
 	? `
 User-agent: *
 Disallow: /_astro/
 
-Sitemap: ${new URL("sitemap-index.xml", import.meta.env.SITE).href}
+Sitemap: ${new URL(url("/sitemap-index.xml"), import.meta.env.SITE).href}
 `.trim()
 	: `
 User-agent: *

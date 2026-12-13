@@ -13,9 +13,9 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { ogImage, title, description, updatedDate, published } = post.data;
-const socialImage = ogImage ?? `/og-image/${post.id}.png`;
-const articleDate = updatedDate?.toISOString() ?? published.toISOString();
+const { ogImage, cover, title, description, updatedDate, published, tags } = post.data;
+const socialImage = (ogImage || cover || "").trim() || "/social-card.png";
+const articleDate = published.toISOString();
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
 ---
@@ -23,6 +23,9 @@ const readingTime: string = remarkPluginFrontmatter.readingTime;
 <BaseLayout
 	meta={{
 		articleDate,
+		updatedDate: updatedDate?.toISOString(),
+		tags,
+		isArticle: true,
 		description,
 		ogImage: socialImage,
 		title,

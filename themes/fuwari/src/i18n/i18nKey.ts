@@ -32,6 +32,14 @@ enum I18nKey {
 	author = "author",
 	publishedAt = "publishedAt",
 	license = "license",
+
+	projects = "projects",
+	noProjects = "noProjects",
+	viewProject = "viewProject",
+	noTagsYet = "noTagsYet",
+	notFoundTitle = "notFoundTitle",
+	notFoundDescription = "notFoundDescription",
+	backToHome = "backToHome",
 }
 
 export default I18nKey;

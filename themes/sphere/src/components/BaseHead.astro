@@ -1,25 +1,85 @@
 ---
-import { ViewTransitions } from "astro:transitions"
-import { siteFeatures, siteIdentity, siteVerification } from "@consts"
+import { SITE, siteFeatures, siteIdentity, siteLang, siteOgLocale, siteVerification } from "@consts"
 
 interface Props {
   title: string
   description: string
   image?: string
+  articleDate?: string
+  updatedDate?: string
+  tags?: string[]
+  isArticle?: boolean
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const {
+  title,
+  description,
+  image = "/open-graph.jpg",
+  articleDate,
+  updatedDate,
+  tags,
+  isArticle,
+} = Astro.props
 
-const { title, description, image = "/open-graph.jpg" } = Astro.props
+const siteOrigin = Astro.site ?? Astro.url
+const baseUrl = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`
+
+const absUrl = (input: string): string => {
+  const trimmed = input.trim()
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  const clean = trimmed.startsWith("/") ? trimmed : `/${trimmed}`
+  const full = clean.startsWith(baseUrl) ? clean : `${baseUrl.replace(/\/$/, "")}${clean}`
+  return new URL(full, siteOrigin).href
+}
+
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin).href
+const pageDescription = description || SITE.DESCRIPTION || title
+const socialImageURL = absUrl((image || "").trim() || "/open-graph.jpg")
+const isPost = Boolean(isArticle || articleDate)
+
+const jsonLd = isPost
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title,
+      description: pageDescription,
+      url: canonicalURL,
+      image: socialImageURL,
+      ...(articleDate ? { datePublished: articleDate } : {}),
+      ...(updatedDate ? { dateModified: updatedDate } : {}),
+      ...(tags && tags.length > 0 ? { keywords: tags } : {}),
+      inLanguage: siteLang,
+      author: {
+        "@type": "Person",
+        name: SITE.AUTHOR || SITE.TITLE,
+        url: absUrl("/"),
+      },
+      publisher: {
+        "@type": "Organization",
+        name: SITE.TITLE,
+      },
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE.TITLE,
+      description: pageDescription,
+      url: canonicalURL,
+      inLanguage: siteLang,
+    }
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 {siteIdentity.favicon ? (
-	<link rel="icon" href={siteIdentity.favicon} />
+  <link rel="icon" href={siteIdentity.favicon} />
 ) : (
-	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 )}
 {siteVerification.google && <meta name="google-site-verification" content={siteVerification.google} />}
 {siteVerification.bing && <meta name="msvalidate.01" content={siteVerification.bing} />}
@@ -35,35 +95,42 @@ const { title, description, image = "/open-graph.jpg" } = Astro.props
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />
-<meta name="description" content={description} />
+<meta name="description" content={pageDescription} />
+{SITE.AUTHOR && <meta name="author" content={SITE.AUTHOR} />}
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content={isPost ? "article" : "website"} />
+<meta property="og:site_name" content={SITE.TITLE} />
+<meta property="og:locale" content={siteOgLocale} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:image" content={socialImageURL} />
+{articleDate && <meta property="article:published_time" content={articleDate} />}
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={pageDescription} />
+<meta name="twitter:image" content={socialImageURL} />
+
+<!-- Structured Data -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
 <!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- RSS Feed -->
-<link rel="alternate" type="application/rss+xml" title={title} href={`${Astro.site}rss.xml`}/>
+{siteFeatures.rss && (
+  <link rel="alternate" type="application/rss+xml" title={SITE.TITLE} href={absUrl("/rss.xml")} />
+)}
 
 <!-- Global Scripts -->
 <script is:inline src="/js/theme.js"></script>
 <script is:inline src="/js/scroll.js"></script>
 <script is:inline src="/js/animate.js"></script>
 <script defer is:inline src="/js/copy.js"></script>
-
-<!-- <ViewTransitions  /> -->
 
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client"

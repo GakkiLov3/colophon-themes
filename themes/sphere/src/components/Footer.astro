@@ -1,7 +1,9 @@
 ---
-import { t } from "../i18n";
+import { t } from "../i18n"
 import { SITE, SOCIALS, siteIdentity } from "@consts"
 import Container from "@components/Container.astro"
+
+const year = new Date().getFullYear()
 ---
 
 <footer class="relative bg-white dark:bg-black">
@@ -21,8 +23,8 @@ import Container from "@components/Container.astro"
         </div>
       </Container>
     </section>
-  
-    <section class=" py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
+
+    <section class="py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
       <Container size="md">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex flex-col items-center sm:items-start">
@@ -43,33 +45,26 @@ import Container from "@components/Container.astro"
         </div>
       </Container>
     </section>
-  
-    <section class=" py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
+
+    <section class="py-5 overflow-hidden whitespace-nowrap border-t border-black/10 dark:border-white/25">
       <Container size="md">
         <div class="h-full grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="order-2 sm:order-1 flex flex-col items-center justify-center sm:items-start">
-            <div class="legal">
-              <a href="/legal/terms" class="text-current hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-                {t("terms")}
-              </a> |
-              <a href="/legal/privacy" class="text-current hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-                {t("privacy")}
-              </a>
-            </div>
-            <div class="text-sm mt-2">
-              {siteIdentity.footer ? siteIdentity.footer : <>© 2024 | All rights reserved</>}
+            <div class="text-sm mt-1">
+              {siteIdentity.footer ? siteIdentity.footer : <>© {year} {SITE.TITLE} · {t("allRightsReserved")}</>}
             </div>
           </div>
-  
+
           <div class="order-1 sm:order-2 flex justify-center sm:justify-end">
             <div class="flex flex-wrap gap-1 items-center justify-center">
               {
                 SOCIALS.map((SOCIAL) => (
-                  <a 
-                    href={SOCIAL.HREF} 
-                    target="_blank" 
-                    aria-label={`${SITE.TITLE} on ${SOCIAL.NAME}`} 
-                    class="group size-10 rounded-full p-2 items-center justify-center hover:bg-black/5 dark:hover:bg-white/20  blend"
+                  <a
+                    href={SOCIAL.HREF}
+                    target={SOCIAL.HREF.startsWith("mailto:") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    aria-label={`${SITE.TITLE} · ${SOCIAL.NAME}`}
+                    class="group size-10 rounded-full p-2 items-center justify-center hover:bg-black/5 dark:hover:bg-white/20 blend"
                   >
                     <svg class="size-full fill-current group-hover:fill-black group-hover:dark:fill-white blend">
                       <use href={`/social.svg#${SOCIAL.ICON}`} />
@@ -77,21 +72,20 @@ import Container from "@components/Container.astro"
                   </a>
                 ))
               }
-              </div>
+            </div>
           </div>
         </div>
       </Container>
     </section>
   </div>
-
 </footer>
 
 <script is:inline>
   function goBackToTop(event) {
     event.preventDefault()
     window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+      top: 0,
+      behavior: "smooth",
     })
   }
 

@@ -45,4 +45,13 @@ const legal = defineCollection({
   }),
 })
 
-export const collections = { work, posts, projects, legal }
+const spec = defineCollection({
+  type: "content",
+  schema: z
+    .object({
+      title: z.string().optional(),
+    })
+    .passthrough(),
+})
+
+export const collections = { work, posts, projects, legal, spec }

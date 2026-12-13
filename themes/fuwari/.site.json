@@ -85,6 +85,11 @@
 			"labelEn": "Archive"
 		},
 		{
+			"path": "/tags/",
+			"label": "标签",
+			"labelEn": "Tags"
+		},
+		{
 			"path": "/projects/",
 			"label": "作品",
 			"labelEn": "Projects"

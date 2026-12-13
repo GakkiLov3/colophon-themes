@@ -35,4 +35,12 @@ export const en: Translation = {
 	[Key.author]: "Author",
 	[Key.publishedAt]: "Published at",
 	[Key.license]: "License",
+
+	[Key.projects]: "Projects",
+	[Key.noProjects]: "No projects yet. Add a .md file under src/content/projects to list one here.",
+	[Key.viewProject]: "View project ↗",
+	[Key.noTagsYet]: "No tags yet.",
+	[Key.notFoundTitle]: "Page not found",
+	[Key.notFoundDescription]: "The page you are looking for does not exist or may have been moved.",
+	[Key.backToHome]: "Back to home",
 };

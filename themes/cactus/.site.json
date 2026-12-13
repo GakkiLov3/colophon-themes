@@ -32,7 +32,36 @@
 		"zh_CN",
 		"en"
 	],
-	"options": [],
+	"options": [
+		{
+			"key": "themeColorHue",
+			"label": "主题色",
+			"labelEn": "Accent colour",
+			"type": "number",
+			"default": 250,
+			"min": 0,
+			"max": 360,
+			"group": "look"
+		},
+		{
+			"key": "postsPerPage",
+			"label": "每页文章数",
+			"labelEn": "Posts per page",
+			"type": "number",
+			"default": 10,
+			"min": 1,
+			"max": 50,
+			"group": "content"
+		},
+		{
+			"key": "features.rss",
+			"label": "RSS 订阅",
+			"labelEn": "RSS feed",
+			"type": "boolean",
+			"default": true,
+			"group": "features"
+		}
+	],
 	"routes": [
 		{
 			"path": "/",
@@ -40,19 +69,29 @@
 			"labelEn": "Home"
 		},
 		{
-			"path": "/about/",
-			"label": "关于",
-			"labelEn": "About"
-		},
-		{
 			"path": "/posts/",
 			"label": "文章",
-			"labelEn": "Blog"
+			"labelEn": "Posts"
+		},
+		{
+			"path": "/archive/",
+			"label": "归档",
+			"labelEn": "Archive"
+		},
+		{
+			"path": "/tags/",
+			"label": "标签",
+			"labelEn": "Tags"
 		},
 		{
 			"path": "/projects/",
 			"label": "作品",
 			"labelEn": "Projects"
+		},
+		{
+			"path": "/about/",
+			"label": "关于",
+			"labelEn": "About"
 		}
 	]
 }

@@ -7,11 +7,10 @@ import PostPreview from "@/components/blog/PostPreview.astro";
 import Pagination from "@/components/Paginator.astro";
 import { getAllPosts, getUniqueTags, groupPostsByYear } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
+import { siteFeatures, sitePostsPerPage } from "@/site.config";
 import { collectionDateSort } from "@/utils/date";
-import siteOptions from "@/data/site.json";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const MAX_POSTS_PER_PAGE = 10;
 	const MAX_TAGS = 7;
 	const MAX_PINNED_POSTS = 3;
 	const allPosts = await getAllPosts();
@@ -23,7 +22,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 		.take(MAX_PINNED_POSTS)
 		.toArray();
 	return paginate(allPostsByDate, {
-		pageSize: Number(siteOptions.postsPerPage) || MAX_POSTS_PER_PAGE,
+		pageSize: sitePostsPerPage,
 		props: { uniqueTags, pinnedPosts },
 	});
 }) satisfies GetStaticPaths;
@@ -37,20 +36,20 @@ interface Props {
 const { page, uniqueTags, pinnedPosts } = Astro.props;
 
 const meta = {
-	description: "Read my collection of posts and the things that interest me",
-	title: "Posts",
+	description: t("postsDesc"),
+	title: t("posts"),
 };
 
 const paginationProps = {
 	...(page.url.prev && {
 		prevUrl: {
-			text: "← Previous Page",
+			text: t("prevPage"),
 			url: page.url.prev,
 		},
 	}),
 	...(page.url.next && {
 		nextUrl: {
-			text: "Next Page →",
+			text: t("nextPage"),
 			url: page.url.next,
 		},
 	}),
@@ -63,10 +62,14 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 <PageLayout meta={meta}>
 	<div class="mb-12 flex items-center gap-3">
 		<h1 class="title">{t("posts")}</h1>
-		<a class="text-accent" href="/rss.xml" target="_blank">
-			<span class="sr-only">{t("rss")}</span>
-			<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
-		</a>
+		{
+			siteFeatures.rss && (
+				<a class="text-accent" href="/rss.xml" target="_blank">
+					<span class="sr-only">{t("rss")}</span>
+					<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
+				</a>
+			)
+		}
 	</div>
 	<div class="grid sm:grid-cols-[3fr_1fr] sm:gap-x-8 sm:gap-y-16">
 		<div>
@@ -85,21 +88,25 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 				)
 			}
 			{
-				descYearKeys.map((yearKey) => (
-					<section class="mb-16">
-						<h2 id={`year-${yearKey}`} class="title text-lg">
-							<span class="sr-only">Posts in</span>
-							{yearKey}
-						</h2>
-						<ul class="mt-5 space-y-4 text-start">
-							{groupedByYear[yearKey]?.map((p) => (
-								<li class="grid gap-1 sm:grid-cols-[auto_1fr] sm:[&_q]:col-start-2">
-									<PostPreview post={p} />
-								</li>
-							))}
-						</ul>
-					</section>
-				))
+				descYearKeys.length === 0 ? (
+					<p class="text-muted">{t("noPosts")}</p>
+				) : (
+					descYearKeys.map((yearKey) => (
+						<section class="mb-16">
+							<h2 id={`year-${yearKey}`} class="title text-lg">
+								<span class="sr-only">{t("postsIn")}</span>
+								{yearKey}
+							</h2>
+							<ul class="mt-5 space-y-4 text-start">
+								{groupedByYear[yearKey]?.map((p) => (
+									<li class="grid gap-1 sm:grid-cols-[auto_1fr] sm:[&_q]:col-start-2">
+										<PostPreview post={p} />
+									</li>
+								))}
+							</ul>
+						</section>
+					))
+				)
 			}
 			<Pagination {...paginationProps} />
 		</div>
@@ -123,7 +130,7 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 							<path d="M17.573 18.407l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-7.117 -7.116" />
 							<path d="M6 9h-.01" />
 						</svg>
-						Tags
+						{t("tags")}
 					</h2>
 					<ul class="flex flex-wrap gap-2">
 						{uniqueTags.map((tag) => (
@@ -138,8 +145,8 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 					</ul>
 					<span class="mt-4 block sm:text-end">
 						<a class="hover:text-link" href="/tags/">
-							View all <span aria-hidden="true">→</span>
-							<span class="sr-only">blog tags</span>
+							{t("viewAll")} <span aria-hidden="true">→</span>
+							<span class="sr-only">{t("blogTags")}</span>
 						</a>
 					</span>
 				</aside>

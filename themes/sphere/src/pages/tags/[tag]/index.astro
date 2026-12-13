@@ -1,0 +1,63 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content"
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import ArrowCard from "@components/ArrowCard"
+import { formatPostCount, formatPostsAbout, t } from "../../../i18n"
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("posts"))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
+
+  const tagMap = new Map<string, CollectionEntry<"posts">[]>()
+  for (const post of posts) {
+    for (const tag of post.data.tags ?? []) {
+      const list = tagMap.get(tag) ?? []
+      list.push(post)
+      tagMap.set(tag, list)
+    }
+  }
+
+  return [...tagMap.entries()].map(([tag, list]) => ({
+    params: { tag },
+    props: { tag, posts: list },
+  }))
+}
+
+interface Props {
+  tag: string
+  posts: CollectionEntry<"posts">[]
+}
+
+const { tag, posts } = Astro.props
+const heading = formatPostsAbout(tag)
+---
+
+<PageLayout title={heading} description={`${heading} · ${formatPostCount(posts.length)}`}>
+  <TopLayout>
+    <div class="animate">
+      <a href="/tags/" class="group w-fit p-1.5 gap-1.5 text-sm inline-flex items-center border rounded hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-300 ease-in-out mb-6">
+        ← {t("backToTags")}
+      </a>
+      <h1 class="text-3xl font-semibold text-black dark:text-white">
+        {heading}
+      </h1>
+      <div class="mt-1 text-sm opacity-75">
+        {formatPostCount(posts.length)}
+      </div>
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <div class="animate">
+      <ul class="flex flex-col gap-3">
+        {posts.map((post) => (
+          <li>
+            <ArrowCard entry={post} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </BottomLayout>
+</PageLayout>

@@ -3,6 +3,7 @@ import { createEffect, createSignal } from "solid-js"
 import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
 import SearchBar from "@components/SearchBar"
+import { formatFoundResults, t } from "../i18n"
 
 type Props = {
   data: CollectionEntry<"posts">[]
@@ -15,12 +16,12 @@ export default function Search({ data }: Props) {
   const fuse = new Fuse(data, {
     keys: ["slug", "data.title", "data.description", "data.tags"],
     includeMatches: true,
-    minMatchCharLength: 2,
+    minMatchCharLength: 1,
     threshold: 0.4,
   })
 
   createEffect(() => {
-    if (query().length < 2) {
+    if (query().trim().length < 1) {
       setResults([])
     } else {
       setResults(fuse.search(query()).map((result) => result.item))
@@ -34,12 +35,12 @@ export default function Search({ data }: Props) {
 
   return (
     <div class="flex flex-col">
-      <SearchBar onSearchInput={onSearchInput} query={query} setQuery={setQuery} placeholderText="What are you looking for?" />
+      <SearchBar onSearchInput={onSearchInput} query={query} setQuery={setQuery} placeholderText={t("searchPlaceholder")} />
 
-      {(query().length >= 2 && results().length >= 1) && (
+      {(query().trim().length >= 1 && results().length >= 1) && (
         <div class="mt-12">
-          <div class="text-sm uppercase mb-2">
-            Found {results().length} results for {`'${query()}'`}
+          <div class="text-sm mb-2">
+            {formatFoundResults(results().length, query())}
           </div>
           <ul class="flex flex-col gap-3">
             {results().map(result => (

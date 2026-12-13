@@ -1,5 +1,6 @@
 {
   "themeColorHue": 250,
+  "postsPerPage": 8,
   "analytics": {
     "id": "",
     "showOnSite": false
@@ -13,7 +14,8 @@
     "bing": ""
   },
   "features": {
-    "robots": true
+    "robots": true,
+    "rss": true
   },
   "lang": "zh_CN"
 }

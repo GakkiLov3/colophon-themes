@@ -53,4 +53,11 @@ const tag = defineCollection({
 	}),
 });
 
-export const collections = { post, projects, tag };
+const spec = defineCollection({
+	loader: glob({ base: "./src/content/spec", pattern: "**/*.{md,mdx}" }),
+	schema: z.looseObject({
+		title: titleSchema.optional(),
+	}),
+});
+
+export const collections = { post, projects, tag, spec };

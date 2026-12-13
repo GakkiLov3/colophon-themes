@@ -14,6 +14,7 @@ import {
 	satteriAutolinkHeadingsPlugin,
 	satteriExternalLinksPlugin,
 	satteriFootnoteLabelPlugin,
+	satteriImgMetaPlugin,
 	satteriReadingTimePlugin,
 	satteriUnwrapImagesPlugin,
 } from "./src/plugins/satteri";
@@ -84,6 +85,7 @@ export default defineConfig({
 				satteriAutolinkHeadingsPlugin(),
 				satteriFootnoteLabelPlugin(),
 				satteriExternalLinksPlugin(),
+				satteriImgMetaPlugin(),
 			],
 		}),
 	},

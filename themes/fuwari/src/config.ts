@@ -32,8 +32,9 @@ export const siteLanguages: string[] = (() => {
 
 export const siteDefaultLanguage = siteLanguages[0];
 
+const rawOptions = siteOptions as Record<string, unknown>;
 /** 站点身份（应用里「站点身份」那块写的值），没有就用主题默认 */
-const identity = (siteOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+const identity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
 export const siteIdentity = identity;
 
 /** 主题支持的功能开关，写在 src/data/site.json#features */
@@ -55,11 +56,14 @@ export const siteFeatures = {
 
 /** 学生自己排的菜单；为空就用主题默认的四个入口 */
 const customMenu = (() => {
-	const raw = siteOptions.menu;
+	const raw = rawOptions.menu;
 	if (!Array.isArray(raw) || raw.length === 0) return null;
 	const links = raw
-		.filter((item) => item && typeof item.label === "string" && typeof item.href === "string" && item.label !== "")
-		.map((item) => ({ name: item.label as string, url: item.href as string, external: false }));
+		.filter(
+			(item): item is { label: string; href: string } =>
+				Boolean(item) && typeof item.label === "string" && typeof item.href === "string" && item.label !== "",
+		)
+		.map((item) => ({ name: item.label, url: item.href, external: false }));
 	return links.length > 0 ? links : null;
 })();
 

@@ -1,0 +1,33 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getTagList } from "@utils/content-utils";
+import { getTagUrl } from "@utils/url-utils";
+
+const tags = await getTagList();
+const pageTitle = i18n(I18nKey.tags);
+---
+
+<MainGridLayout title={pageTitle} description={pageTitle}>
+    <div class="card-base px-8 py-6">
+        <h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-6">{pageTitle}</h1>
+        {tags.length === 0 ? (
+            <p class="text-neutral-500 dark:text-neutral-400">{i18n(I18nKey.noTagsYet)}</p>
+        ) : (
+            <ul class="flex flex-wrap gap-3">
+                {tags.map((tag) => (
+                    <li>
+                        <a
+                            href={getTagUrl(tag.name)}
+                            class="btn-regular rounded-lg px-3.5 py-2 text-sm inline-flex items-center gap-2 transition"
+                        >
+                            <span>#{tag.name.trim()}</span>
+                            <span class="text-xs opacity-60">{tag.count}</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        )}
+    </div>
+</MainGridLayout>

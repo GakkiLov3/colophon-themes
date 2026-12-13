@@ -35,4 +35,12 @@ export const ko: Translation = {
 	[Key.author]: "저자",
 	[Key.publishedAt]: "게시일",
 	[Key.license]: "라이선스",
+
+	[Key.projects]: "프로젝트",
+	[Key.noProjects]: "아직 프로젝트가 없습니다. src/content/projects에 .md 파일을 추가하세요.",
+	[Key.viewProject]: "프로젝트 보기 ↗",
+	[Key.noTagsYet]: "아직 태그가 없습니다.",
+	[Key.notFoundTitle]: "페이지를 찾을 수 없습니다",
+	[Key.notFoundDescription]: "요청하신 페이지가 존재하지 않거나 이동되었습니다.",
+	[Key.backToHome]: "홈으로 돌아가기",
 };

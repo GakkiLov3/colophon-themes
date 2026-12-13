@@ -1,17 +1,23 @@
 ---
 import { getCollection } from "astro:content";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
 );
+const pageTitle = i18n(I18nKey.projects);
 ---
 
-<MainGridLayout title="作品" description="作品">
+<MainGridLayout title={pageTitle} description={pageTitle}>
     <div class="flex flex-col gap-4">
+        <div class="card-base px-8 py-5">
+            <h1 class="text-2xl font-bold text-black/90 dark:text-white/90">{pageTitle}</h1>
+        </div>
         {projects.length === 0 && (
-            <div class="card-base p-6 text-neutral-400">还没有作品。在 src/content/projects 里加一个 .md 就会出现在这里。</div>
+            <div class="card-base p-6 text-neutral-400">{i18n(I18nKey.noProjects)}</div>
         )}
         {projects.map((project) => (
             <article class="card-base overflow-hidden">
@@ -19,13 +25,13 @@ const projects = (await getCollection("projects")).sort(
                     <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9]" />
                 )}
                 <div class="p-5">
-                    <h2 class="text-lg font-bold mb-1">{project.data.title}</h2>
+                    <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">{project.data.title}</h2>
                     {project.data.description && (
-                        <p class="text-neutral-400 text-sm mb-3">{project.data.description}</p>
+                        <p class="text-neutral-500 dark:text-neutral-400 text-sm mb-3">{project.data.description}</p>
                     )}
                     {project.data.link && (
-                        <a href={project.data.link} target="_blank" rel="noopener" class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
-                            查看项目 ↗
+                        <a href={project.data.link} target="_blank" rel="noopener noreferrer" class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
+                            {i18n(I18nKey.viewProject)}
                         </a>
                     )}
                 </div>

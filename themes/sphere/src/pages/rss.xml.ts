@@ -1,14 +1,15 @@
 import rss from "@astrojs/rss"
 import { getCollection } from "astro:content"
-import { SITE } from "@consts"
+import { SITE, siteFeatures } from "@consts"
 
 type Context = {
   site: string
 }
 
 export async function GET(context: Context) {
-	const posts = (await getCollection("posts")).filter((item) => !item.data.draft)
-  const projects = (await getCollection("projects")).filter((item) => !item.data.draft)
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
+  const posts = siteFeatures.rss ? (await getCollection("posts")).filter((item) => !item.data.draft) : []
+  const projects = siteFeatures.rss ? (await getCollection("projects")).filter((item) => !item.data.draft) : []
 
   const items = [...posts, ...projects]
 
@@ -23,8 +24,8 @@ export async function GET(context: Context) {
       description: item.data.description,
       ...(item.data.published ? { pubDate: item.data.published } : {}),
       link: item.collection === "posts"
-        ? `/blog/${item.slug}/`
-        : `/projects/${item.slug}/`,
+        ? `${base}/posts/${item.slug}/`
+        : `${base}/projects/${item.slug}/`,
     })),
   })
 }

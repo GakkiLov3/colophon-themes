@@ -28,7 +28,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
         <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
             <div class="flex flex-row text-[var(--primary)] items-center text-md">
                 {siteIdentity.logo ? (
-                    <img src={url(siteIdentity.logo)} alt="" class="w-[1.75rem] h-[1.75rem] mr-2 mb-1 rounded object-contain" />
+                    <img src={url(siteIdentity.logo)} alt="" width="28" height="28" class="w-[1.75rem] h-[1.75rem] mr-2 mb-1 rounded object-contain" />
                 ) : (
                     <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
                 )}

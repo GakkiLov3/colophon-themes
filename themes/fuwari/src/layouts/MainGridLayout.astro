@@ -23,6 +23,9 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	headings?: MarkdownHeading[];
 	cover?: string;
+	publishedDate?: Date;
+	updatedDate?: Date;
+	tags?: string[];
 }
 
 const {
@@ -33,6 +36,9 @@ const {
 	setOGTypeArticle,
 	headings = [],
 	cover,
+	publishedDate,
+	updatedDate,
+	tags,
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -43,7 +49,7 @@ const mainPanelTop = siteConfig.banner.enable
 	: "5.5rem";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} cover={cover}>
+<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} cover={cover} publishedDate={publishedDate} updatedDate={updatedDate} tags={tags}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>

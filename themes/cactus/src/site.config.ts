@@ -1,9 +1,11 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
+import { t } from "./i18n";
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
 
-const identity = (siteOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+const rawOptions = siteOptions as Record<string, unknown>;
+const identity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
 export const siteIdentity = identity;
 export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
 	id?: string;
@@ -14,9 +16,31 @@ export const siteVerification = ((siteOptions as {
 	verification?: { google?: string; bing?: string };
 }).verification ?? {}) as { google?: string; bing?: string };
 
-export const siteFeatures = ((siteOptions as {
-	features?: { robots?: boolean; rss?: boolean };
-}).features ?? {}) as { robots?: boolean; rss?: boolean };
+export const siteFeatures = {
+	robots: (siteOptions as { features?: { robots?: boolean } }).features?.robots !== false,
+	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
+};
+
+export const sitePostsPerPage = Math.max(
+	1,
+	Number((siteOptions as { postsPerPage?: number }).postsPerPage) || 10,
+);
+
+const rawHue = (siteOptions as { themeColorHue?: unknown }).themeColorHue;
+export const siteThemeHue =
+	typeof rawHue === "number" && Number.isFinite(rawHue) && rawHue >= 0 && rawHue <= 360
+		? rawHue
+		: null;
+
+const rawLang = String((siteOptions as { lang?: string }).lang ?? "zh_CN");
+const ogLocaleMap: Record<string, string> = {
+	zh_cn: "zh_CN",
+	zh_tw: "zh_TW",
+	en: "en_US",
+	en_us: "en_US",
+	en_gb: "en_GB",
+};
+const resolvedOgLocale = ogLocaleMap[rawLang.toLowerCase()] ?? rawLang.replace("-", "_");
 
 export const siteConfig: SiteConfig = {
 	// ! Please remember to replace the following site property with your own domain, used in astro.config.ts
@@ -28,15 +52,15 @@ export const siteConfig: SiteConfig = {
 		- In the footer found in src/components/layout/Footer.astro L:12
 	*/
 	title: profile.name || "我的网站",
-	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
+	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & JSON-LD author
 	author: profile.name || "",
 	// Used as the default description meta property and webmanifest description
-	description: profile.tagline || "",
+	description: profile.tagline || profile.bio || "",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
-	lang: String((siteOptions as { lang?: string }).lang ?? "zh-CN").replace("_", "-"),
+	lang: rawLang.replace("_", "-"),
 	// Meta property, found in src/components/BaseHead.astro L:42
-  ogLocale: String((siteOptions as { lang?: string }).lang ?? "en_GB").replace("zh_CN", "zh_CN").replace("en", "en_GB"),
-  // Determines whether to show the logo in the templates header
+	ogLocale: resolvedOgLocale,
+	// Determines whether to show the logo in the templates header
 	showLogo: true,
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
 	date: {
@@ -49,20 +73,24 @@ export const siteConfig: SiteConfig = {
 };
 
 // Used to generate links in both the Header & Footer.
-// Colophon 学生自己排的菜单优先；没有就用主题默认的四个入口。
+// Colophon 学生自己排的菜单优先；没有就用主题默认入口。
 const defaultMenu: { path: string; title: string }[] = [
-	{ path: "/", title: "Home" },
-	{ path: "/about/", title: "About" },
-	{ path: "/posts/", title: "Blog" },
-	{ path: "/projects/", title: "作品" },
+	{ path: "/", title: t("home") },
+	{ path: "/posts/", title: t("posts") },
+	{ path: "/archive/", title: t("archive") },
+	{ path: "/projects/", title: t("projects") },
+	{ path: "/about/", title: t("about") },
 ];
 
 export const menuLinks: { path: string; title: string }[] = (() => {
-	const raw = siteOptions.menu;
+	const raw = rawOptions.menu;
 	if (!Array.isArray(raw) || raw.length === 0) return defaultMenu;
 	const links = raw
-		.filter((item) => item && typeof item.label === "string" && typeof item.href === "string" && item.label !== "")
-		.map((item) => ({ path: item.href as string, title: item.label as string }));
+		.filter(
+			(item): item is { label: string; href: string } =>
+				Boolean(item) && typeof item.label === "string" && typeof item.href === "string" && item.label !== "",
+		)
+		.map((item) => ({ path: item.href, title: item.label }));
 	return links.length > 0 ? links : defaultMenu;
 })();
 

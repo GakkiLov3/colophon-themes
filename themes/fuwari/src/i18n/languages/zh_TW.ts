@@ -35,4 +35,12 @@ export const zh_TW: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "發佈於",
 	[Key.license]: "許可協議",
+
+	[Key.projects]: "作品",
+	[Key.noProjects]: "還沒有作品。在 src/content/projects 新增一個 .md 就會出現在這裡。",
+	[Key.viewProject]: "查看專案 ↗",
+	[Key.noTagsYet]: "還沒有標籤。",
+	[Key.notFoundTitle]: "找不到這一頁",
+	[Key.notFoundDescription]: "這個位址沒有對應的頁面，可能已被移動或刪除。",
+	[Key.backToHome]: "返回首頁",
 };

@@ -1,43 +1,64 @@
 ---
 import { t } from "../i18n";
 import { Icon } from "astro-icon/components";
+import profile from "@/data/profile.json";
 
-/** 
-	Uses https://www.astroicon.dev/getting-started/
-	Find icons via guide: https://www.astroicon.dev/guides/customization/#open-source-icon-sets
-	Only installed pack is: @iconify-json/mdi
-*/
-const socialLinks: {
-	friendlyName: string;
-	isWebmention?: boolean;
-	link: string;
-	name: string;
-}[] = [
-	{
-		friendlyName: "Github",
-		link: "https://github.com/chrismwilliams/astro-cactus",
-		name: "mdi:github",
-	},
-];
+const iconFor = (name: string): string => {
+	const key = name.toLowerCase();
+	if (key.includes("github")) return "mdi:github";
+	if (key.includes("twitter") || key === "x") return "mdi:twitter";
+	if (key.includes("mail") || key.includes("email")) return "mdi:email-outline";
+	if (key.includes("linkedin")) return "mdi:linkedin";
+	if (key.includes("instagram")) return "mdi:instagram";
+	if (key.includes("youtube")) return "mdi:youtube";
+	if (key.includes("mastodon")) return "mdi:mastodon";
+	if (key.includes("rss")) return "mdi:rss";
+	return "mdi:web";
+};
+
+const isSafeHref = (href: string): boolean => /^(https?:\/\/|mailto:)/i.test(href.trim());
+
+const rawSocial = Array.isArray(profile.social) ? profile.social : [];
+const socialLinks: { friendlyName: string; link: string; name: string }[] = rawSocial
+	.filter((item) => item && typeof item.name === "string" && typeof item.url === "string" && isSafeHref(item.url))
+	.map((item) => ({
+		friendlyName: item.name,
+		link: item.url.trim(),
+		name: iconFor(item.name),
+	}));
+
+if (
+	typeof profile.email === "string" &&
+	profile.email.trim() &&
+	!socialLinks.some((item) => item.link.toLowerCase().startsWith("mailto:"))
+) {
+	socialLinks.push({
+		friendlyName: "Email",
+		link: `mailto:${profile.email.trim()}`,
+		name: "mdi:email-outline",
+	});
+}
 ---
 
-<div class="flex flex-wrap items-end gap-x-2">
-	<p>{t("findMeOn")}</p>
-	<ul class="flex flex-1 items-center gap-x-2 sm:flex-initial">
-		{
-			socialLinks.map(({ friendlyName, isWebmention, link, name }) => (
-				<li class="flex">
-					<a
-						class="hover:text-link inline-block"
-						href={link}
-						rel={`noreferrer ${isWebmention ? "me authn" : ""}`}
-						target="_blank"
-					>
-						<Icon aria-hidden="true" class="h-8 w-8" focusable="false" name={name} />
-						<span class="sr-only">{friendlyName}</span>
-					</a>
-				</li>
-			))
-		}
-	</ul>
-</div>
+{
+	socialLinks.length > 0 && (
+		<div class="flex flex-wrap items-end gap-x-2">
+			<p>{t("findMeOn")}</p>
+			<ul class="flex flex-1 items-center gap-x-2 sm:flex-initial">
+				{socialLinks.map(({ friendlyName, link, name }) => (
+					<li class="flex">
+						<a
+							class="hover:text-link inline-block"
+							href={link}
+							rel="noopener noreferrer"
+							target={link.startsWith("mailto:") ? undefined : "_blank"}
+						>
+							<Icon aria-hidden="true" class="h-8 w-8" focusable="false" name={name} />
+							<span class="sr-only">{friendlyName}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	)
+}

@@ -4,14 +4,34 @@ import BaseHead from "@components/BaseHead.astro"
 import Header from "@components/Header.astro"
 import Footer from "@components/Footer.astro"
 import Drawer from "@components/Drawer.astro"
-const { title, description } = Astro.props
-import { SITE, siteAnalytics, siteLang } from "@consts"
+import { SITE, siteAnalytics, siteLang, siteThemeHue } from "@consts"
+
+interface Props {
+  title: string
+  description: string
+  image?: string
+  articleDate?: string
+  updatedDate?: string
+  tags?: string[]
+  isArticle?: boolean
+}
+
+const { title, description, image, articleDate, updatedDate, tags, isArticle } = Astro.props
+const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : SITE.TITLE
 ---
 
 <!doctype html>
-<html lang={siteLang}>
+<html lang={siteLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
   <head>
-    <BaseHead title={`${title} | ${SITE.TITLE}`} description={description} />
+    <BaseHead
+      title={pageTitle}
+      description={description}
+      image={image}
+      articleDate={articleDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      isArticle={isArticle}
+    />
   </head>
   <body>
     <Header />
@@ -20,13 +40,13 @@ import { SITE, siteAnalytics, siteLang } from "@consts"
       <slot />
     </main>
     <Footer />
-		{siteAnalytics.id && (
-			<script
-				is:inline
-				data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
-				async
-				src="https://gc.zgo.at/count.js"
-			></script>
-		)}
-</body>
+    {siteAnalytics.id && (
+      <script
+        is:inline
+        data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
+        async
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
+  </body>
 </html>

@@ -29,12 +29,13 @@ html {
   color-scheme: light;
   background-color: white;
   font-family: "Atkinson", sans-serif;
-
+  accent-color: oklch(0.55 0.14 var(--theme-hue, 250));
 }
 
 html.dark {
   color-scheme: dark;
   background-color: black;
+  accent-color: oklch(0.72 0.14 var(--theme-hue, 250));
 }
 
 html,
@@ -107,6 +108,8 @@ article img {
   padding-bottom: 20px;
   display: block;
   margin: 0 auto;
+  max-width: 100%;
+  height: auto;
 }
 
 /**
