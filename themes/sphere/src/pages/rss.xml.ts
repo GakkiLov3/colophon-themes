@@ -7,8 +7,8 @@ type Context = {
 }
 
 export async function GET(context: Context) {
-	const posts = await getCollection("posts")
-  const projects = await getCollection("projects")
+	const posts = (await getCollection("posts")).filter((item) => !item.data.draft)
+  const projects = (await getCollection("projects")).filter((item) => !item.data.draft)
 
   const items = [...posts, ...projects]
 
@@ -21,7 +21,7 @@ export async function GET(context: Context) {
     items: items.map((item) => ({
       title: item.data.title,
       description: item.data.description,
-      pubDate: item.data.published ?? new Date(0),
+      ...(item.data.published ? { pubDate: item.data.published } : {}),
       link: item.collection === "posts"
         ? `/blog/${item.slug}/`
         : `/projects/${item.slug}/`,

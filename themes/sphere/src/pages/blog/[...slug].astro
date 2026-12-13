@@ -8,7 +8,7 @@ import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
 
 // Create the static blog pages
 export async function getStaticPaths() {
-	const posts = await getCollection("posts")
+	const posts = (await getCollection("posts")).filter((post) => !post.data.draft)
 	return posts.map((post) => ({
 		params: { slug: post.slug },
 		props: post,
