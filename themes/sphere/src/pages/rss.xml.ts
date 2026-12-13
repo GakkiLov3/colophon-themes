@@ -7,12 +7,12 @@ type Context = {
 }
 
 export async function GET(context: Context) {
-	const posts = await getCollection("blog")
+	const posts = await getCollection("posts")
   const projects = await getCollection("projects")
 
   const items = [...posts, ...projects]
 
-  items.sort((a, b) => new Date(b.data.published).getTime() - new Date(a.data.published).getTime())
+  items.sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
 
   return rss({
     title: SITE.TITLE,
@@ -21,8 +21,8 @@ export async function GET(context: Context) {
     items: items.map((item) => ({
       title: item.data.title,
       description: item.data.description,
-      pubDate: item.data.published,
-      link: item.slug.startsWith("blog")
+      pubDate: item.data.published ?? new Date(0),
+      link: item.collection === "posts"
         ? `/blog/${item.slug}/`
         : `/projects/${item.slug}/`,
     })),

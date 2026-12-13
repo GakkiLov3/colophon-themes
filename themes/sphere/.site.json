@@ -10,7 +10,7 @@
 		"rewriteBase": true
 	},
 	"content": {
-		"posts": "src/content/blog",
+		"posts": "src/content/posts",
 		"projects": "src/content/projects",
 		"profile": "src/data/profile.json"
 	},
