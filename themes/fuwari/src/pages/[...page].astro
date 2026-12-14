@@ -10,7 +10,9 @@ import { getSortedPosts } from "../utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
-	return paginate(allBlogPosts, { pageSize: Number(siteOptions.postsPerPage) || PAGE_SIZE });
+	const rawSize = Number(siteOptions.postsPerPage);
+	const pageSize = Number.isFinite(rawSize) && rawSize >= 1 ? Math.floor(rawSize) : PAGE_SIZE;
+	return paginate(allBlogPosts, { pageSize });
 }) satisfies GetStaticPaths;
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
@@ -22,5 +24,7 @@ const len = page.data.length;
 <MainGridLayout>
     <h1 class="sr-only">{siteConfig.title}</h1>
     <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+    {page.lastPage > 1 && (
+        <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+    )}
 </MainGridLayout>

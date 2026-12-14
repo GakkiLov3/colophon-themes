@@ -35,6 +35,7 @@ enum I18nKey {
 
 	projects = "projects",
 	noProjects = "noProjects",
+	noPosts = "noPosts",
 	viewProject = "viewProject",
 	noTagsYet = "noTagsYet",
 	notFoundTitle = "notFoundTitle",

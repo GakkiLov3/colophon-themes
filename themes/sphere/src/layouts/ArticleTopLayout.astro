@@ -1,10 +1,18 @@
 ---
 import type { CollectionEntry } from "astro:content"
-import { formatDate, readingTime } from "@lib/utils"
+import { formatDate, readingTime, tagHref } from "@lib/utils"
 import { t } from "../i18n"
 
 type Props = {
   entry: CollectionEntry<"projects"> | CollectionEntry<"posts">
+}
+
+const isSafeLink = (href: string | null | undefined): string | null => {
+  if (!href) return null
+  const clean = href.trim()
+  return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean)
+    ? clean
+    : null
 }
 
 const { entry } = Astro.props
@@ -14,8 +22,8 @@ const route = collection === "posts" ? "posts" : collection
 const backLabel = collection === "posts" ? t("backToPosts") : t("backToProjects")
 const tags = Array.isArray(data.tags) ? data.tags : []
 
-const demoUrl = collection === "projects" ? data.link : null
-const repoUrl = collection === "projects" ? data.repoUrl : null
+const demoUrl = collection === "projects" ? isSafeLink(data.link) : null
+const repoUrl = collection === "projects" ? isSafeLink(data.repoUrl) : null
 ---
 
 <div>
@@ -57,7 +65,7 @@ const repoUrl = collection === "projects" ? data.repoUrl : null
       {tags.map((tag: string) => (
         <li>
           <a
-            href={`/tags/${encodeURIComponent(tag)}/`}
+            href={tagHref(tag)}
             class="text-xs py-0.5 px-2 rounded bg-black/5 dark:bg-white/15 text-black/75 dark:text-white/75 hover:bg-black/10 dark:hover:bg-white/25 transition-colors"
           >
             #{tag}

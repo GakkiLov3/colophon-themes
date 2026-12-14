@@ -4,12 +4,15 @@ import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import { TAGS } from "@consts"
+import { tagHref } from "@lib/utils"
 import { formatPostCount, t } from "../../i18n"
 
 const posts = (await getCollection("posts")).filter((post) => !post.data.draft)
 const counts = new Map<string, number>()
 for (const post of posts) {
-  for (const tag of post.data.tags ?? []) {
+  for (const rawTag of post.data.tags ?? []) {
+    const tag = rawTag.trim()
+    if (!tag) continue
     counts.set(tag, (counts.get(tag) ?? 0) + 1)
   }
 }
@@ -36,7 +39,7 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
           {tags.map(([tag, count]) => (
             <li>
               <a
-                href={`/tags/${encodeURIComponent(tag)}/`}
+                href={tagHref(tag)}
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 <span class="font-medium text-black dark:text-white">#{tag}</span>

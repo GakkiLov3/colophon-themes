@@ -8,7 +8,11 @@ import { PROJECTS } from "@consts";
 
 const projects = (await getCollection("projects"))
   .filter((project) => !project.data.draft)
-  .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0));
+  .sort(
+    (a, b) =>
+      (a.data.order ?? 0) - (b.data.order ?? 0) ||
+      (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0),
+  );
 
 const tags = [
   ...new Set(projects.flatMap((project) => project.data.tags)),

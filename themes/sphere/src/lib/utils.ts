@@ -25,6 +25,22 @@ export function readingTime(html: string) {
   return isZh ? `约 ${minutes} 分钟阅读` : `${minutes} min read`
 }
 
+export function tagToSlug(tag: string): string {
+  const cleaned = tag
+    .trim()
+    .toLowerCase()
+    .replace(/#/g, "-sharp-")
+    .replace(/\+/g, "-plus-")
+    .replace(/[/\\?%\s]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+  return cleaned || "tag"
+}
+
+export function tagHref(tag: string): string {
+  return `/tags/${encodeURIComponent(tagToSlug(tag))}/`
+}
+
 export function truncateText(str: string, maxLength: number): string {
   const ellipsis = "…"
 

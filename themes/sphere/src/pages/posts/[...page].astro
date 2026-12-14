@@ -6,6 +6,7 @@ import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import ArrowCard from "@components/ArrowCard"
 import { BLOG, sitePostsPerPage } from "@consts"
+import { tagHref } from "@lib/utils"
 import { formatPageOf, formatPostCount, t } from "../../i18n"
 
 export const getStaticPaths = (async ({ paginate }) => {
@@ -91,7 +92,7 @@ const { page, tags, totalPosts } = Astro.props
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold uppercase text-black dark:text-white">{t("tags")}</h2>
             <a href="/tags/" class="text-xs underline underline-offset-2 opacity-75 hover:opacity-100">
-              {t("allPosts") === "全部文章" ? "查看全部" : "View all"}
+              {t("viewAll")}
             </a>
           </div>
           {tags.length === 0 ? (
@@ -101,7 +102,7 @@ const { page, tags, totalPosts } = Astro.props
               {tags.map((tag) => (
                 <li>
                   <a
-                    href={`/tags/${encodeURIComponent(tag)}/`}
+                    href={tagHref(tag)}
                     class="inline-block text-xs px-2.5 py-1 rounded bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-black/80 dark:text-white/80 transition-colors"
                   >
                     #{tag}

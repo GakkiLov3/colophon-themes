@@ -1,23 +1,33 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_WIDTH = 1200;
-const DEFAULT_HEIGHT = 675;
-
-function readImageSize(publicDir, src) {
+export function readImageSize(publicDir, src) {
 	if (typeof src !== "string") return null;
 	const clean = src.split(/[?#]/)[0].trim();
 	if (!clean || /^https?:\/\//i.test(clean) || clean.startsWith("//") || clean.startsWith("data:")) {
 		return null;
 	}
-	const rel = clean.replace(/^\/+/, "");
+	let rel = clean.replace(/^\/+/, "");
 	if (!rel) return null;
-	const full = path.resolve(publicDir, rel);
-	if (full !== publicDir && !full.startsWith(publicDir + path.sep)) return null;
-	if (!fs.existsSync(full)) return null;
+	try {
+		rel = decodeURIComponent(rel);
+	} catch {
+		return null;
+	}
+	let realPublic;
+	let realFull;
+	try {
+		realPublic = fs.realpathSync(publicDir);
+		const candidate = path.resolve(realPublic, rel);
+		realFull = fs.realpathSync(candidate);
+	} catch {
+		return null;
+	}
+	if (!realFull.startsWith(realPublic + path.sep)) return null;
 	let buf;
 	try {
-		buf = fs.readFileSync(full);
+		if (!fs.statSync(realFull).isFile()) return null;
+		buf = fs.readFileSync(realFull);
 	} catch {
 		return null;
 	}
@@ -115,8 +125,10 @@ function walk(node, publicDir) {
 		if (!props.decoding) props.decoding = "async";
 		if (props.width == null || props.height == null) {
 			const size = readImageSize(publicDir, props.src);
-			if (props.width == null) props.width = size?.width ?? DEFAULT_WIDTH;
-			if (props.height == null) props.height = size?.height ?? DEFAULT_HEIGHT;
+			if (size) {
+				if (props.width == null) props.width = size.width;
+				if (props.height == null) props.height = size.height;
+			}
 		}
 	}
 	if (Array.isArray(node.children)) {
@@ -125,7 +137,7 @@ function walk(node, publicDir) {
 }
 
 /**
- * 为 Markdown 正文图片补全 width/height 与 loading="lazy"（不改写 src）。
+ * 为 Markdown 正文图片补全真实 width/height（本地 public/ 图片）与 loading="lazy"（不改写 src）。
  */
 export function rehypeImgMeta() {
 	const publicDir = path.resolve(process.cwd(), "public");

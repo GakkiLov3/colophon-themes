@@ -1,5 +1,5 @@
 import type { CollectionEntry } from "astro:content"
-import { createEffect, createSignal, For, onMount } from "solid-js"
+import { createMemo, createSignal, For, onMount } from "solid-js"
 import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
 import { cn } from "@lib/utils"
@@ -18,7 +18,6 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
 
   const [query, setQuery] = createSignal("")
   const [filter, setFilter] = createSignal(new Set<string>())
-  const [collection, setCollection] = createSignal<CollectionEntry<"posts">[]>([])
   const [descending, setDescending] = createSignal(false)
 
   const fuse = new Fuse(coerced, {
@@ -28,7 +27,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
     threshold: 0.4,
   })
 
-  createEffect(() => {
+  const collection = createMemo<CollectionEntry<"posts">[]>(() => {
     const filtered = (query().trim().length < 1
       ? coerced
       : fuse.search(query()).map((result) => result.item)
@@ -39,7 +38,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
         )
       )
     )
-    setCollection(descending() ? filtered.toReversed() : filtered)
+    return descending() ? [...filtered].reverse() : filtered
   })
 
   function toggleDescending() {

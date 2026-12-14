@@ -28,6 +28,7 @@ const dict = {
   viewWork: ["浏览作品", "View projects"],
   recentPosts: ["最新文章", "Recent posts"],
   allPosts: ["全部文章", "All posts"],
+  viewAll: ["查看全部", "View all"],
   recentProjects: ["最新作品", "Recent projects"],
   allProjects: ["全部作品", "All projects"],
   aboutMe: ["关于我", "About"],

@@ -4,6 +4,7 @@ import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import ArrowCard from "@components/ArrowCard"
+import { tagToSlug } from "@lib/utils"
 import { formatPostCount, formatPostsAbout, t } from "../../../i18n"
 
 export async function getStaticPaths() {
@@ -11,18 +12,24 @@ export async function getStaticPaths() {
     .filter((post) => !post.data.draft)
     .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
 
-  const tagMap = new Map<string, CollectionEntry<"posts">[]>()
+  const bySlug = new Map<string, { label: string; posts: CollectionEntry<"posts">[] }>()
   for (const post of posts) {
-    for (const tag of post.data.tags ?? []) {
-      const list = tagMap.get(tag) ?? []
-      list.push(post)
-      tagMap.set(tag, list)
+    const seenForPost = new Set<string>()
+    for (const rawTag of post.data.tags ?? []) {
+      const label = rawTag.trim()
+      if (!label) continue
+      const slug = tagToSlug(label)
+      if (seenForPost.has(slug)) continue
+      seenForPost.add(slug)
+      const bucket = bySlug.get(slug) ?? { label, posts: [] }
+      bucket.posts.push(post)
+      bySlug.set(slug, bucket)
     }
   }
 
-  return [...tagMap.entries()].map(([tag, list]) => ({
-    params: { tag },
-    props: { tag, posts: list },
+  return [...bySlug.entries()].map(([slug, bucket]) => ({
+    params: { tag: slug },
+    props: { tag: bucket.label, posts: bucket.posts },
   }))
 }
 

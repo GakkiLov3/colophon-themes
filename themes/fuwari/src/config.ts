@@ -32,10 +32,28 @@ export const siteLanguages: string[] = (() => {
 
 export const siteDefaultLanguage = siteLanguages[0];
 
+const isSafeLink = (href: string): boolean => {
+	const clean = href.trim();
+	return (
+		(clean.startsWith("/") && !clean.startsWith("//")) ||
+		/^https?:\/\//i.test(clean) ||
+		/^mailto:/i.test(clean)
+	);
+};
+
+const isSafeAssetUrl = (href: string): boolean => {
+	const clean = href.trim();
+	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
+};
+
 const rawOptions = siteOptions as Record<string, unknown>;
 /** 站点身份（应用里「站点身份」那块写的值），没有就用主题默认 */
-const identity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
-export const siteIdentity = identity;
+const rawIdentity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+export const siteIdentity = {
+	logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
+	favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
+	footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
+};
 
 /** 主题支持的功能开关，写在 src/data/site.json#features */
 /** 访问统计：学生自己的 GoatCounter；我们只渲染脚本，不代持数据 */
@@ -61,14 +79,23 @@ const customMenu = (() => {
 	const links = raw
 		.filter(
 			(item): item is { label: string; href: string } =>
-				Boolean(item) && typeof item.label === "string" && typeof item.href === "string" && item.label !== "",
+				Boolean(item) &&
+				typeof item.label === "string" &&
+				typeof item.href === "string" &&
+				item.label.trim() !== "" &&
+				isSafeLink(item.href),
 		)
-		.map((item) => ({ name: item.label, url: item.href, external: false }));
+		.map((item) => {
+			const href = item.href.trim();
+			return { name: item.label, url: href, external: /^https?:\/\//i.test(href) };
+		});
 	return links.length > 0 ? links : null;
 })();
 
+const isZhBuild = buildLang.toLowerCase().startsWith("zh");
+
 export const siteConfig: SiteConfig = {
-	title: profile.name || "我的网站",
+	title: profile.name || (isZhBuild ? "我的网站" : "My Site"),
 	subtitle: profile.tagline || "",
 	lang: (buildLang as SiteConfig["lang"]) ?? "zh_CN",
 	themeColor: {
@@ -89,7 +116,7 @@ export const siteConfig: SiteConfig = {
 		enable: true,
 		depth: 2,
 	},
-	favicon: identity.favicon ? [{ src: identity.favicon }] : [],
+	favicon: siteIdentity.favicon ? [{ src: siteIdentity.favicon }] : [],
 };
 
 /**
@@ -135,13 +162,15 @@ const iconFor = (name: string): string => {
 
 export const profileConfig: ProfileConfig = {
 	avatar: profile.avatar || "assets/images/demo-avatar.png",
-	name: profile.name || "你的名字",
+	name: profile.name || (isZhBuild ? "你的名字" : "Author"),
 	bio: profile.bio || profile.tagline || "",
-	links: (profile.social ?? []).map((link) => ({
-		name: link.name,
-		icon: iconFor(link.name),
-		url: link.url,
-	})),
+	links: (profile.social ?? [])
+		.filter((link) => link && typeof link.name === "string" && typeof link.url === "string" && isSafeLink(link.url))
+		.map((link) => ({
+			name: link.name,
+			icon: iconFor(link.name),
+			url: link.url.trim(),
+		})),
 };
 
 export const licenseConfig: LicenseConfig = {

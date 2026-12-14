@@ -1,5 +1,6 @@
 ---
 import { menuLinks, siteConfig, siteIdentity } from "@/site.config";
+import { t } from "../../i18n";
 
 const year = new Date().getFullYear();
 ---
@@ -17,7 +18,7 @@ const year = new Date().getFullYear();
 			</>
 		)}
 	</div>
-	<nav aria-label="Footer" class="sm:divide-muted flex gap-x-2 sm:gap-x-0 sm:divide-x">
+	<nav aria-label={t("footerNav")} class="sm:divide-muted flex gap-x-2 sm:gap-x-0 sm:divide-x">
 		{
 			menuLinks.map((link) => (
 				<a class="hover:text-global-text px-4 py-2 hover:underline sm:py-0" href={link.path}>

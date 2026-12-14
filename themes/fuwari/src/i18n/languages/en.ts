@@ -38,6 +38,7 @@ export const en: Translation = {
 
 	[Key.projects]: "Projects",
 	[Key.noProjects]: "No projects yet. Add a .md file under src/content/projects to list one here.",
+	[Key.noPosts]: "No posts yet.",
 	[Key.viewProject]: "View project ↗",
 	[Key.noTagsYet]: "No tags yet.",
 	[Key.notFoundTitle]: "Page not found",

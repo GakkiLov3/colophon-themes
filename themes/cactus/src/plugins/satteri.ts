@@ -2,26 +2,35 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Image, Nodes, Parents } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
-import getReadingTime from "reading-time";
 import type { HastPluginDefinition, MdastPluginDefinition } from "satteri";
 
-const DEFAULT_IMG_WIDTH = 1200;
-const DEFAULT_IMG_HEIGHT = 675;
-
-function readImageSize(publicDir: string, src: unknown): { width: number; height: number } | null {
+export function readImageSize(publicDir: string, src: unknown): { width: number; height: number } | null {
 	if (typeof src !== "string") return null;
 	const clean = src.split(/[?#]/)[0]?.trim() ?? "";
 	if (!clean || /^https?:\/\//i.test(clean) || clean.startsWith("//") || clean.startsWith("data:")) {
 		return null;
 	}
-	const rel = clean.replace(/^\/+/, "");
+	let rel = clean.replace(/^\/+/, "");
 	if (!rel) return null;
-	const full = path.resolve(publicDir, rel);
-	if (full !== publicDir && !full.startsWith(publicDir + path.sep)) return null;
-	if (!fs.existsSync(full)) return null;
+	try {
+		rel = decodeURIComponent(rel);
+	} catch {
+		return null;
+	}
+	let realPublic: string;
+	let realFull: string;
+	try {
+		realPublic = fs.realpathSync(publicDir);
+		const candidate = path.resolve(realPublic, rel);
+		realFull = fs.realpathSync(candidate);
+	} catch {
+		return null;
+	}
+	if (!realFull.startsWith(realPublic + path.sep)) return null;
 	let buf: Buffer;
 	try {
-		buf = fs.readFileSync(full);
+		if (!fs.statSync(realFull).isFile()) return null;
+		buf = fs.readFileSync(realFull);
 	} catch {
 		return null;
 	}
@@ -123,8 +132,10 @@ export function satteriImgMetaPlugin(): HastPluginDefinition {
 				if (!props.decoding) ctx.setProperty(node, "decoding", "async");
 				if (props.width == null || props.height == null) {
 					const size = readImageSize(publicDir, props.src);
-					if (props.width == null) ctx.setProperty(node, "width", size?.width ?? DEFAULT_IMG_WIDTH);
-					if (props.height == null) ctx.setProperty(node, "height", size?.height ?? DEFAULT_IMG_HEIGHT);
+					if (size) {
+						if (props.width == null) ctx.setProperty(node, "width", size.width);
+						if (props.height == null) ctx.setProperty(node, "height", size.height);
+					}
 				}
 			},
 		},
@@ -172,9 +183,14 @@ export function satteriReadingTimePlugin(): () => MdastPluginDefinition {
 
 				done = true;
 				const textOnPage = mdastToString(root);
-				const readingTime = getReadingTime(textOnPage);
+				const cjkChars = (textOnPage.match(/[\u4e00-\u9fff]/g) ?? []).length;
+				const nonCjkWords = textOnPage
+					.replace(/[\u4e00-\u9fff]/g, " ")
+					.split(/\s+/)
+					.filter(Boolean).length;
+				const minutes = Math.max(1, Math.round(cjkChars / 350 + nonCjkWords / 200));
 
-				ctx.data.astro!.frontmatter.readingTime = readingTime.text;
+				ctx.data.astro!.frontmatter.readingTime = `${minutes} min read`;
 			},
 		};
 	};

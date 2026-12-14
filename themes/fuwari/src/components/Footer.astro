@@ -7,6 +7,12 @@ import { url } from "../utils/url-utils";
 const currentYear = new Date().getFullYear();
 const baseUrl = import.meta.env.BASE_URL;
 const multilingual = siteLanguages.length > 1;
+const rootBaseUrl =
+	siteConfig.lang !== siteDefaultLanguage && baseUrl.endsWith(`/${siteConfig.lang}/`)
+		? baseUrl.slice(0, -`${siteConfig.lang}/`.length)
+		: baseUrl;
+const sitemapHref = new URL(`${rootBaseUrl.replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
+const viewsSuffix = siteConfig.lang.toLowerCase().startsWith("zh") ? " 次阅读" : " views";
 ---
 
 <!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">-->
@@ -41,16 +47,16 @@ const multilingual = siteLanguages.length > 1;
         )}
         {siteFeatures.rss && (
             <>
-                <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
+                <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={url('rss.xml')}>RSS</a> /
             </>
         )}
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={sitemapHref}>Sitemap</a><br>
         {siteAnalytics.id && siteAnalytics.showOnSite && (
-            <span class="gc-views" data-gc-id={siteAnalytics.id} data-gc-path={Astro.url.pathname} hidden> · </span>
+            <span class="gc-views" data-gc-id={siteAnalytics.id} data-gc-path={Astro.url.pathname} data-gc-suffix={viewsSuffix} hidden> · </span>
         )}
         Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://astro.build">Astro</a> &
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
     </div>
 </div>
 
@@ -63,6 +69,7 @@ const multilingual = siteLanguages.length > 1;
 		nodes.forEach(function (node) {
 			var id = node.getAttribute("data-gc-id");
 			var path = node.getAttribute("data-gc-path") || "/";
+			var suffix = node.getAttribute("data-gc-suffix") || " views";
 			if (!id) return;
 			var key = cacheKey + id + ":" + path;
 			var cached = null;
@@ -70,7 +77,7 @@ const multilingual = siteLanguages.length > 1;
 				cached = sessionStorage.getItem(key);
 			} catch (e) {}
 			if (cached) {
-				node.textContent = " · " + cached + " 次阅读";
+				node.textContent = " · " + cached + suffix;
 				node.hidden = false;
 				return;
 			}
@@ -82,7 +89,7 @@ const multilingual = siteLanguages.length > 1;
 					try {
 						sessionStorage.setItem(key, text);
 					} catch (e) {}
-					node.textContent = " · " + text + " 次阅读";
+					node.textContent = " · " + text + suffix;
 					node.hidden = false;
 				})
 				.catch(function () {});

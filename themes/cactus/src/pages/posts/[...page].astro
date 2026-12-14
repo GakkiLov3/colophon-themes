@@ -5,7 +5,7 @@ import type { GetStaticPaths, Page } from "astro";
 import { Icon } from "astro-icon/components";
 import PostPreview from "@/components/blog/PostPreview.astro";
 import Pagination from "@/components/Paginator.astro";
-import { getAllPosts, getUniqueTags, groupPostsByYear } from "@/data/post";
+import { getAllPosts, getUniqueTags, groupPostsByYear, tagHref } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { siteFeatures, sitePostsPerPage } from "@/site.config";
 import { collectionDateSort } from "@/utils/date";
@@ -64,7 +64,7 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 		<h1 class="title">{t("posts")}</h1>
 		{
 			siteFeatures.rss && (
-				<a class="text-accent" href="/rss.xml" target="_blank">
+				<a class="text-accent" href="/rss.xml" target="_blank" rel="noopener noreferrer">
 					<span class="sr-only">{t("rss")}</span>
 					<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="mdi:rss" />
 				</a>
@@ -135,7 +135,7 @@ const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 					<ul class="flex flex-wrap gap-2">
 						{uniqueTags.map((tag) => (
 							<li>
-								<a class="cactus-link flex items-center justify-center" href={`/tags/${tag}/`}>
+								<a class="cactus-link flex items-center justify-center" href={tagHref(tag)}>
 									<span aria-hidden="true">#</span>
 									<span class="sr-only">{t("viewTagged")}</span>
 									{tag}

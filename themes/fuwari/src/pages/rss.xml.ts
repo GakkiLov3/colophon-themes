@@ -18,11 +18,12 @@ function stripInvalidXmlChars(str: string): string {
 
 export async function GET(context: APIContext) {
 	const blog = siteFeatures.rss ? await getSortedPosts() : [];
+	const feedSite = new URL(import.meta.env.BASE_URL, context.site ?? "https://example.com/").href;
 
 	return rss({
 		title: siteConfig.title,
 		description: siteConfig.subtitle || "No description",
-		site: context.site ?? "https://fuwari.vercel.app",
+		site: feedSite,
 		items: blog.map((post) => {
 			const content =
 				typeof post.body === "string" ? post.body : String(post.body || "");

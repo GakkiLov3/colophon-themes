@@ -47,6 +47,8 @@ const dict = {
 	backToHome: ["返回首页", "Back to home"],
 	skipToContent: ["跳到正文", "Skip to content"],
 	breadcrumbs: ["面包屑导航", "Breadcrumbs"],
+	mainNav: ["主导航", "Main"],
+	footerNav: ["页脚导航", "Footer"],
 } as const;
 
 export type I18nKey = keyof typeof dict;

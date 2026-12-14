@@ -5,7 +5,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { Icon } from "astro-icon/components";
 import PostPreview from "@/components/blog/PostPreview.astro";
 import Pagination from "@/components/Paginator.astro";
-import { getAllPosts, getTagMeta, getUniqueTags } from "@/data/post";
+import { getAllPosts, getTagMeta, getUniqueTags, tagToSlug } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { sitePostsPerPage } from "@/site.config";
 import { collectionDateSort } from "@/utils/date";
@@ -14,27 +14,38 @@ export const getStaticPaths = (async ({ paginate }) => {
 	const allPosts = await getAllPosts();
 	const sortedPosts = allPosts.sort(collectionDateSort);
 	const uniqueTags = getUniqueTags(sortedPosts);
+	const bySlug = new Map<string, { label: string; posts: typeof sortedPosts }>();
 
-	return uniqueTags.flatMap((tag) => {
-		const postsWithTag = sortedPosts.filter((post) => post.data.tags.includes(tag));
-		return paginate(postsWithTag, {
+	for (const tag of uniqueTags) {
+		const slug = tagToSlug(tag);
+		const existing = bySlug.get(slug);
+		const matching = sortedPosts.filter((post) => post.data.tags.some((item) => tagToSlug(item) === slug));
+		if (!existing) {
+			bySlug.set(slug, { label: tag, posts: matching });
+		}
+	}
+
+	return [...bySlug.entries()].flatMap(([slug, entry]) =>
+		paginate(entry.posts, {
 			pageSize: sitePostsPerPage,
-			params: { tag },
-		});
-	});
+			params: { tag: slug },
+			props: { tagLabel: entry.label },
+		}),
+	);
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { page } = Astro.props as Props;
+const { page, tagLabel } = Astro.props as Props;
 const { tag } = Astro.params;
-const tagMeta = await getTagMeta(tag);
+const displayTag = tagLabel || tag;
+const tagMeta = await getTagMeta(displayTag);
 
 const TagContent = tagMeta ? (await render(tagMeta)).Content : null;
-const headingTitle = tagMeta?.data.title ?? formatPostsAbout(tag);
+const headingTitle = tagMeta?.data.title ?? formatPostsAbout(displayTag);
 
 const meta = {
-	description: tagMeta?.data.description ?? `${t("viewTagged")} - ${tag}`,
+	description: tagMeta?.data.description ?? `${t("viewTagged")} - ${displayTag}`,
 	title: headingTitle,
 };
 
@@ -61,7 +72,7 @@ const paginationProps = {
 				<a class="text-accent" href="/tags/">{t("tags")}</a>
 				<Icon aria-hidden="true" name="mdi:chevron-right" class="mx-1.5" />
 			</li>
-			<li aria-current="page" class=""><span aria-hidden="true">#</span>{tag}</li>
+			<li aria-current="page" class=""><span aria-hidden="true">#</span>{displayTag}</li>
 		</ul>
 	</nav>
 	<h1 class="title">{headingTitle}</h1>

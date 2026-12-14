@@ -6,11 +6,12 @@ import { collectionDateSort } from "@/utils/date";
 export const GET = async () => {
 	const posts = siteFeatures.rss ? (await getAllPosts()).sort(collectionDateSort) : [];
 	const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+	const feedSite = new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href;
 
 	return rss({
 		title: siteConfig.title,
 		description: siteConfig.description || siteConfig.title,
-		site: import.meta.env.SITE,
+		site: feedSite,
 		items: posts.map((post) => ({
 			title: post.data.title,
 			description: post.data.description,

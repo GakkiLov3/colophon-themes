@@ -1,6 +1,6 @@
 ---
 import { formatPostCount, t } from "../../i18n";
-import { getAllPosts, getUniqueTagsWithCount } from "@/data/post";
+import { getAllPosts, getUniqueTagsWithCount, tagHref } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 
 const allPosts = await getAllPosts();
@@ -23,7 +23,7 @@ const meta = {
 					<li class="flex items-center gap-x-2">
 						<a
 							class="cactus-link inline-block"
-							href={`/tags/${tag}/`}
+							href={tagHref(tag)}
 							title={`${t("viewTagged")}: ${tag}`}
 						>
 							&#35;{tag}

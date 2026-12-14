@@ -1,15 +1,29 @@
-import { t } from "./i18n"
+import { isZh, t } from "./i18n"
 import profile from "./data/profile.json"
 import siteOptions from "./data/site.json"
 
 import type { Site, Page, Links, Socials } from "@types"
 
+const isSafeLink = (href: string): boolean => {
+  const clean = href.trim()
+  return (
+    (clean.startsWith("/") && !clean.startsWith("//")) ||
+    /^https?:\/\//i.test(clean) ||
+    /^mailto:/i.test(clean)
+  )
+}
+
+const isSafeAssetUrl = (href: string): boolean => {
+  const clean = href.trim()
+  return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean)
+}
+
 const rawOptions = siteOptions as Record<string, unknown>
 
 // Global
 export const SITE: Site = {
-  TITLE: profile.name || "我的网站",
-  DESCRIPTION: profile.tagline || profile.bio || profile.name || "Personal site",
+  TITLE: profile.name || (isZh ? "我的网站" : "My Site"),
+  DESCRIPTION: profile.tagline || profile.bio || profile.name || (isZh ? "个人网站" : "Personal site"),
   AUTHOR: profile.name || "",
 }
 
@@ -86,9 +100,13 @@ export const LINKS: Links = (() => {
   const links = raw
     .filter(
       (item): item is { label: string; href: string } =>
-        Boolean(item) && typeof item.label === "string" && typeof item.href === "string" && item.label !== "",
+        Boolean(item) &&
+        typeof item.label === "string" &&
+        typeof item.href === "string" &&
+        item.label.trim() !== "" &&
+        isSafeLink(item.href),
     )
-    .map((item) => ({ TEXT: item.label, HREF: item.href }))
+    .map((item) => ({ TEXT: item.label, HREF: item.href.trim() }))
   return links.length > 0 ? links : defaultLinks
 })()
 
@@ -115,7 +133,9 @@ export const siteFeatures = {
   rss: rawFeatures.rss !== false,
 }
 
-export const sitePostsPerPage = Math.max(1, Number(rawOptions.postsPerPage) || 8)
+const rawPostsPerPage = Number(rawOptions.postsPerPage)
+export const sitePostsPerPage =
+  Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 8
 
 const rawHue = rawOptions.themeColorHue
 export const siteThemeHue =
@@ -123,11 +143,16 @@ export const siteThemeHue =
     ? rawHue
     : null
 
-export const siteIdentity = ((rawOptions.identity ?? {}) as {
+const rawIdentity = (rawOptions.identity ?? {}) as {
   logo?: string
   favicon?: string
   footer?: string
-})
+}
+export const siteIdentity = {
+  logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
+  favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
+  footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
+}
 
 export const siteAnalytics = ((rawOptions.analytics ?? {}) as {
   id?: string

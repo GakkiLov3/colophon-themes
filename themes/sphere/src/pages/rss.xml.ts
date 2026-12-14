@@ -8,6 +8,7 @@ type Context = {
 
 export async function GET(context: Context) {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
+  const feedSite = new URL(import.meta.env.BASE_URL, context.site).href
   const posts = siteFeatures.rss ? (await getCollection("posts")).filter((item) => !item.data.draft) : []
   const projects = siteFeatures.rss ? (await getCollection("projects")).filter((item) => !item.data.draft) : []
 
@@ -18,7 +19,7 @@ export async function GET(context: Context) {
   return rss({
     title: SITE.TITLE,
     description: SITE.DESCRIPTION,
-    site: context.site,
+    site: feedSite,
     items: items.map((item) => ({
       title: item.data.title,
       description: item.data.description,

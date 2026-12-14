@@ -45,10 +45,11 @@ onMount(async () => {
 	let filteredPosts: Post[] = sortedPosts;
 
 	if (tags.length > 0) {
+		const trimmed = tags.map((item) => item.trim());
 		filteredPosts = filteredPosts.filter(
 			(post) =>
 				Array.isArray(post.data.tags) &&
-				post.data.tags.some((tag) => tags.includes(tag)),
+				post.data.tags.some((tag) => trimmed.includes(tag.trim())),
 		);
 	}
 
@@ -86,6 +87,9 @@ onMount(async () => {
 </script>
 
 <div class="card-base px-8 py-6">
+    {#if groups.length === 0}
+        <p class="text-neutral-500 dark:text-neutral-400">{i18n(I18nKey.noPosts)}</p>
+    {/if}
     {#each groups as group}
         <div>
             <div class="flex flex-row w-full items-center h-[3.75rem]">

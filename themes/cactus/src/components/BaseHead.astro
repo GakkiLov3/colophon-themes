@@ -18,6 +18,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith("/")
 const absUrl = (input: string): string => {
 	const trimmed = input.trim();
 	if (/^https?:\/\//i.test(trimmed)) return trimmed;
+	if (trimmed.startsWith("//")) return `https:${trimmed}`;
 	const clean = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 	const full = clean.startsWith(baseUrl) ? clean : `${baseUrl.replace(/\/$/, "")}${clean}`;
 	return new URL(full, siteOrigin).href;
@@ -56,9 +57,16 @@ const jsonLd = isPost
 			"@type": "WebSite",
 			name: siteConfig.title,
 			description: pageDescription,
-			url: canonicalURL,
+			url: absUrl("/"),
 			inLanguage: siteConfig.lang,
 		};
+
+const serializedJsonLd = JSON.stringify(jsonLd)
+	.replace(/</g, "\\u003c")
+	.replace(/>/g, "\\u003e")
+	.replace(/&/g, "\\u0026")
+	.replace(/\u2028/g, "\\u2028")
+	.replace(/\u2029/g, "\\u2029");
 ---
 
 <meta charset="utf-8" />
@@ -97,7 +105,7 @@ const jsonLd = isPost
 
 {/* Open Graph / Facebook */}
 <meta content={isPost ? "article" : "website"} property="og:type" />
-<meta content={title} property="og:title" />
+<meta content={siteTitle} property="og:title" />
 <meta content={pageDescription} property="og:description" />
 <meta content={canonicalURL} property="og:url" />
 <meta content={siteConfig.title} property="og:site_name" />
@@ -126,12 +134,12 @@ const jsonLd = isPost
 {/* Twitter */}
 <meta content="summary_large_image" name="twitter:card" />
 <meta content={canonicalURL} name="twitter:url" />
-<meta content={title} name="twitter:title" />
+<meta content={siteTitle} name="twitter:title" />
 <meta content={pageDescription} name="twitter:description" />
 <meta content={socialImageURL} name="twitter:image" />
 
 {/* Structured Data */}
-<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script is:inline type="application/ld+json" set:html={serializedJsonLd} />
 
 {/* Sitemap */}
 <link href="/sitemap-index.xml" rel="sitemap" />

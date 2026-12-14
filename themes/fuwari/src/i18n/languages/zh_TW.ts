@@ -38,6 +38,7 @@ export const zh_TW: Translation = {
 
 	[Key.projects]: "作品",
 	[Key.noProjects]: "還沒有作品。在 src/content/projects 新增一個 .md 就會出現在這裡。",
+	[Key.noPosts]: "還沒有文章。",
 	[Key.viewProject]: "查看專案 ↗",
 	[Key.noTagsYet]: "還沒有標籤。",
 	[Key.notFoundTitle]: "找不到這一頁",

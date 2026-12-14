@@ -1,12 +1,30 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
-import { t } from "./i18n";
+import { isZh, t } from "./i18n";
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
 
+const isSafeLink = (href: string): boolean => {
+	const clean = href.trim();
+	return (
+		(clean.startsWith("/") && !clean.startsWith("//")) ||
+		/^https?:\/\//i.test(clean) ||
+		/^mailto:/i.test(clean)
+	);
+};
+
+const isSafeAssetUrl = (href: string): boolean => {
+	const clean = href.trim();
+	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
+};
+
 const rawOptions = siteOptions as Record<string, unknown>;
-const identity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
-export const siteIdentity = identity;
+const rawIdentity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+export const siteIdentity = {
+	logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
+	favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
+	footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
+};
 export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
 	id?: string;
 	showOnSite?: boolean;
@@ -21,10 +39,9 @@ export const siteFeatures = {
 	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
 };
 
-export const sitePostsPerPage = Math.max(
-	1,
-	Number((siteOptions as { postsPerPage?: number }).postsPerPage) || 10,
-);
+const rawPostsPerPage = Number((siteOptions as { postsPerPage?: unknown }).postsPerPage);
+export const sitePostsPerPage =
+	Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 10;
 
 const rawHue = (siteOptions as { themeColorHue?: unknown }).themeColorHue;
 export const siteThemeHue =
@@ -51,7 +68,7 @@ export const siteConfig: SiteConfig = {
 		- The link value found in src/components/layout/Header.astro L:35
 		- In the footer found in src/components/layout/Footer.astro L:12
 	*/
-	title: profile.name || "我的网站",
+	title: profile.name || (isZh ? "我的网站" : "My Site"),
 	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & JSON-LD author
 	author: profile.name || "",
 	// Used as the default description meta property and webmanifest description
@@ -88,9 +105,13 @@ export const menuLinks: { path: string; title: string }[] = (() => {
 	const links = raw
 		.filter(
 			(item): item is { label: string; href: string } =>
-				Boolean(item) && typeof item.label === "string" && typeof item.href === "string" && item.label !== "",
+				Boolean(item) &&
+				typeof item.label === "string" &&
+				typeof item.href === "string" &&
+				item.label.trim() !== "" &&
+				isSafeLink(item.href),
 		)
-		.map((item) => ({ path: item.href, title: item.label }));
+		.map((item) => ({ path: item.href.trim(), title: item.label }));
 	return links.length > 0 ? links : defaultMenu;
 })();
 

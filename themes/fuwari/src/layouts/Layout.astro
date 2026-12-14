@@ -56,8 +56,10 @@ const enableBanner = siteConfig.banner.enable;
 let pageTitle: string;
 if (title) {
 	pageTitle = `${title} - ${siteConfig.title}`;
-} else {
+} else if (siteConfig.subtitle) {
 	pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
+} else {
+	pageTitle = siteConfig.title;
 }
 
 const favicons: Favicon[] =
@@ -80,6 +82,7 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
 const resolveAbsoluteUrl = (input: string): string => {
 	const trimmed = input.trim();
 	if (/^https?:\/\//i.test(trimmed)) return trimmed;
+	if (trimmed.startsWith("//")) return `https:${trimmed}`;
 	const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 	const fullPath = cleanPath.startsWith(baseUrl) ? cleanPath : url(cleanPath);
 	return new URL(fullPath, siteOrigin).href;
@@ -115,9 +118,16 @@ const jsonLd = setOGTypeArticle
 			"@type": "WebSite",
 			name: siteConfig.title,
 			description: siteConfig.subtitle || pageTitle,
-			url: canonicalUrl,
+			url: resolveAbsoluteUrl("/"),
 			inLanguage: siteLang,
 	  };
+
+const serializedJsonLd = JSON.stringify(jsonLd)
+	.replace(/</g, "\\u003c")
+	.replace(/>/g, "\\u003e")
+	.replace(/&/g, "\\u0026")
+	.replace(/\u2028/g, "\\u2028")
+	.replace(/\u2029/g, "\\u2029");
 
 const bannerOffsetByPosition = {
 	top: `${BANNER_HEIGHT_EXTEND}vh`,
@@ -156,7 +166,7 @@ const bannerOffset =
 		<meta property="og:image" content={shareImage} />
 		<meta name="twitter:image" content={shareImage} />
 		<meta name="twitter:card" content="summary_large_image">
-		<meta property="twitter:url" content={canonicalUrl}>
+		<meta name="twitter:url" content={canonicalUrl}>
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={description || pageTitle}>
 
@@ -241,7 +251,8 @@ const bannerOffset =
 
 		<slot name="head"></slot>
 
-		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
+		<link rel="canonical" href={canonicalUrl} />
+		{!siteFeatures.robots && <meta name="robots" content="noindex" />}
 		{siteVerification.google && (
 			<meta name="google-site-verification" content={siteVerification.google} />
 		)}
@@ -249,7 +260,7 @@ const bannerOffset =
 			<meta name="msvalidate.01" content={siteVerification.bing} />
 		)}
 		{jsonLd && (
-			<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+			<script is:inline type="application/ld+json" set:html={serializedJsonLd} />
 		)}
 		{siteFeatures.rss && (
 			<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={resolveAbsoluteUrl("/rss.xml")}/>

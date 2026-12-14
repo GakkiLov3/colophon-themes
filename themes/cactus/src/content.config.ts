@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 function removeDupsAndLowerCase(array: string[]) {
-	return [...new Set(array.map((str) => str.toLowerCase()))];
+	return [...new Set(array.map((str) => str.trim().toLowerCase()).filter(Boolean))];
 }
 
 const titleSchema = z.string().max(120);

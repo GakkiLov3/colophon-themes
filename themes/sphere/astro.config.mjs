@@ -9,7 +9,14 @@ import { rehypeImgMeta } from "./src/plugins/rehype-img-meta.mjs"
 export default defineConfig({
   site: process.env.SITE_URL || "https://example.com",
   base: process.env.BASE_PATH || "/",
-  integrations: [mdx(), sitemap(), solidJs(), tailwind({ applyBaseStyles: false })],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !/\/(blog|work)(\/|$)/.test(new URL(page).pathname),
+    }),
+    solidJs(),
+    tailwind({ applyBaseStyles: false }),
+  ],
   markdown: {
     rehypePlugins: [rehypeImgMeta],
   },

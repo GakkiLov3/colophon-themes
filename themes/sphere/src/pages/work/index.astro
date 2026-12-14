@@ -1,59 +1,26 @@
 ---
-import { getCollection } from "astro:content"
-import PageLayout from "@layouts/PageLayout.astro"
-import TopLayout from "@layouts/TopLayout.astro"
-import BottomLayout from "@layouts/BottomLayout.astro"
-import { WORK } from "@consts"
+import { PROJECTS, SITE, siteLang } from "@consts"
+import { t } from "../../i18n"
 
-const collection = await getCollection("work")
-
-collection.sort((a, b) => new Date(b.data.dateStart).getTime() - new Date(a.data.dateStart).getTime())
-
-const work = await Promise.all(
-  collection.map(async (item) => {
-    const { Content } = await item.render()
-    return { ...item, Content }
-  })
-)
-
-function formatWorkDate(input: Date | string) {
-  if (typeof input === "string") return input
-
-  const month = input.toLocaleDateString("en-US", {
-    month: "short",
-  })
-
-  const year = new Date(input).getFullYear()
-  return `${month} ${year}`
-}
+const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
+const target = `${base}/projects/`
+const canonical = new URL(target, Astro.site ?? Astro.url).href
 ---
 
-<PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
-  <TopLayout>
-    <h1 class="animate page-heading text-3xl">
-      {WORK.TITLE}
-    </h1>
-  </TopLayout>
-  <BottomLayout>
-    <ul>
-      { 
-        work.map((entry) => (
-          <li class="animate border-b border-black/10 dark:border-white/25 mt-4 py-8 first-of-type:mt-0 first-of-type:pt-0 last-of-type:border-none">
-            <div class="text-sm uppercase mb-4">
-              {formatWorkDate(entry.data.dateStart)} - {formatWorkDate(entry.data.dateEnd)}
-            </div>
-            <div class="text-black dark:text-white font-semibold">
-              {entry.data.company}
-            </div>
-            <div class="text-sm font-semibold">
-              {entry.data.role}
-            </div>
-            <article class="prose dark:prose-invert">
-              <entry.Content />
-            </article>
-          </li>
-        ))
-      }
-    </ul>
-  </BottomLayout>
-</PageLayout>
+<!doctype html>
+<html lang={siteLang}>
+  <head>
+    <meta charset="utf-8" />
+    <title>{PROJECTS.TITLE} | {SITE.TITLE}</title>
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <h1>{PROJECTS.TITLE}</h1>
+    <p>{t("redirecting")} <a href={target}>{target}</a></p>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target)
+    </script>
+  </body>
+</html>
