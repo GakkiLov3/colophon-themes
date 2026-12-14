@@ -1,0 +1,348 @@
+# 贡献指南与主题契约
+
+欢迎向 `colophon-themes` 提交新主题或修复现有主题。
+
+Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外链、不丢设置。**
+每套合入本仓库的主题都必须满足本文档中的统一契约，确保任意学生站点在主题之间自由切换时不会构建失败、不会丢文章、不会断外链。
+
+---
+
+## 目录
+
+1. [原则与边界（什么必须一致，什么可以自由发挥）](#1-原则与边界)
+2. [目录结构与示例内容](#2-目录结构与示例内容)
+3. [内容契约（不可变）](#3-内容契约不可变)
+4. [`.site.json` 与设置分工](#4-sitejson-与设置分工)
+5. [必需路由与 Astro 构建配置](#5-必需路由与-astro-构建配置)
+6. [头部 SEO 与安全基线](#6-头部-seo-与安全基线)
+7. [国际化（i18n）与图片规则](#7-国际化i18n与图片规则)
+8. [接入新主题流程与验收清单](#8-接入新主题流程与验收清单)
+9. [提交与 PR 规范](#9-提交与-pr-规范)
+
+---
+
+## 1. 原则与边界
+
+### 允许自由发挥（主题的个性所在）
+
+- 配色体系、字体组合、字号与间距、圆角、卡片或单栏排布、明暗细节
+- 首页视觉结构与信息层次
+- 站内搜索的交互形态（如 Pagefind、Fuse.js 等）
+- 增强能力：阅读时间、文章目录（TOC）、置顶、上下篇导航、作品详情页、多语言静态副本构建、KaTeX 公式支持等
+
+### 不允许差异（平台硬契约）
+
+- 内容目录路径与 frontmatter 契约字段
+- 10 条必需路由的路径与基本行为
+- 站点级设置与已声明主题选项的实际生效逻辑
+- `<head>` SEO / 分享元信息与 URL 安全白名单
+- 至少覆盖 `zh_CN` 与 `en` 的界面文案完整性
+
+---
+
+## 2. 目录结构与示例内容
+
+新增主题 `themes/<id>/` 时：
+
+1. `<id>` 使用小写字母、数字和连字符（如 `fuwari`、`sphere`、`cactus`），与根目录 `themes.json` 中的 `id` 完全一致。
+2. 保留上游项目的 `LICENSE` 文件（仅接收 MIT / Apache-2.0 / BSD 等宽松开源协议主题）。
+3. **不要**在 `themes/<id>/` 中放入 `.github/`、`node_modules/`、`dist/`、`.astro/`（复制进学生仓库时会被跳过，也不应进入 git 历史）。
+4. 必须自带可独立构建通过的 starter 内容，且**不得残留**上游作者姓名、演示站 `localhost` 链接或示例垃圾文章：
+   - `src/content/posts/hello-world.md`
+   - `src/content/projects/sample-project.md`
+   - `src/content/spec/about.md`
+   - `src/data/profile.json`
+   - `src/data/site.json`
+5. 在 `previews/<id>.png` 放置主题首页截图：建议尺寸 `1720×1334`，使用主题默认明暗与示例内容，**截屏前清空 `localStorage`**，不含真实个人信息。
+6. 避免跨文件 Tailwind `@apply`（防止不同构建环境下样式解析失败）。
+
+---
+
+## 3. 内容契约（不可变）
+
+Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content Collection schema 都必须兼容它们：
+
+| 路径 | 契约字段 / 格式 | Schema 与兼容要求 |
+|---|---|---|
+| `src/content/posts/*.md` | `title`、`published`、`description`、`tags`、`cover` | **只允许扁平 `*.md`**，禁止 `<slug>/index.md`。schema 必须接受空字符串、未加引号的 `YYYY-MM-DD` 日期、`tags` 自动 trim 并去空项。 |
+| `src/content/projects/*.md` | `title`、`cover`、`link`、`description`、`order` | **只允许扁平 `*.md`**。**禁止**强制要求 `published`、`tags`、`repoUrl` 等非契约字段。 |
+| `src/content/spec/about.md` | 关于页 Markdown 正文 | 允许空 frontmatter（`---\n---`）；文件缺失或为空时回退显示 `profile.bio \|\| profile.tagline`，**绝不能**导致构建报错。 |
+| `src/data/profile.json` | `name`、`tagline`、`avatar`、`bio`、`email`、`social[{name,url}]` | 首页、关于回退、页脚、RSS、JSON-LD 全部读它，禁止写死上游作者信息。 |
+| `src/data/site.json` | 站点级设置 + 主题选项 | 主题必须自带完整默认文件；代码读取任意嵌套键时仍须防缺省（老站点切换过来时可能缺字段）。 |
+
+补充要求：
+
+- 主题自定义扩展字段（如 `draft`、`pinned`、`repoUrl`、`category` 等）必须全部为**可选且带默认值**。
+- 不能因为 Colophon `validate()` 只发 warning 的合法输入（例如标题超过 120 字符、摘要为空、无标签、无封面）而拒绝构建。
+- 切换主题时，Colophon 会按原始字节保留学生文章和 `src/content/spec/*`，并对 `src/data/site.json` 做深合并（保留学生已有值含 `false` / `0` / `""` / 数组，仅补缺省键）。主题代码不得假设 `site.json` 一定与默认模板完全同构。
+
+---
+
+## 4. `.site.json` 与设置分工
+
+每套主题根目录必须提供 `.site.json`，供 Colophon 应用与 GitHub Actions 读取。
+
+### 4.1 `.site.json` 结构
+
+```json
+{
+  "id": "my-theme",
+  "name": "My Theme",
+  "demo": "https://gakkilov3.github.io/colophon-my-theme/",
+  "build": {
+    "packageManager": "pnpm",
+    "node": "22",
+    "command": "pnpm build",
+    "output": "dist",
+    "rewriteBase": true
+  },
+  "content": {
+    "posts": "src/content/posts",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json"
+  },
+  "postFields": ["title", "published", "description", "tags", "cover"],
+  "projectFields": ["title", "cover", "link", "description", "order"],
+  "languages": ["zh_CN", "en"],
+  "options": [
+    {
+      "key": "themeColorHue",
+      "label": "主题色",
+      "labelEn": "Accent colour",
+      "type": "number",
+      "default": 250,
+      "min": 0,
+      "max": 360,
+      "group": "look"
+    },
+    {
+      "key": "postsPerPage",
+      "label": "每页文章数",
+      "labelEn": "Posts per page",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 50,
+      "group": "content"
+    },
+    {
+      "key": "features.rss",
+      "label": "RSS 订阅",
+      "labelEn": "RSS feed",
+      "type": "boolean",
+      "default": true,
+      "group": "features"
+    }
+  ],
+  "routes": [
+    { "path": "/", "label": "首页", "labelEn": "Home" },
+    { "path": "/posts/", "label": "文章", "labelEn": "Posts" },
+    { "path": "/archive/", "label": "归档", "labelEn": "Archive" },
+    { "path": "/tags/", "label": "标签", "labelEn": "Tags" },
+    { "path": "/projects/", "label": "作品", "labelEn": "Projects" },
+    { "path": "/about/", "label": "关于", "labelEn": "About" }
+  ]
+}
+```
+
+关键字段约束：
+
+- `build.packageManager`：支持 `"npm"` | `"pnpm"` | `"bun"`。**重要**：凡声明 `"pnpm"`，主题的 `package.json` **必须**写 `"packageManager": "pnpm@<version>"`，否则 GitHub Actions 的 `pnpm/action-setup` 会直接失败。
+- `build.rewriteBase`：如果主题部分资源或 Markdown 站内图片路径（如 `/uploads/x.png`）假定站点在域名根路径，设为 `true`，构建流程会自动按子路径重写 `href`/`src`/`srcset`/`url()`。
+- `routes[]`：`path` 尾斜杠必须与实际生成路由一致；应用用它驱动「自定义菜单」选项并在换主题时裁剪无效菜单链接。
+- `options[]`：支持点号嵌套键（如 `"features.rss"`）；`type` 支持 `"number" | "boolean" | "string" | "select"`，可选 `min`、`max`、`step`、`choices`、`group`、`hint`、`hintEn`。工作台渲染 `group` 为 `"look"` / `"content"` / `"features"` 的项（省略默认 `"look"`）。
+
+### 4.2 主题选项 vs 站点级设置
+
+设置分两层：**主题选项**声明在 `.site.json#options`（由工作台 `/#/theme` 渲染）；**站点级设置**由 `/#/site` 直接写入 `src/data/site.json`，**不要**在 `.site.json#options` 中重复声明。
+
+| 设置键（`src/data/site.json`） | 归属 | 主题必须实现的行为 |
+|---|---|---|
+| `themeColorHue` | 主题选项 | 0–360 色相在主色上生效（优先沿用主题原有配色变量方式）。 |
+| `postsPerPage` | 主题选项 | 静态分页；按 `Number.isFinite(n) && n >= 1 ? Math.floor(n) : default` 兜底；总页数仅 1 页时隐藏分页器。 |
+| `features.rss` | 主题选项 | 为 `false` 时 `/rss.xml` 输出空条目，并隐藏 `<head>` 中的 RSS 自动发现 `<link>`。 |
+| `features.katex` | 主题选项（可选） | 支持公式的主题用它开关 KaTeX 渲染。 |
+| `features.robots` | 站点级 | 为 `false` 时 `robots.txt` 输出 `Disallow: /` 且不附带 `Sitemap:`，同时公开页面输出 `<meta name="robots" content="noindex, nofollow">`。 |
+| `lang` | 站点级 | 驱动 `<html lang>`、`og:locale`、日期格式与全部界面文案；取值受 `.site.json#languages` 限制。 |
+| `analytics.id` / `analytics.showOnSite` | 站点级 | **仅当** `analytics.id` 匹配 `/^[a-z0-9-]+$/i` 时才注入学生自己的 GoatCounter 公开脚本；禁止任何 Colophon 服务端代理或读取 API key。 |
+| `identity.logo` / `favicon` / `footer` | 站点级 | 支持站内路径与 `https://` 外链（经过资源白名单校验）；非空时覆盖默认图标/页脚。 |
+| `menu[]` | 站点级 | 非空时覆盖主题默认导航；`href` 经过导航白名单校验，站内路径自动拼接 `BASE_URL`。 |
+| `verification.google` / `bing` | 站点级 | 非空时输出对应 `google-site-verification` / `msvalidate.01` meta 标签。 |
+
+---
+
+## 5. 必需路由与 Astro 构建配置
+
+### 5.1 必需路由（10 条）
+
+| 路由 | 要求 |
+|---|---|
+| `/` | 首页，恰好 1 个 `<h1>`；有空文章 / 空作品时的体面空状态，不出现上游占位文案。 |
+| `/posts/<slug>/` | 文章详情页，文章标题用 `<h1>`（不是 `<div>` 或 `<h2>`）；草稿（`draft: true`）不生成公开页。 |
+| `/projects/` | 作品列表页，恰好 1 个 `<h1>`，按 `order` 升序排列，**必须在 SSR HTML 中直接输出真实作品**（不能仅靠客户端 JS 渲染空壳）。 |
+| `/about/` | 关于页，恰好 1 个 `<h1>`，渲染 `src/content/spec/about.md`（缺失时回退 `profile.bio \|\| profile.tagline`）。 |
+| `/archive/` | 归档页，恰好 1 个 `<h1>`，按年份倒序聚合文章。 |
+| `/tags/` | 标签索引与标签聚合页，恰好 1 个 `<h1>`；标签 slug 必须规范化为安全单段（例如 `A/B` 与 `A B` 合并，绝不产生多级斜杠路径）。 |
+| `/404` | 生成 `dist/404.html`，恰好 1 个 `<h1>`，带返回首页链接与完整 `<head>`。 |
+| `/rss.xml` | 有效 RSS XML，过滤草稿，链接正确包含 `BASE_URL`，站点信息读 `profile.json`；受 `features.rss` 控制。 |
+| `/robots.txt` | 动态生成，包含带 `BASE_URL` 的 `Sitemap:` 声明；受 `features.robots` 控制。若使用 `astro-robots-txt` 集成，必须直接给集成传 `policy` 和 `sitemap`，不要另写会被遮蔽的 `src/pages/robots.txt.ts`。 |
+| `/sitemap-index.xml` | 由 `@astrojs/sitemap` 生成，配置 `lastmod: new Date()`；若有 `filter`，先剥离 `BASE_PATH` 前缀再匹配相对路径。 |
+
+旧路径兼容（如原主题使用 `/blog/`、`/work/`）：保留带 `BASE_URL` 的静态跳转页（含 `canonical` + `meta http-equiv="refresh"` + `location.replace` + `noindex`），并从 `sitemap` 中过滤掉，保证既有外链不失效。
+
+### 5.2 `astro.config.*` 必备配置
+
+```js
+const basePath = process.env.BASE_PATH || "/";
+const basePrefix = basePath.replace(/\/+$/, "");
+
+export default defineConfig({
+  site: process.env.SITE_URL || "https://example.com",
+  base: basePath,
+  integrations: [
+    sitemap({
+      lastmod: new Date(),
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        const rel =
+          basePrefix && (pathname === basePrefix || pathname.startsWith(`${basePrefix}/`))
+            ? pathname.slice(basePrefix.length) || "/"
+            : pathname;
+        return !/^\/(blog|work)(\/|$)/.test(rel);
+      },
+    }),
+  ],
+});
+```
+
+---
+
+## 6. 头部 SEO 与安全基线
+
+### 6.1 `<head>` 必输出项
+
+每张公开 HTML 页面（含 `/404`，不含旧路径跳转页）必须输出：
+
+- 绝对 `canonical` URL（包含 `BASE_PATH`）
+- 单条 JSON-LD：文章详情页为 `BlogPosting`，其余页面为 `WebSite`；序列化后必须转义 `<`、`>`、`&`、`\u2028`、`\u2029`（防 `</script>` 注入）
+- Open Graph：`og:type`、`og:title`、`og:description`、`og:url`、`og:site_name`、`og:locale`、`og:image`
+- Twitter Card：`twitter:card`、`twitter:title`、`twitter:description`、`twitter:image`
+- 无文章封面时，`og:image` / `twitter:image` 必须回退到主题自带且**真实存在于 `public/`** 的默认分享图，并拼成含 `BASE_URL` 的绝对地址
+- `theme-color`（建议明暗成对）
+- 站长验证码（`verification.google` / `verification.bing` 有值时）
+
+### 6.2 安全与可访问性基线
+
+所有来自用户内容或 `profile.json` / `site.json` 的 URL，在渲染前必须做协议白名单校验（协议大小写不敏感，均拒绝 `javascript:`、`data:`、protocol-relative `//`）：
+
+- **导航 / 联系链接**（`profile.social[].url`、`project.link`、`menu[].href`）：仅允许 `/`（非 `//`）、`http://`、`https://`、`mailto:`
+- **资源 / 图片地址**（`identity.logo`、`identity.favicon`、`post.cover`、`project.cover`、`profile.avatar`）：仅允许 `/`（非 `//`）、`http://`、`https://`（**拒绝 `mailto:`**）
+
+其他底线：
+
+- 所有 `target="_blank"` 链接必须附带 `rel="noopener noreferrer"`。
+- 每张页面恰好 1 个 `<h1>`（避免导航栏 logo 也用 `<h1>` 或文章标题只用 `<div>`）。
+
+---
+
+## 7. 国际化（i18n）与图片规则
+
+### 7.1 i18n 最低要求
+
+- 至少完整覆盖 `zh_CN` 与 `en`，包括：导航栏、首页区块标题、文章/作品列表、分页控件、归档、标签、搜索框与空结果、关于页回退文案、页脚、日期格式、空状态提示、404 页面以及按钮的 `aria-label`。
+- 切换 `site.json#lang` 只改变外壳语言，不改动学生 Markdown 正文。
+- `<html lang>` 将下划线转为连字符（`zh_CN` → `zh-CN`，`en` → `en`）；`og:locale` 将 `en` 映射为 `en_US`。
+
+### 7.2 图片规则
+
+- 正文图片以及头像、封面等非首屏 `<img>` 必须带 `loading="lazy"` 与 `decoding="async"`。
+- 指向 `public/` 下的本地图片，在构建期通过 rehype / Markdown 插件读取真实宽高并输出 `width` 与 `height`：
+  - 先对路径 `decodeURIComponent`（兼容中文与空格文件名）；
+  - 通过 `fs.realpathSync` 校验路径未越界出 `public/`；
+  - 远程图片或读取不到尺寸的本地图片只保留 `loading="lazy"` 和 `decoding="async"`，**不得**伪造固定宽高。
+- **禁止**在构建期改写学生 Markdown 里的图片 `src` 或自动转成 WebP。
+
+---
+
+## 8. 接入新主题流程与验收清单
+
+### 第 1 步：完成主题源码与 `.site.json`
+
+放入 `themes/<id>/`，补齐第 2–7 节的所有契约要求与示例内容。
+
+> 提醒：本地构建时务必保留至少 1 篇带封面和标签的文章、1 个作品和 `about.md`；**同时测一次空文章 / 空作品态**，确保静态路由与空状态均无报错。
+
+### 第 2 步：本地双路径构建与静态检查
+
+在主题目录执行根路径和子路径两次完整构建（以 `pnpm` 为例，`npm` 主题替换为对应命令）：
+
+```bash
+cd themes/<id>
+pnpm install
+pnpm astro check
+
+# 1) 根路径（模拟 <username>.github.io）
+rm -rf dist && SITE_URL=https://example.github.io BASE_PATH=/ pnpm build
+
+# 2) 项目子路径（模拟 <username>.github.io/demo/）
+rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm build
+```
+
+对构建产物 `dist/` 逐项核对：
+
+- [ ] 10 条必需路径产物全部存在：`index.html`、`posts/hello-world/index.html`、`projects/index.html`、`about/index.html`、`archive/index.html`、`tags/index.html`、`404.html`、`rss.xml`、`robots.txt`、`sitemap-index.xml`
+- [ ] 上述每张 HTML 页面均满足：`<h1>` 数量 = 1、存在绝对 `canonical`、存在 `application/ld+json`、存在 `og:image`、存在 `theme-color`
+- [ ] `dist/` 中无 `localhost` 链接、无上游作者姓名残留
+- [ ] `robots.txt` 中 `Sitemap:` 指向带正确 `BASE_PATH` 的 `sitemap-index.xml`；`features.robots: false` 时输出 `Disallow: /` 且页面带 `noindex`
+- [ ] `sitemap-0.xml` 包含 `<lastmod>` 且不包含旧跳转路径
+- [ ] 分别将 `src/data/site.json#lang` 切到 `zh_CN` 与 `en` 构建，核对 `<html lang>`、`og:locale` 与界面文案无遗漏
+
+### 第 3 步：登记 `themes.json` 并放缩略图
+
+1. 添加 `previews/<id>.png`（1720×1334）。
+2. 在根目录 `themes.json` 追加条目：
+
+```json
+{
+  "id": "<id>",
+  "name": "Theme Name",
+  "description": "一句话说明风格与适用场景。",
+  "demo": "https://gakkilov3.github.io/colophon-<id>/",
+  "dir": "themes/<id>",
+  "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/<id>.png"
+}
+```
+
+### 第 4 步：真站端到端验收（合入前必做）
+
+本地构建通过不算验收完毕。推送分支 / 合入测试后，在 <https://colophonapp.pages.dev/app/> 用该主题新建测试站（或从现有主题切换过去）并发布一次，对真实线上站点逐条 `curl` 验证：
+
+```bash
+BASE="https://<your-user>.github.io/<test-repo>"
+for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
+  code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/$seg")
+  echo "$code  $BASE/$seg"
+done
+# 另外确认 404 页面与 og:image 资源实际可访问（HTTP 200）
+```
+
+同时在真实浏览器中检查：
+
+- [ ] 首页、文章、作品、关于、归档、标签、404 视觉正常、明暗切换正常
+- [ ] 修改主题色（`themeColorHue`）、每页文章数（`postsPerPage`）、站点语言（`zh_CN` ↔ `en`）并发布后生效
+- [ ] 从该主题切到 `fuwari` 再切回来，文章、作品、关于页与设置均未丢失
+
+---
+
+## 9. 提交与 PR 规范
+
+- **小步提交**：一条 commit 只做一件事；commit message 使用英文，推荐格式：
+  - 新增主题：`feat(themes): add <id>`
+  - 修复单个主题：`fix(<id>): <summary>`
+  - 多主题同步改造：`fix(themes): <summary>`
+  - 文档更新：`docs: <summary>`
+- **PR 描述请附带**：
+  - 变更说明与影响范围（新增主题请标明上游仓库与协议）
+  - 根路径与子路径本地构建命令输出
+  - 真站验收 URL 与路由 `curl` 检查结果
+  - 如涉及视觉变化，附明/暗两张截图
