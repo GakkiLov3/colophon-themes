@@ -2,7 +2,7 @@
 import path from "node:path";
 import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/Base.astro";
-import { readImageSize } from "@/plugins/satteri";
+import { readImageSize } from "@/_colophon/images";
 import { t } from "../i18n";
 
 const projects = (await getCollection("projects")).sort(

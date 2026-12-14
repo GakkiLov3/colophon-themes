@@ -41,7 +41,8 @@
 			"default": 250,
 			"min": 0,
 			"max": 360,
-			"group": "look"
+			"group": "look",
+			"requires": "themeColor"
 		},
 		{
 			"key": "postsPerPage",
@@ -51,7 +52,8 @@
 			"default": 10,
 			"min": 1,
 			"max": 50,
-			"group": "content"
+			"group": "content",
+			"requires": "pagination"
 		},
 		{
 			"key": "features.rss",
@@ -93,5 +95,19 @@
 			"label": "关于",
 			"labelEn": "About"
 		}
-	]
+	],
+	"capabilities": {
+		"catalog": 1,
+		"provides": [
+			"archive",
+			"tags",
+			"search",
+			"pagination",
+			"toc",
+			"readingTime",
+			"jsonld",
+			"shareImage",
+			"themeColor"
+		]
+	}
 }

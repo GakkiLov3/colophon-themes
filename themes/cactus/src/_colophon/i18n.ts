@@ -1,0 +1,118 @@
+/**
+ * Shared i18n skeleton. Themes only add the keys that belong to their own UI;
+ * the platform floor (navigation, lists, pagination, archive, tags, about,
+ * footer, empty states, 404, aria labels) lives here in zh_CN + en.
+ */
+
+export type LanguageCode = "zh_CN" | "en" | string;
+export type DictionaryEntry = readonly [zh: string, en: string];
+
+export const CORE_DICT: Record<string, DictionaryEntry> = {
+  home: ["首页", "Home"],
+  posts: ["文章", "Posts"],
+  projects: ["作品", "Projects"],
+  archive: ["归档", "Archive"],
+  tags: ["标签", "Tags"],
+  about: ["关于", "About"],
+  search: ["搜索", "Search"],
+  previous: ["上一页", "Previous"],
+  next: ["下一页", "Next"],
+  prevPage: ["← 上一页", "← Previous"],
+  nextPage: ["下一页 →", "Next →"],
+  previousPage: ["上一页", "Previous page"],
+  nextPageAria: ["下一页", "Next page"],
+  readMore: ["了解更多", "Read more"],
+  viewAll: ["查看全部", "View all"],
+  viewProject: ["查看作品 ↗", "View project ↗"],
+  noPosts: ["还没有文章。", "No posts yet."],
+  noProjects: ["还没有作品。", "No projects yet."],
+  noTags: ["还没有标签。", "No tags yet."],
+  notFoundTitle: ["找不到这一页", "Page not found"],
+  notFoundDesc: ["这个地址没有对应的页面。", "The page you are looking for could not be found."],
+  notFoundBody: ["这个地址没有对应的页面，可以用导航返回首页。", "Please use the navigation or return home to find your way back."],
+  backToHome: ["返回首页", "Back to home"],
+  backToPosts: ["返回文章列表", "Back to posts"],
+  backToProjects: ["返回作品列表", "Back to projects"],
+  backToTags: ["返回全部标签", "Back to all tags"],
+  rss: ["RSS 订阅", "RSS feed"],
+  sitemap: ["站点地图", "Sitemap"],
+  skipToContent: ["跳到正文", "Skip to content"],
+  mainNav: ["主导航", "Main navigation"],
+  footerNav: ["页脚导航", "Footer navigation"],
+  backToTop: ["回到顶部", "Back to top"],
+  toggleTheme: ["切换明暗主题", "Toggle light and dark theme"],
+  openMenu: ["打开菜单", "Open main menu"],
+  toc: ["目录", "Table of contents"],
+  readingTime: ["阅读时间", "Reading time"],
+  findMeOn: ["在这些地方找到我", "Find me on"],
+  postsTimeline: ["文章时间线", "Posts timeline"],
+  projectsTimeline: ["作品时间线", "Projects timeline"],
+  publishedAt: ["发布于", "Published"],
+  updated: ["更新于", "Updated"],
+  draft: ["（草稿）", "(Draft)"],
+  language: ["语言", "Language"],
+  switchLanguage: ["切换语言", "Switch language"],
+  themeColor: ["主题色", "Theme color"],
+  lightMode: ["浅色", "Light"],
+  darkMode: ["深色", "Dark"],
+  systemMode: ["跟随系统", "System"],
+  comments: ["评论", "Comments"],
+  postCount: ["文章", "post"],
+  postsCount: ["文章", "posts"],
+  projectCount: ["作品", "project"],
+  projectsCount: ["作品", "projects"],
+};
+
+export interface I18nOptions<K extends string = string> {
+  lang: LanguageCode;
+  /** Theme-owned keys. Each entry is [zh_CN, en]; other languages fall back to en. */
+  extra?: Partial<Record<K, DictionaryEntry>>;
+  /** Optional full dictionaries keyed by lowercase language code (e.g. zh_tw). */
+  languages?: Record<string, Partial<Record<string, string>>>;
+}
+
+export interface I18nResult<K extends string = string> {
+  lang: LanguageCode;
+  isZh: boolean;
+  t: (key: K | keyof typeof CORE_DICT) => string;
+  has: (key: string) => boolean;
+  keys: string[];
+}
+
+export function normalizeLangKey(lang: LanguageCode): string {
+  return String(lang || "en").trim().toLowerCase().replace("-", "_");
+}
+
+export function isChineseLang(lang: LanguageCode): boolean {
+  return normalizeLangKey(lang).startsWith("zh");
+}
+
+export function createI18n<K extends string = string>(options: I18nOptions<K>): I18nResult<K> {
+  const lang = options.lang || "zh_CN";
+  const isZh = isChineseLang(lang);
+  const extra = (options.extra ?? {}) as Record<string, DictionaryEntry>;
+  const langDict = options.languages?.[normalizeLangKey(lang)];
+  const keys = [...new Set([...Object.keys(CORE_DICT), ...Object.keys(extra)])];
+
+  const t = (key: K | keyof typeof CORE_DICT): string => {
+    const name = String(key);
+    if (langDict && typeof langDict[name] === "string" && langDict[name] !== "") return langDict[name];
+    const entry = extra[name] ?? CORE_DICT[name];
+    if (!entry) return name;
+    return isZh ? entry[0] : entry[1];
+  };
+
+  return {
+    lang,
+    isZh,
+    t,
+    has: (key: string) => key in CORE_DICT || key in extra,
+    keys,
+  };
+}
+
+/** Resolve one optional language build from SITE_LANG or site.json#lang. */
+export function resolveBuildLang(fallback: string): string {
+  const env = typeof process !== "undefined" ? process.env?.SITE_LANG : undefined;
+  return env && env.trim() ? env.trim() : fallback;
+}

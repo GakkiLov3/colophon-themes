@@ -19,6 +19,9 @@ for (const post of posts) {
   byYear.set(year, list)
 }
 const years = [...byYear.entries()].sort((a, b) => b[0] - a[0])
+const projects = (await getCollection("projects"))
+  .filter((project) => !project.data.draft)
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title))
 ---
 
 <PageLayout title={ARCHIVE.TITLE} description={ARCHIVE.DESCRIPTION}>
@@ -37,6 +40,7 @@ const years = [...byYear.entries()].sort((a, b) => b[0] - a[0])
   </TopLayout>
   <BottomLayout>
     <div class="animate space-y-10">
+      <div id="posts" data-timeline="posts" class="space-y-10">
       {years.length === 0 ? (
         <p class="text-sm opacity-75">{t("noPosts")}</p>
       ) : (
@@ -64,6 +68,24 @@ const years = [...byYear.entries()].sort((a, b) => b[0] - a[0])
           </section>
         ))
       )}
+      </div>
+      <section id="projects" data-timeline="projects">
+        <div class="flex items-baseline gap-3 border-b border-black/10 dark:border-white/20 pb-2 mb-4">
+          <h2 class="text-xl font-semibold text-black dark:text-white">{t("projects")}</h2>
+        </div>
+        {projects.length === 0 ? (
+          <p class="text-sm opacity-75">{t("noProjects")}</p>
+        ) : (
+          <ul class="space-y-3">
+            {projects.map((project) => (
+              <li class="flex items-baseline gap-4">
+                <span class="text-xs font-mono opacity-65 shrink-0 w-12">#{project.data.order ?? 0}</span>
+                <span class="font-medium text-black dark:text-white">{project.data.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   </BottomLayout>
 </PageLayout>

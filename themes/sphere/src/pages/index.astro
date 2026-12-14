@@ -4,7 +4,8 @@ import profile from "../data/profile.json"
 import { getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import ArrowCard from "@components/ArrowCard"
-import { SITE, SOCIALS } from "@consts"
+import { SITE } from "@consts"
+import SocialLinks from "../_colophon/SocialLinks.astro"
 import TwinklingStars from "@components/TwinklingStars.astro"
 import MeteorShower from "@components/MeteorShower.astro"
 
@@ -160,41 +161,23 @@ const projects = (await getCollection("projects"))
       </section>
 
       <!-- Contact Section -->
-      {SOCIALS.length > 0 && (
-        <section class="animate">
-          <div>
-            <h2 class="font-semibold text-black dark:text-white">
-              {t("letsConnect")}
-            </h2>
-            <p class="mt-1">
-              {t("connectDesc")}
-            </p>
-            <div class="grid grid-cols-4 gap-y-2 mt-4 auto-cols-min">
-              {SOCIALS.map(social => (
-                <>
-                  <div class="col-span-1 flex items-center gap-1">
-                    <span class="whitespace-nowrap truncate">
-                      {social.NAME}
-                    </span>
-                  </div>
-                  <div class="col-span-3 truncate">
-                    <a
-                      href={social.HREF}
-                      target={/^mailto:/i.test(social.HREF) ? undefined : "_blank"}
-                      rel={/^mailto:/i.test(social.HREF) ? undefined : "noopener noreferrer"}
-                      class="w-fit group flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend"
-                    >
-                      <span class="text-black/75 dark:text-white/75 group-hover:text-black group-hover:dark:text-white blend">
-                        {social.TEXT}
-                      </span>
-                    </a>
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <section class="animate" data-colophon-contact>
+        <div>
+          <h2 class="font-semibold text-black dark:text-white">
+            {t("letsConnect")}
+          </h2>
+          <p class="mt-1">
+            {t("connectDesc")}
+          </p>
+          <SocialLinks
+            profile={profile}
+            showLabels
+            class="mt-4 flex flex-wrap gap-x-5 gap-y-2"
+            itemClass="flex items-center"
+            linkClass="w-fit group flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2"
+          />
+        </div>
+      </section>
     </div>
   </div>
 </PageLayout>

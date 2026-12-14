@@ -8,7 +8,7 @@ const title = i18n(I18nKey.notFoundTitle);
 const description = i18n(I18nKey.notFoundDescription);
 ---
 
-<MainGridLayout title={`404 · ${title}`} description={description}>
+<MainGridLayout title={`404 · ${title}`} description={description} noLanguageRedirect>
     <div class="card-base px-8 py-10">
         <p class="text-sm font-mono text-[var(--primary)] mb-2">404</p>
         <h1 class="text-3xl font-bold text-black/90 dark:text-white/90 mb-3">{title}</h1>

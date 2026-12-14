@@ -6,19 +6,24 @@ import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
 import { siteAnalytics, siteConfig, siteThemeHue } from "@/site.config";
 import type { SiteMeta } from "@/types";
+import Analytics from "../_colophon/analytics.astro";
+import { toHtmlLang } from "../_colophon/head";
+import "../_colophon/markdown.css";
 
 interface Props {
 	meta: SiteMeta;
+	noLanguageRedirect?: boolean | undefined;
 }
 
 const {
 	meta: { articleDate, updatedDate, tags, isArticle, description = siteConfig.description, ogImage, title },
+	noLanguageRedirect,
 } = Astro.props;
 ---
 
-<html class="scroll-smooth" lang={siteConfig.lang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+<html class="scroll-smooth" lang={toHtmlLang(siteConfig.lang)} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
 	<head>
-		<BaseHead articleDate={articleDate} updatedDate={updatedDate} tags={tags} isArticle={isArticle} description={description} ogImage={ogImage} title={title} />
+		<BaseHead articleDate={articleDate} updatedDate={updatedDate} tags={tags} isArticle={isArticle} description={description} ogImage={ogImage} title={title} noLanguageRedirect={noLanguageRedirect} />
 		<ThemeProvider />
 	</head>
 	<body
@@ -50,13 +55,6 @@ const {
 				]
 			}
 		</script>
-				{siteAnalytics.id && (
-			<script
-				is:inline
-				data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
-				async
-				src="https://gc.zgo.at/count.js"
-			></script>
-		)}
+			<Analytics id={siteAnalytics.id} variant="script" />
 </body>
 </html>

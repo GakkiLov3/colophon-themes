@@ -1,4 +1,5 @@
 import { siteConfig } from "../config";
+import { createI18n } from "../_colophon/i18n";
 import type I18nKey from "./i18nKey";
 import { en } from "./languages/en";
 import { es } from "./languages/es";
@@ -36,11 +37,17 @@ const map: { [key: string]: Translation } = {
 	tr_tr: tr,
 };
 
+const dictionaries: Record<string, Record<string, string>> = {};
+for (const [code, dict] of Object.entries(map)) {
+	dictionaries[code] = dict as Record<string, string>;
+}
+
 export function getTranslation(lang: string): Translation {
 	return map[lang.toLowerCase()] || defaultTranslation;
 }
 
 export function i18n(key: I18nKey): string {
 	const lang = siteConfig.lang || "en";
-	return getTranslation(lang)[key] ?? defaultTranslation[key] ?? String(key);
+	const instance = createI18n({ lang, languages: dictionaries });
+	return instance.t(String(key));
 }

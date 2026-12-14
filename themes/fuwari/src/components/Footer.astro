@@ -1,12 +1,12 @@
 ---
 
 import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages } from "../config";
-import { LANGUAGE_LABELS, languagePath } from "../constants/languages";
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import Analytics from "../_colophon/analytics.astro";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
 const baseUrl = import.meta.env.BASE_URL;
-const multilingual = siteLanguages.length > 1;
 const rootBaseUrl =
 	siteConfig.lang !== siteDefaultLanguage && baseUrl.endsWith(`/${siteConfig.lang}/`)
 		? baseUrl.slice(0, -`${siteConfig.lang}/`.length)
@@ -19,26 +19,15 @@ const viewsSuffix = siteConfig.lang.toLowerCase().startsWith("zh") ? " 次阅读
 <div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
 <!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">-->
 <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
-    {multilingual && (
-        <div class="transition text-sm text-center mb-3">
-            {siteLanguages.map((code, index) => (
-                <>
-                    {index > 0 && <span class="mx-2 opacity-40">·</span>}
-                    <a
-                        class:list={[
-                            "transition link font-medium",
-                            code === siteConfig.lang ? "text-50" : "text-[var(--primary)]",
-                        ]}
-                        data-no-swup
-                        href={languagePath(code, siteConfig.lang, siteDefaultLanguage, baseUrl, Astro.url.pathname)}
-                        onclick={`try{localStorage.setItem("colophon-lang","${code}")}catch(e){}`}
-                    >
-                        {LANGUAGE_LABELS[code] ?? code}
-                    </a>
-                </>
-            ))}
-        </div>
-    )}
+    <LanguageSwitcher
+        languages={siteLanguages}
+        current={siteConfig.lang}
+        defaultLanguage={siteDefaultLanguage}
+        baseUrl={baseUrl}
+        pathname={Astro.url.pathname}
+        ariaLabel={siteConfig.lang.toLowerCase().startsWith("zh") ? "语言" : "Language"}
+        class="colophon-language-switcher transition text-sm text-center mb-3"
+    />
     <div class="transition text-50 text-sm text-center">
         {siteIdentity.footer ? (
             <>{siteIdentity.footer} /</>
@@ -51,48 +40,9 @@ const viewsSuffix = siteConfig.lang.toLowerCase().startsWith("zh") ? " 次阅读
             </>
         )}
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={sitemapHref}>Sitemap</a><br>
-        {siteAnalytics.id && siteAnalytics.showOnSite && (
-            <span class="gc-views" data-gc-id={siteAnalytics.id} data-gc-path={Astro.url.pathname} data-gc-suffix={viewsSuffix} hidden> · </span>
-        )}
+        <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="views" path={Astro.url.pathname} suffix={viewsSuffix} />
         Powered by
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://astro.build">Astro</a> &
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
     </div>
 </div>
-
-<script is:inline>
-	// 每页阅读数：直接问学生自己的 GoatCounter，不经过我们
-	(function () {
-		var nodes = document.querySelectorAll(".gc-views");
-		if (!nodes.length) return;
-		var cacheKey = "colophon.views.";
-		nodes.forEach(function (node) {
-			var id = node.getAttribute("data-gc-id");
-			var path = node.getAttribute("data-gc-path") || "/";
-			var suffix = node.getAttribute("data-gc-suffix") || " views";
-			if (!id) return;
-			var key = cacheKey + id + ":" + path;
-			var cached = null;
-			try {
-				cached = sessionStorage.getItem(key);
-			} catch (e) {}
-			if (cached) {
-				node.textContent = " · " + cached + suffix;
-				node.hidden = false;
-				return;
-			}
-			fetch("https://" + id + ".goatcounter.com/counter/" + encodeURIComponent(path) + ".json")
-				.then(function (response) { return response.ok ? response.json() : null; })
-				.then(function (data) {
-					if (!data || data.count === undefined) return;
-					var text = String(data.count);
-					try {
-						sessionStorage.setItem(key, text);
-					} catch (e) {}
-					node.textContent = " · " + text + suffix;
-					node.hidden = false;
-				})
-				.catch(function () {});
-		});
-	})();
-</script>

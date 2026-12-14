@@ -1,6 +1,7 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
 import { isZh, t } from "./i18n";
+import { resolveSiteLanguages } from "./_colophon/multilingual";
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
 
@@ -50,7 +51,11 @@ export const siteThemeHue =
 		? rawHue
 		: null;
 
-const rawLang = String((siteOptions as { lang?: string }).lang ?? "zh_CN");
+const rawLangOption = String((siteOptions as { lang?: string }).lang ?? "zh_CN");
+export const siteBuildLang = typeof process !== "undefined" && process.env?.SITE_LANG ? process.env.SITE_LANG : rawLangOption;
+export const siteDefaultLanguage = rawLangOption;
+export const siteLanguages = resolveSiteLanguages(rawLangOption, process.env?.SITE_LANGUAGES);
+const rawLang = siteBuildLang;
 const ogLocaleMap: Record<string, string> = {
 	zh_cn: "zh_CN",
 	zh_tw: "zh_TW",
@@ -75,7 +80,7 @@ export const siteConfig: SiteConfig = {
 	// Used as the default description meta property and webmanifest description
 	description: profile.tagline || profile.bio || "",
 	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
-	lang: rawLang.replace("_", "-"),
+	lang: rawLang,
 	// Meta property, found in src/components/BaseHead.astro L:42
 	ogLocale: resolvedOgLocale,
 	// Determines whether to show the logo in the templates header

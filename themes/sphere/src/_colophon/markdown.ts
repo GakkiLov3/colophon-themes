@@ -1,0 +1,490 @@
+/**
+ * Colophon universal Markdown extensions shared by all themes:
+ * - Admonitions (:::note/tip/important/warning/caution + GitHub > [!NOTE])
+ * - GitHub repo cards ::github{repo="owner/repo"}
+ * - Spoiler :spoiler[...]
+ * - Video ::video{src="..."} (YouTube / Bilibili responsive 16:9, safe fallback)
+ *
+ * Supports both the remark/rehype pipeline (Astro 4/5) and Satteri (Astro 7).
+ * The module has no runtime imports so every theme can use it unchanged.
+ */
+
+type AnyNode = Record<string, any>;
+
+const ADMONITION_TYPES = new Set(["note", "tip", "important", "warning", "caution"]);
+let cardSeq = 0;
+
+function element(tagName: string, properties: Record<string, unknown>, children: unknown[] = []): AnyNode {
+  return {
+    type: "paragraph",
+    children,
+    data: { hName: tagName, hProperties: properties },
+  };
+}
+
+function textNode(value: string): AnyNode {
+  return { type: "text", value };
+}
+
+function parseAttributes(source: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const re = /([\w-]+)\s*=\s*(?:"([^"]*)"|“([^”]*)”|'([^']*)'|([^\s}]+))/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(source))) {
+    attrs[match[1]!] = match[2] ?? match[3] ?? match[4] ?? match[5] ?? "";
+  }
+  return attrs;
+}
+
+function extractDirectiveText(node: AnyNode): string {
+  if (!node) return "";
+  if (typeof node.value === "string") return node.value;
+  if (node.type === "inlineCode" || node.type === "code") return "";
+  if (Array.isArray(node.children)) return node.children.map(extractDirectiveText).join("");
+  return "";
+}
+
+function extractText(node: AnyNode): string {
+  if (!node) return "";
+  if (typeof node.value === "string") return node.value;
+  if (Array.isArray(node.children)) return node.children.map(extractText).join("");
+  return "";
+}
+
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function resolveVideo(src: string): { provider: "youtube" | "bilibili"; embedUrl: string } | null {
+  const raw = String(src || "").trim();
+  if (!raw || !isSafeHttpUrl(raw)) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (host === "youtu.be" || host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.replace(/^\/+/, "").split("/")[0] ?? "";
+    else if (url.pathname.startsWith("/watch")) id = url.searchParams.get("v") ?? "";
+    else if (url.pathname.startsWith("/shorts/")) id = url.pathname.split("/")[2] ?? "";
+    else if (url.pathname.startsWith("/embed/")) id = url.pathname.split("/")[2] ?? "";
+    else if (url.pathname.startsWith("/live/")) id = url.pathname.split("/")[2] ?? "";
+    id = id.replace(/[^\w-]/g, "");
+    if (id.length >= 6) {
+      return { provider: "youtube", embedUrl: `https://www.youtube-nocookie.com/embed/${id}` };
+    }
+    return null;
+  }
+  if (host === "bilibili.com" || host === "m.bilibili.com" || host === "player.bilibili.com") {
+    if (host === "player.bilibili.com") {
+      const bvid = (url.searchParams.get("bvid") ?? "").replace(/[^\w]/g, "");
+      const aid = (url.searchParams.get("aid") ?? "").replace(/[^\d]/g, "");
+      if (bvid) return { provider: "bilibili", embedUrl: `https://player.bilibili.com/player.html?bvid=${bvid}&page=1` };
+      if (aid) return { provider: "bilibili", embedUrl: `https://player.bilibili.com/player.html?aid=${aid}&page=1` };
+      return null;
+    }
+    const match = url.pathname.match(/\/video\/(BV[\w]+|av\d+)/i);
+    if (!match) return null;
+    const id = match[1]!;
+    if (/^bv/i.test(id)) {
+      return { provider: "bilibili", embedUrl: `https://player.bilibili.com/player.html?bvid=${id}&page=1` };
+    }
+    const aid = id.replace(/^av/i, "");
+    return { provider: "bilibili", embedUrl: `https://player.bilibili.com/player.html?aid=${aid}&page=1` };
+  }
+  return null;
+}
+
+function videoNode(src: string): AnyNode {
+  const raw = String(src || "").trim();
+  const resolved = resolveVideo(raw);
+  if (!resolved) {
+    const safe = isSafeHttpUrl(raw);
+    return element(
+      safe ? "a" : "span",
+      safe
+        ? { className: ["colophon-video-fallback"], href: raw, target: "_blank", rel: "noopener noreferrer" }
+        : { className: ["colophon-video-fallback"] },
+      [textNode(raw || "Invalid video URL")],
+    );
+  }
+  return element("div", { className: ["colophon-video"], "data-video-provider": resolved.provider }, [
+    element("iframe", {
+      src: resolved.embedUrl,
+      title: "Embedded video",
+      loading: "lazy",
+      allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+      allowFullscreen: true,
+      referrerPolicy: "strict-origin-when-cross-origin",
+    }),
+  ]);
+}
+
+function githubCardNode(repoInput: string): AnyNode {
+  let repo = String(repoInput || "").trim();
+  repo = repo.replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+    return element("span", { className: ["colophon-github-card-invalid"] }, [textNode(repoInput || "")]);
+  }
+  const uid = `cg${++cardSeq}-${repo.replace(/[^\w-]/g, "-")}`;
+  const [owner, name] = repo.split("/");
+  const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||"No description").replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(root)root.classList.remove("cg-loading")})})();`;
+
+  return element(
+    "a",
+    {
+      id: uid,
+      className: ["colophon-github-card", "cg-loading"],
+      href: `https://github.com/${repo}`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "data-repo": repo,
+    },
+    [
+      element("div", { className: ["cg-titlebar"] }, [
+        element("span", { className: ["cg-repo"] }, [
+          element("span", { className: ["cg-avatar"] }, []),
+          textNode(`${owner}/${name}`),
+        ]),
+        element("span", { className: ["cg-arrow"] }, [textNode("↗")]),
+      ]),
+      element("div", { className: ["cg-description"] }, [textNode("Loading repository…")]),
+      element("div", { className: ["cg-stats"] }, [
+        element("span", { className: ["cg-stars"] }, [textNode("★ …")]),
+        element("span", { className: ["cg-forks"] }, [textNode("⑂ …")]),
+        element("span", { className: ["cg-language"] }, [textNode("")]),
+        element("span", { className: ["cg-license"] }, [textNode("")]),
+      ]),
+      element("script", { type: "text/javascript" }, [textNode(script)]),
+    ],
+  );
+}
+
+function admonitionNode(type: string, title: string, children: AnyNode[]): AnyNode {
+  const label = title.trim() || type.toUpperCase();
+  return element(
+    "aside",
+    { className: ["colophon-admonition"], "data-admonition-type": type, "aria-label": label },
+    [
+      element("div", { className: ["colophon-admonition-title"] }, [textNode(label)]),
+      element("div", { className: ["colophon-admonition-content"] }, children),
+    ],
+  );
+}
+
+function spoilerNode(children: AnyNode[]): AnyNode {
+  return element("span", { className: ["colophon-spoiler"], tabindex: 0 }, children);
+}
+
+/* ------------------------------------------------------------------ */
+/* Remark / rehype plugin (Astro 4/5)                                  */
+/* ------------------------------------------------------------------ */
+
+function splitSpoilersInText(value: string): AnyNode[] | null {
+  const re = /:spoiler\[([^\]]+)\]/g;
+  if (!re.test(value)) return null;
+  re.lastIndex = 0;
+  const out: AnyNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(value))) {
+    if (match.index > last) out.push(textNode(value.slice(last, match.index)));
+    out.push(spoilerNode([textNode(match[1] ?? "")]));
+    last = match.index + match[0].length;
+  }
+  if (last < value.length) out.push(textNode(value.slice(last)));
+  return out;
+}
+
+function mapInlineChildren(nodes: AnyNode[]): AnyNode[] {
+  const out: AnyNode[] = [];
+  for (const node of nodes) {
+    if (!node || typeof node !== "object") continue;
+    if (node.type === "textDirective") {
+      out.push(textDirectiveNode(node));
+      continue;
+    }
+    if (node.type === "leafDirective") {
+      out.push(leafFromDirective(node));
+      continue;
+    }
+    if (node.type === "text" && typeof node.value === "string") {
+      const parts = splitSpoilersInText(node.value);
+      if (parts) {
+        out.push(...parts);
+        continue;
+      }
+      out.push(node);
+      continue;
+    }
+    if (
+      Array.isArray(node.children) &&
+      node.type !== "code" &&
+      node.type !== "inlineCode" &&
+      node.type !== "html" &&
+      node.type !== "script" &&
+      node.type !== "style"
+    ) {
+      node.children = mapInlineChildren(node.children);
+    }
+    out.push(node);
+  }
+  return out;
+}
+
+function directiveType(node: AnyNode): string | null {
+  const name = String(node?.name || "").toLowerCase();
+  return ADMONITION_TYPES.has(name) ? name : null;
+}
+
+function asideFromDirective(node: AnyNode): AnyNode {
+  const type = directiveType(node) || String(node?.name || "note").toLowerCase();
+  let children: AnyNode[] = Array.isArray(node.children) ? [...node.children] : [];
+  let title = "";
+  const first = children[0];
+  if (first && first.type === "paragraph" && first.data && first.data.directiveLabel) {
+    title = extractText(first);
+    children = children.slice(1);
+  }
+  return admonitionNode(type, title, children);
+}
+
+function leafFromDirective(node: AnyNode): AnyNode {
+  const name = String(node?.name || "").toLowerCase();
+  const attrs = (node.attributes || {}) as Record<string, string>;
+  if (name === "github") {
+    return githubCardNode(attrs.repo ?? attrs.user ?? "");
+  }
+  if (name === "video") {
+    return videoNode(attrs.src ?? attrs.url ?? "");
+  }
+  return element("span", {}, [textNode(`::${name}{...}`)]);
+}
+
+function textDirectiveNode(node: AnyNode): AnyNode {
+  const name = String(node?.name || "").toLowerCase();
+  const children: AnyNode[] = Array.isArray(node.children) ? [...node.children] : [];
+  if (name === "spoiler") return spoilerNode(children);
+  return element("span", {}, children.length > 0 ? children : [textNode(`:${name}`)]);
+}
+
+function transformRemarkTree(tree: AnyNode): void {
+  const processBlockChildren = (nodes: AnyNode[]): AnyNode[] => {
+    const out: AnyNode[] = [];
+    let i = 0;
+    while (i < nodes.length) {
+      const node = nodes[i]!;
+      if (!node || typeof node !== "object") {
+        out.push(node);
+        i += 1;
+        continue;
+      }
+      if (node.type === "containerDirective") {
+        if (directiveType(node)) out.push(asideFromDirective(node));
+        else {
+          node.children = processBlockChildren(node.children ?? []);
+          out.push(element("div", {}, node.children));
+        }
+        i += 1;
+        continue;
+      }
+      if (node.type === "leafDirective") {
+        out.push(leafFromDirective(node));
+        i += 1;
+        continue;
+      }
+      if (node.type === "textDirective") {
+        out.push(textDirectiveNode(node));
+        i += 1;
+        continue;
+      }
+      if (node.type === "paragraph") {
+        const raw = extractDirectiveText(node).trim();
+        // Paragraph containing one or more leaf directives (possibly mixed with text/inline spoilers)
+        if (/::(github|video)\{/.test(raw)) {
+          const re = /::(github|video)\{([\s\S]*?)\}/g;
+          let last = 0;
+          let m: RegExpExecArray | null;
+          let matched = false;
+          while ((m = re.exec(raw))) {
+            matched = true;
+            const chunk = raw.slice(last, m.index).trim();
+            if (chunk) {
+              const mapped = mapInlineChildren([textNode(chunk)]);
+              out.push({ type: "paragraph", children: mapped });
+            }
+            const attrs = parseAttributes(m[2] ?? "");
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+            last = m.index + m[0].length;
+          }
+          if (matched) {
+            const tail = raw.slice(last).trim();
+            if (tail) out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)]) });
+            i += 1;
+            continue;
+          }
+        }
+        // Multi-line paragraph made only of leaf directives (no blank lines in source)
+        const lines = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (lines.length > 1 && lines.every((line) => /^::(github|video)\{[\s\S]*\}$/.test(line))) {
+          for (const line of lines) {
+            const m = line.match(/^::(github|video)\{([\s\S]*)\}$/)!;
+            const attrs = parseAttributes(m[2] ?? "");
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+          }
+          i += 1;
+          continue;
+        }
+        const leaf = raw.match(/^::(github|video)\{([\s\S]*)\}$/);
+        if (leaf) {
+          const attrs = parseAttributes(leaf[2] ?? "");
+          out.push(leaf[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+          i += 1;
+          continue;
+        }
+        // Single-paragraph container directive: :::note\nbody\n:::
+        const inlineContainer = raw.match(/^:::(note|tip|important|warning|caution)\b([^\n]*)\r?\n([\s\S]*?)\r?\n:::$/i);
+        if (inlineContainer) {
+          let title = (inlineContainer[2] ?? "").trim();
+          if (title.startsWith("[") && title.endsWith("]")) title = title.slice(1, -1);
+          const body = (inlineContainer[3] ?? "").split(/\r?\n\s*\r?\n/).filter(Boolean).map((part) => ({
+            type: "paragraph",
+            children: [textNode(part)],
+          }));
+          out.push(admonitionNode(inlineContainer[1]!.toLowerCase(), title, body));
+          i += 1;
+          continue;
+        }
+        const open = raw.match(/^:::(note|tip|important|warning|caution)\b(.*)$/i);
+        if (open) {
+          const type = open[1]!.toLowerCase();
+          let title = (open[2] ?? "").trim();
+          if (title.startsWith("[") && title.endsWith("]")) title = title.slice(1, -1);
+          let j = i + 1;
+          const inner: AnyNode[] = [];
+          while (j < nodes.length) {
+            const candidate = nodes[j]!;
+            if (candidate.type === "paragraph" && extractText(candidate).trim() === ":::") break;
+            inner.push(candidate);
+            j += 1;
+          }
+          out.push(admonitionNode(type, title, processBlockChildren(inner)));
+          i = j < nodes.length ? j + 1 : j;
+          continue;
+        }
+      }
+      if (node.type === "blockquote") {
+        node.children = processBlockChildren(node.children ?? []);
+        const first = node.children[0];
+        if (first && first.type === "paragraph") {
+          const raw = extractText(first).trim();
+          const alert = raw.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
+          if (alert) {
+            const type = alert[1]!.toLowerCase();
+            const markerLen = alert[0].length;
+            let remaining = markerLen;
+            const trimFirst = (current: AnyNode): void => {
+              if (!current || !Array.isArray(current.children)) return;
+              for (const child of current.children) {
+                if (remaining <= 0) break;
+                if (child.type === "text" && typeof child.value === "string") {
+                  const cut = Math.min(child.value.length, remaining);
+                  child.value = child.value.slice(cut);
+                  remaining -= cut;
+                } else {
+                  trimFirst(child);
+                }
+              }
+            };
+            trimFirst(first);
+            first.children = first.children.filter((c: AnyNode) => !(c.type === "text" && c.value === ""));
+            if (first.children.length === 0) node.children.shift();
+            out.push(admonitionNode(type, "", node.children));
+            i += 1;
+            continue;
+          }
+        }
+      }
+      if (Array.isArray(node.children)) {
+        if (node.type === "paragraph" || node.type === "heading" || node.type === "tableCell" || node.type === "listItem") {
+          node.children = mapInlineChildren(node.children);
+        } else if (node.type !== "code" && node.type !== "inlineCode" && node.type !== "html") {
+          node.children = processBlockChildren(node.children);
+        }
+      }
+      out.push(node);
+      i += 1;
+    }
+    return out;
+  };
+
+  tree.children = processBlockChildren(tree.children ?? []);
+}
+
+export function colophonRemarkPlugin() {
+  return (tree: AnyNode): void => transformRemarkTree(tree);
+}
+
+/* ------------------------------------------------------------------ */
+/* Satteri plugin definitions (Astro 7 / Cactus)                       */
+/* ------------------------------------------------------------------ */
+
+export function satteriColophonMdastPlugins(): Array<{ name: string; [key: string]: unknown }> {
+  return [
+    {
+      name: "colophon-text-directive",
+      textDirective(node: AnyNode) {
+        const name = String(node?.name || "").toLowerCase();
+        if (name === "spoiler") {
+          const children = Array.isArray(node.children) ? [...node.children] : [];
+          return spoilerNode(children);
+        }
+        const children = Array.isArray(node.children) ? [...node.children] : [];
+        return element("span", {}, children.length > 0 ? children : [textNode(`:${name}`)]);
+      },
+      leafDirective(node: AnyNode) {
+        return leafFromDirective(node);
+      },
+      containerDirective(node: AnyNode) {
+        if (directiveType(node)) return asideFromDirective(node);
+        const children = Array.isArray(node.children) ? [...node.children] : [];
+        return element("div", {}, children);
+      },
+      blockquote(node: AnyNode) {
+        const raw = extractText(node).trim();
+        const alert = raw.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
+        if (!alert) return undefined;
+        const type = alert[1]!.toLowerCase();
+        let remaining = alert[0].length;
+        const children: AnyNode[] = JSON.parse(JSON.stringify(node.children ?? []));
+        const trimFirst = (current: AnyNode): void => {
+          if (!current || !Array.isArray(current.children)) return;
+          for (const child of current.children) {
+            if (remaining <= 0) break;
+            if (child.type === "text" && typeof child.value === "string") {
+              const cut = Math.min(child.value.length, remaining);
+              child.value = child.value.slice(cut);
+              remaining -= cut;
+            } else {
+              trimFirst(child);
+            }
+          }
+        };
+        trimFirst(children[0] ?? {});
+        if (children[0]?.type === "paragraph") {
+          children[0].children = children[0].children.filter((c: AnyNode) => !(c.type === "text" && c.value === ""));
+          if (children[0].children.length === 0) children.shift();
+        }
+        return admonitionNode(type, "", children);
+      },
+    },
+  ];
+}

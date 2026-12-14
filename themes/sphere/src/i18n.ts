@@ -1,11 +1,13 @@
 /**
  * 站点外壳文案（只翻译界面，不翻译文章）。
- * 语言取 src/data/site.json#lang。
+ * 通用地板键在 _colophon/i18n.ts，这里只补 Sphere 自己的界面文案。
  */
 import siteOptions from "./data/site.json"
+import { createI18n, resolveBuildLang } from "./_colophon/i18n"
 
-const raw = String((siteOptions as { lang?: string }).lang ?? "zh_CN").toLowerCase()
-export const isZh = raw.startsWith("zh")
+const raw = resolveBuildLang(String((siteOptions as { lang?: string }).lang ?? "zh_CN"))
+
+export const isZh = raw.toLowerCase().startsWith("zh")
 
 const dict = {
   home: ["首页", "Home"],
@@ -73,8 +75,10 @@ const dict = {
 
 export type I18nKey = keyof typeof dict
 
-export function t(key: I18nKey): string {
-  return dict[key][isZh ? 0 : 1]
+const i18n = createI18n<keyof typeof dict>({ lang: raw, extra: dict })
+
+export function t(key: I18nKey | string): string {
+  return i18n.t(key as keyof typeof dict)
 }
 
 export function formatPostCount(count: number): string {

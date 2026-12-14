@@ -1,8 +1,10 @@
 import { isZh, t } from "./i18n"
+import { resolveBuildLang } from "./_colophon/i18n"
+import { resolveSiteLanguages } from "./_colophon/multilingual"
 import profile from "./data/profile.json"
 import siteOptions from "./data/site.json"
 
-import type { Site, Page, Links, Socials } from "@types"
+import type { Site, Page, Links } from "@types"
 
 const isSafeLink = (href: string): boolean => {
   const clean = href.trim()
@@ -110,7 +112,11 @@ export const LINKS: Links = (() => {
   return links.length > 0 ? links : defaultLinks
 })()
 
-const rawLang = String((rawOptions.lang as string | undefined) ?? "zh_CN")
+const rawLangOption = String((rawOptions.lang as string | undefined) ?? "zh_CN")
+export const siteBuildLang = resolveBuildLang(rawLangOption)
+export const siteDefaultLanguage = rawLangOption
+export const siteLanguages = resolveSiteLanguages(rawLangOption, process.env?.SITE_LANGUAGES)
+const rawLang = siteBuildLang
 export const siteLang = rawLang.replace("_", "-")
 
 const ogLocaleMap: Record<string, string> = {
@@ -162,53 +168,3 @@ export const siteAnalytics = {
   id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
   showOnSite: rawAnalytics.showOnSite === true,
 }
-
-const socialIconFor = (name: string): string => {
-  const key = name.toLowerCase()
-  if (key.includes("github")) return "github"
-  if (key.includes("mail") || key.includes("email")) return "email"
-  if (key.includes("linkedin")) return "linkedin"
-  if (key.includes("twitter") || key === "x") return "twitter-x"
-  return "github"
-}
-
-const isSafeHref = (href: string): boolean => /^(https?:\/\/|mailto:)/i.test(href.trim())
-
-const displaySocialText = (url: string, fallback: string): string => {
-  const clean = url.trim().replace(/^mailto:/i, "")
-  try {
-    const parsed = new URL(url)
-    return parsed.hostname + (parsed.pathname !== "/" ? parsed.pathname : "")
-  } catch {
-    return clean || fallback
-  }
-}
-
-// Socials from profile.json
-export const SOCIALS: Socials = (() => {
-  const list: Socials = []
-  const rawSocial = Array.isArray(profile.social) ? profile.social : []
-  for (const item of rawSocial) {
-    if (!item || typeof item.name !== "string" || typeof item.url !== "string") continue
-    if (!isSafeHref(item.url)) continue
-    list.push({
-      NAME: item.name,
-      ICON: socialIconFor(item.name),
-      TEXT: displaySocialText(item.url, item.name),
-      HREF: item.url.trim(),
-    })
-  }
-  if (
-    typeof profile.email === "string" &&
-    profile.email.trim() &&
-    !list.some((item) => item.HREF.toLowerCase().startsWith("mailto:"))
-  ) {
-    list.push({
-      NAME: "Email",
-      ICON: "email",
-      TEXT: profile.email.trim(),
-      HREF: `mailto:${profile.email.trim()}`,
-    })
-  }
-  return list
-})()

@@ -1,0 +1,150 @@
+/* Colophon universal Markdown extensions — shared base styles. */
+
+.colophon-admonition {
+  --colophon-admonition-color: #3b82f6;
+  margin: 1.25rem 0;
+  padding: 0.9rem 1rem;
+  border-inline-start: 3px solid var(--colophon-admonition-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--colophon-admonition-color) 9%, transparent);
+}
+.colophon-admonition-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--colophon-admonition-color);
+  text-transform: capitalize;
+}
+.colophon-admonition-content > :first-child { margin-top: 0; }
+.colophon-admonition-content > :last-child { margin-bottom: 0; }
+.colophon-admonition[data-admonition-type="note"] { --colophon-admonition-color: #3b82f6; }
+.colophon-admonition[data-admonition-type="tip"] { --colophon-admonition-color: #65a30d; }
+.colophon-admonition[data-admonition-type="important"] { --colophon-admonition-color: #8b5cf6; }
+.colophon-admonition[data-admonition-type="warning"] { --colophon-admonition-color: #dc2626; }
+.colophon-admonition[data-admonition-type="caution"] { --colophon-admonition-color: #ea580c; }
+
+.colophon-spoiler {
+  position: relative;
+  border-radius: 0.25rem;
+  padding: 0 0.15rem;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  color: transparent;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.colophon-spoiler:hover,
+.colophon-spoiler:focus-visible {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  outline: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 2px;
+}
+
+.colophon-github-card {
+  display: block;
+  position: relative;
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.colophon-github-card:hover {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.colophon-github-card .cg-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+.colophon-github-card .cg-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.colophon-github-card .cg-avatar {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 22%, transparent) center / cover no-repeat;
+}
+.colophon-github-card .cg-description {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+  opacity: 0.78;
+}
+.colophon-github-card .cg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.65rem;
+  font-size: 0.82em;
+  opacity: 0.8;
+}
+.colophon-github-card.cg-loading .cg-description,
+.colophon-github-card.cg-loading .cg-stats { opacity: 0.45; }
+
+.colophon-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #000;
+}
+.colophon-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.colophon-video-fallback {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 0.65rem;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.colophon-video-fallback:hover { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+
+/* Shared social links */
+.colophon-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.colophon-social-item { display: inline-flex; align-items: center; }
+.colophon-social-link,
+.colophon-social-wechat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  line-height: 1;
+}
+.colophon-social-link svg,
+.colophon-social-wechat svg { width: 1.25em; height: 1.25em; flex: none; }
+.colophon-social-text { font-size: 0.78em; opacity: 0.78; }

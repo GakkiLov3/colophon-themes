@@ -6,7 +6,8 @@
 		"packageManager": "pnpm",
 		"node": "22",
 		"command": "pnpm build",
-		"output": "dist"
+		"output": "dist",
+		"rewriteBase": true
 	},
 	"content": {
 		"posts": "src/content/posts",
@@ -42,7 +43,8 @@
 			"default": 250,
 			"min": 0,
 			"max": 360,
-			"group": "look"
+			"group": "look",
+			"requires": "themeColor"
 		},
 		{
 			"key": "postsPerPage",
@@ -52,7 +54,8 @@
 			"default": 8,
 			"min": 1,
 			"max": 50,
-			"group": "content"
+			"group": "content",
+			"requires": "pagination"
 		},
 		{
 			"key": "features.rss",
@@ -70,7 +73,8 @@
 			"default": true,
 			"group": "features",
 			"hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
-			"hintEn": "Turning it off builds faster, but $math$ will not typeset."
+			"hintEn": "Turning it off builds faster, but $math$ will not typeset.",
+			"requires": "katex"
 		}
 	],
 	"routes": [
@@ -99,5 +103,20 @@
 			"label": "关于",
 			"labelEn": "About"
 		}
-	]
+	],
+	"capabilities": {
+		"catalog": 1,
+		"provides": [
+			"archive",
+			"tags",
+			"search",
+			"pagination",
+			"toc",
+			"readingTime",
+			"jsonld",
+			"shareImage",
+			"themeColor",
+			"katex"
+		]
+	}
 }

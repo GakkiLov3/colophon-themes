@@ -4,8 +4,11 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import Head from "../_colophon/Head.astro";
+import Analytics from "../_colophon/analytics.astro";
+import { toHtmlLang } from "../_colophon/head";
+import "../_colophon/markdown.css";
 import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteVerification } from "@/config";
-import { languagePath } from "../constants/languages";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -32,9 +35,10 @@ interface Props {
 	publishedDate?: Date;
 	updatedDate?: Date;
 	tags?: string[];
+	noLanguageRedirect?: boolean;
 }
 
-let { title, banner, description, lang, setOGTypeArticle, cover, publishedDate, updatedDate, tags } = Astro.props;
+let { title, banner, description, lang, setOGTypeArticle, cover, publishedDate, updatedDate, tags, noLanguageRedirect } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
@@ -69,67 +73,6 @@ const favicons: Favicon[] =
 if (!lang) {
 	lang = `${siteConfig.lang}`;
 }
-const siteLang = lang.replace("_", "-");
-
-// 多语言站点：同一页面在每种语言下的地址，用于 hreflang 和首屏跳转
-const baseUrl = import.meta.env.BASE_URL;
-const isDefaultLanguage = siteConfig.lang === siteDefaultLanguage;
-const multilingual = siteLanguages.length > 1;
-// 404 的地址是任意不存在的路径，不能按语言前缀重定向，否则会无限套娃
-const isNotFoundPage = pathsEqual(Astro.url.pathname, url("/404"));
-
-// 文章页给搜索引擎一份结构化数据（谁写的、什么时候发的）
-const siteOrigin = Astro.site ?? Astro.url;
-const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
-const resolveAbsoluteUrl = (input: string): string => {
-	const trimmed = input.trim();
-	if (/^https?:\/\//i.test(trimmed)) return trimmed;
-	if (trimmed.startsWith("//")) return `https:${trimmed}`;
-	const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-	const fullPath = cleanPath.startsWith(baseUrl) ? cleanPath : url(cleanPath);
-	return new URL(fullPath, siteOrigin).href;
-};
-const shareImage = resolveAbsoluteUrl((cover || "").trim() || "/og-default.png");
-
-const ogLocaleMap: Record<string, string> = {
-	zh_cn: "zh_CN",
-	zh_tw: "zh_TW",
-	en: "en_US",
-	ko: "ko_KR",
-	ja: "ja_JP",
-};
-const ogLocale = ogLocaleMap[lang.toLowerCase()] ?? lang.replace("-", "_");
-
-const jsonLd = setOGTypeArticle
-	? {
-			"@context": "https://schema.org",
-			"@type": "BlogPosting",
-			headline: title ?? siteConfig.title,
-			description: description || pageTitle,
-			url: canonicalUrl,
-			image: shareImage,
-			...(publishedDate ? { datePublished: publishedDate.toISOString() } : {}),
-			...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
-			...(tags && tags.length > 0 ? { keywords: tags } : {}),
-			inLanguage: siteLang,
-			author: { "@type": "Person", name: profileConfig.name, url: resolveAbsoluteUrl("/") },
-			publisher: { "@type": "Organization", name: siteConfig.title },
-	  }
-	: {
-			"@context": "https://schema.org",
-			"@type": "WebSite",
-			name: siteConfig.title,
-			description: siteConfig.subtitle || pageTitle,
-			url: resolveAbsoluteUrl("/"),
-			inLanguage: siteLang,
-	  };
-
-const serializedJsonLd = JSON.stringify(jsonLd)
-	.replace(/</g, "\\u003c")
-	.replace(/>/g, "\\u003e")
-	.replace(/&/g, "\\u0026")
-	.replace(/\u2028/g, "\\u2028")
-	.replace(/\u2029/g, "\\u2029");
 
 const bannerOffsetByPosition = {
 	top: `${BANNER_HEIGHT_EXTEND}vh`,
@@ -141,84 +84,41 @@ const bannerOffset =
 ---
 
 <!DOCTYPE html>
-<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
+<html lang={toHtmlLang(siteConfig.lang)} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
 	  data-overlayscrollbars-initialize
 >
 	<head>
-
-		<title>{pageTitle}</title>
-
-		<meta charset="UTF-8" />
-		<meta name="description" content={description || pageTitle}>
-		<meta name="author" content={profileConfig.name}>
-
-		<meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)" />
-		<meta property="og:site_name" content={siteConfig.title}>
-		<meta property="og:locale" content={ogLocale}>
-		<meta property="og:url" content={canonicalUrl}>
-		<meta property="og:title" content={pageTitle}>
-		<meta property="og:description" content={description || pageTitle}>
-		{setOGTypeArticle ? (
-        <meta property="og:type" content="article" />
-        ) : (
-        <meta property="og:type" content="website" />
-        )}
-
-		<meta property="og:image" content={shareImage} />
-		<meta name="twitter:image" content={shareImage} />
-		<meta name="twitter:card" content="summary_large_image">
-		<meta name="twitter:url" content={canonicalUrl}>
-		<meta name="twitter:title" content={pageTitle}>
-		<meta name="twitter:description" content={description || pageTitle}>
-
-		{multilingual && siteLanguages.map((code) => (
-			<link rel="alternate"
-				  hreflang={code.replace("_", "-")}
-				  href={new URL(languagePath(code, siteConfig.lang, siteDefaultLanguage, baseUrl, Astro.url.pathname), Astro.site ?? Astro.url).href}
-			/>
-		))}
-		{multilingual && isDefaultLanguage && !isNotFoundPage && (
-			<script is:inline define:vars={{ base: baseUrl, langs: siteLanguages, def: siteDefaultLanguage, current: siteConfig.lang }}>
-				(function () {
-					var KEY = "colophon-lang";
-					var pref = null;
-					try { pref = localStorage.getItem(KEY); } catch (e) {}
-					var target = null;
-					if (pref && langs.indexOf(pref) >= 0) target = pref;
-					if (!target) {
-						var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
-						var norm = function (code) { return String(code || "").toLowerCase().replace("_", "-"); };
-						// 先精确匹配（zh-TW 不该被 zh-CN 抢走），再退到主语言
-						for (var pass = 0; pass < 2 && !target; pass++) {
-							for (var i = 0; i < list.length && !target; i++) {
-								var want = norm(list[i]);
-								for (var j = 0; j < langs.length; j++) {
-									var have = norm(langs[j]);
-									var hit = pass === 0 ? want === have : want.split("-")[0] === have.split("-")[0];
-									if (hit) { target = langs[j]; break; }
-								}
-							}
-						}
-					}
-					if (!target || target === current) return;
-					var rest = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, "");
-					location.replace(base + target + "/" + rest + location.search + location.hash);
-				})();
-			</script>
-		)}
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		{favicons.map(favicon => (
-			<link rel="icon"
-				  href={favicon.src.startsWith('/') ? url(favicon.src) : favicon.src}
-				  sizes={favicon.sizes}
-				  media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
-			/>
-		))}
-
-		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
+		<Head
+			title={pageTitle}
+			headline={title}
+			description={description}
+			lang={siteConfig.lang}
+			siteName={siteConfig.title}
+			siteDescription={siteConfig.subtitle}
+			authorName={profileConfig.name}
+			shareImage={cover}
+			defaultShareImage="/og-default.png"
+			isArticle={setOGTypeArticle}
+			publishedDate={publishedDate}
+			updatedDate={updatedDate}
+			tags={tags}
+			robots={siteFeatures.robots}
+			rss={siteFeatures.rss}
+			verification={siteVerification}
+			themeColorLight="#f5f5f5"
+			themeColorDark="#16181d"
+			languages={siteLanguages}
+			defaultLanguage={siteDefaultLanguage}
+			noLanguageRedirect={noLanguageRedirect}
+		>
+			{favicons.map(favicon => (
+				<link rel="icon"
+					  href={favicon.src.startsWith('/') ? url(favicon.src) : favicon.src}
+					  sizes={favicon.sizes}
+					  media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
+				/>
+			))}
+			<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -245,29 +145,9 @@ const bannerOffset =
 			offset = offset - offset % 4;
 			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
 		</script>
-		<style define:vars={{
-			configHue,
-			'page-width': `${PAGE_WIDTH}rem`,
-		}}></style>  <!-- defines global css variables. This will be applied to <html> <body> and some other elements idk why -->
-
-
-		<slot name="head"></slot>
-
-		<link rel="canonical" href={canonicalUrl} />
-		{!siteFeatures.robots && <meta name="robots" content="noindex" />}
-		{siteVerification.google && (
-			<meta name="google-site-verification" content={siteVerification.google} />
-		)}
-		{siteVerification.bing && (
-			<meta name="msvalidate.01" content={siteVerification.bing} />
-		)}
-		{jsonLd && (
-			<script is:inline type="application/ld+json" set:html={serializedJsonLd} />
-		)}
-		{siteFeatures.rss && (
-			<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={resolveAbsoluteUrl("/rss.xml")}/>
-		)}
-
+			<style define:vars={{ configHue, 'page-width': `${PAGE_WIDTH}rem` }}></style>
+			<slot name="head"></slot>
+		</Head>
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
@@ -277,15 +157,7 @@ const bannerOffset =
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
-		{/* 统计属于学生自己的 GoatCounter 账号：只放脚本，数据不经过我们 */}
-		{siteAnalytics.id && (
-			<script
-				is:inline
-				data-goatcounter={`https://${siteAnalytics.id}.goatcounter.com/count`}
-				async
-				src="https://gc.zgo.at/count.js"
-			></script>
-		)}
+		<Analytics id={siteAnalytics.id} variant="script" />
 </body>
 </html>
 

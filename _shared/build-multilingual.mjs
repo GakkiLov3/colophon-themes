@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/**
+ * Shared multilingual site builder for all Colophon themes.
+ *
+ * One copy of content (src/content/*); one shell build per declared language:
+ *   - default language -> dist/          (/posts/x/)
+ *   - other languages   -> dist/<code>/  (/en/posts/x/)
+ *
+ * Language list comes from .site.json#languages (synced into student repos),
+ * default language from src/data/site.json#lang. Pagefind is indexed per
+ * language when the package is installed; themes without pagefind skip it.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const readJson = (file, fallback) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+  } catch {
+    return fallback;
+  }
+};
+
+const site = readJson("src/data/site.json", {});
+const manifest = readJson(".site.json", {});
+const fallback = typeof site.lang === "string" && site.lang ? site.lang : "zh_CN";
+const fromEnv = (process.env.SITE_LANGUAGES ?? "")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+const declared =
+  fromEnv.length > 0
+    ? fromEnv
+    : Array.isArray(manifest.languages)
+      ? manifest.languages.filter((item) => typeof item === "string" && item)
+      : [];
+const languages = declared.length > 0 ? [...new Set([fallback, ...declared])] : [fallback];
+const defaultLanguage = fallback;
+
+const baseInput = process.env.BASE_PATH || "/";
+const basePath = baseInput.endsWith("/") ? baseInput : `${baseInput}/`;
+const outDir = process.env.SITE_OUT_DIR || "dist";
+
+const bin = (name) => {
+  const local = path.join(root, "node_modules", ".bin", name);
+  return fs.existsSync(local) ? local : null;
+};
+
+const run = (command, args, env) =>
+  new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
+    child.on("error", reject);
+    child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`${command} exited with ${code}`))));
+  });
+
+/** Make root-absolute content URLs (/uploads/x.png, /posts/y/) respect the current base. */
+const rewriteRootUrls = async (dir, basePathForLanguage) => {
+  const base = basePathForLanguage.replace(/\/+$/, "");
+  if (!base) return;
+  const prefix = `${base}/`;
+  const addBase = (value) => (value === base || value.startsWith(prefix) ? value : `${base}${value}`);
+  const exts = new Set([".html", ".css"]);
+
+  const patch = async (file) => {
+    const before = await fs.promises.readFile(file, "utf8");
+    let out = before;
+    // Language switcher hrefs are already computed by languagePath() for the target
+    // language and site root base; never run them through the current shell's base rewrite.
+    const protectedBlocks = [];
+    out = out.replace(/<nav\b[^>]*data-colophon-language-switcher[^>]*>[\s\S]*?<\/nav>/g, (block) => {
+      const token = `@@COLOPHON_LANG_SWITCHER_${protectedBlocks.length}@@`;
+      protectedBlocks.push(block);
+      return token;
+    });
+    out = out.replace(/(href|src|action)="(\/(?!\/)[^"]*)"/g, (_, attr, value) => `${attr}="${addBase(value)}"`);
+    out = out.replace(/(srcset|imagesrcset)="([^"]*)"/g, (_, attr, value) => {
+      const next = value.replace(/(^|,\s*)(\/(?!\/)[^\s,]*)/g, (_match, sep, p) => sep + addBase(p));
+      return `${attr}="${next}"`;
+    });
+    out = out.replace(/url\(\s*(\/(?!\/)[^)]*?)\s*\)/g, (_, value) => `url(${addBase(value)})`);
+    protectedBlocks.forEach((block, index) => {
+      out = out.replace(`@@COLOPHON_LANG_SWITCHER_${index}@@`, block);
+    });
+    if (out !== before) await fs.promises.writeFile(file, out);
+  };
+
+  const walk = async (input) => {
+    for (const entry of await fs.promises.readdir(input, { withFileTypes: true })) {
+      const full = path.join(input, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (exts.has(path.extname(entry.name))) await patch(full);
+    }
+  };
+
+  await walk(path.join(root, dir));
+};
+
+const build = async (language, target, basePathForLanguage) => {
+  console.log(`\n▶ building ${language} → ${target} (base ${basePathForLanguage})`);
+  const astroBin = bin("astro");
+  if (!astroBin) throw new Error("astro binary not found in node_modules/.bin — run install first");
+  await run(astroBin, ["build"], {
+    SITE_LANG: language,
+    SITE_LANGUAGES: languages.join(","),
+    BASE_PATH: basePathForLanguage,
+    SITE_OUT_DIR: target,
+  });
+  await rewriteRootUrls(target, basePathForLanguage);
+  const pagefindBin = bin("pagefind");
+  if (pagefindBin) {
+    await run(pagefindBin, ["--site", target]);
+  }
+};
+
+const targets = languages.map((code) => ({
+  code,
+  dir: code === defaultLanguage ? outDir : path.join(".build", code),
+  base: code === defaultLanguage ? basePath : `${basePath}${code}/`,
+}));
+
+fs.rmSync(path.join(root, ".build"), { recursive: true, force: true });
+fs.rmSync(path.join(root, outDir), { recursive: true, force: true });
+
+// Astro cannot build concurrent languages in one project (.astro cache collision)
+for (const target of targets) {
+  await build(target.code, target.dir, target.base);
+}
+
+for (const target of targets) {
+  if (target.code === defaultLanguage) continue;
+  const dest = path.join(outDir, target.code);
+  fs.rmSync(dest, { recursive: true, force: true });
+  fs.cpSync(target.dir, dest, { recursive: true });
+  fs.rmSync(target.dir, { recursive: true, force: true });
+}
+
+for (const target of targets) {
+  if (target.code === defaultLanguage) continue;
+  const robotsFile = path.join(outDir, target.code, "robots.txt");
+  if (!fs.existsSync(robotsFile)) continue;
+  const langPrefix = `${basePath.replace(/\/+$/, "")}/${target.code}/sitemap-index.xml`;
+  const rootPrefix = `${basePath.replace(/\/+$/, "")}/sitemap-index.xml`;
+  const before = fs.readFileSync(robotsFile, "utf8");
+  const after = before.replace(langPrefix, rootPrefix);
+  if (after !== before) fs.writeFileSync(robotsFile, after);
+}
+
+mergeSitemaps(targets.filter((target) => target.code !== defaultLanguage).map((target) => target.code));
+
+function mergeSitemaps(codes) {
+  const main = path.join(outDir, "sitemap-0.xml");
+  if (!fs.existsSync(main)) return;
+  let xml = fs.readFileSync(main, "utf8");
+  for (const code of codes) {
+    const dir = path.join(outDir, code);
+    const extra = path.join(dir, "sitemap-0.xml");
+    if (fs.existsSync(extra)) {
+      const urls = [...fs.readFileSync(extra, "utf8").matchAll(/<url>[\s\S]*?<\/url>/g)].map((match) => match[0]);
+      xml = xml.replace("</urlset>", `${urls.join("\n")}\n</urlset>`);
+    }
+    for (const file of ["sitemap-0.xml", "sitemap-index.xml"]) {
+      fs.rmSync(path.join(dir, file), { force: true });
+    }
+  }
+  fs.writeFileSync(main, xml);
+}
+
+fs.rmSync(path.join(root, ".build"), { recursive: true, force: true });

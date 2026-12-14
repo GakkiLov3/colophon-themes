@@ -3,7 +3,8 @@ import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import tailwind from "@astrojs/tailwind"
 import solidJs from "@astrojs/solid-js"
-import { rehypeImgMeta } from "./src/plugins/rehype-img-meta.mjs"
+import { rehypeImgMeta } from "./src/_colophon/images.ts"
+import { colophonRemarkPlugin } from "./src/_colophon/markdown.ts"
 
 const basePath = process.env.BASE_PATH || "/"
 const basePrefix = basePath.replace(/\/+$/, "")
@@ -12,6 +13,7 @@ const basePrefix = basePath.replace(/\/+$/, "")
 export default defineConfig({
   site: process.env.SITE_URL || "https://example.com",
   base: basePath,
+  outDir: process.env.SITE_OUT_DIR || "dist",
   integrations: [
     mdx(),
     sitemap({
@@ -29,6 +31,8 @@ export default defineConfig({
     tailwind({ applyBaseStyles: false }),
   ],
   markdown: {
+    smartypants: false,
+    remarkPlugins: [colophonRemarkPlugin],
     rehypePlugins: [rehypeImgMeta],
   },
 })

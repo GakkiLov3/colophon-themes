@@ -1,5 +1,6 @@
 ---
 import PostPreview from "@/components/blog/PostPreview.astro";
+import { getCollection } from "astro:content";
 import { getAllPosts, groupPostsByYear } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
@@ -8,6 +9,9 @@ import { formatPostCount, t } from "../i18n";
 const allPosts = (await getAllPosts()).sort(collectionDateSort);
 const groupedByYear = groupPostsByYear(allPosts);
 const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
+const projects = (await getCollection("projects")).sort(
+	(a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
 
 const meta = {
 	description: t("archiveDesc"),
@@ -20,6 +24,7 @@ const meta = {
 		<h1 class="title">{t("archive")}</h1>
 		<span class="text-muted text-sm">{formatPostCount(allPosts.length)}</span>
 	</div>
+	<div id="posts" data-timeline="posts">
 	{
 		descYearKeys.length === 0 ? (
 			<p class="text-muted">{t("noPosts")}</p>
@@ -44,4 +49,20 @@ const meta = {
 			})
 		)
 	}
+	</div>
+	<section id="projects" data-timeline="projects" class="mt-14">
+		<h2 class="title mb-4 text-xl">{t("projects")}</h2>
+		{projects.length === 0 ? (
+			<p class="text-muted">{t("noProjects")}</p>
+		) : (
+			<ul class="space-y-3 text-start" role="list">
+				{projects.map((project) => (
+					<li class="flex items-baseline gap-3">
+						<span class="text-muted text-xs font-mono">#{project.data.order}</span>
+						<span>{project.data.title}</span>
+					</li>
+				))}
+			</ul>
+		)}
+	</section>
 </PageLayout>

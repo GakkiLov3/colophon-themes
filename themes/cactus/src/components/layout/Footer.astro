@@ -1,5 +1,6 @@
 ---
-import { menuLinks, siteConfig, siteIdentity } from "@/site.config";
+import { menuLinks, siteBuildLang, siteConfig, siteDefaultLanguage, siteIdentity, siteLanguages } from "@/site.config";
+import LanguageSwitcher from "../../_colophon/LanguageSwitcher.astro";
 import { t } from "../../i18n";
 
 const year = new Date().getFullYear();
@@ -18,6 +19,13 @@ const year = new Date().getFullYear();
 			</>
 		)}
 	</div>
+	<LanguageSwitcher
+		languages={siteLanguages}
+		current={siteBuildLang}
+		defaultLanguage={siteDefaultLanguage}
+		ariaLabel={t("switchLanguage")}
+		class="colophon-language-switcher flex items-center gap-x-2 text-xs"
+	/>
 	<nav aria-label={t("footerNav")} class="sm:divide-muted flex gap-x-2 sm:gap-x-0 sm:divide-x">
 		{
 			menuLinks.map((link) => (

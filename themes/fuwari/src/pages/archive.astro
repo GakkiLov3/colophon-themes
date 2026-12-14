@@ -1,16 +1,67 @@
 ---
-import ArchivePanel from "@components/ArchivePanel.svelte";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
+import { getCollection } from "astro:content";
+import { url } from "@utils/url-utils";
 
-const sortedPostsList = await getSortedPostsList();
+const posts = await getSortedPostsList();
+const projects = (await getCollection("projects")).sort(
+	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
+);
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+	const year = new Date(post.data.published).getFullYear();
+	const list = byYear.get(year) ?? [];
+	list.push(post);
+	byYear.set(year, list);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+const dateFmt = new Intl.DateTimeFormat(i18n(I18nKey.home) === "Home" ? "en-US" : "zh-CN", {
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)} description={i18n(I18nKey.archive)}>
-    <div class="card-base px-8 py-5 mb-4">
-        <h1 class="text-2xl font-bold text-black/90 dark:text-white/90">{i18n(I18nKey.archive)}</h1>
-    </div>
-    <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
+	<div class="card-base px-8 py-5 mb-4">
+		<h1 class="text-2xl font-bold text-black/90 dark:text-white/90">{i18n(I18nKey.archive)}</h1>
+	</div>
+	<section id="posts" data-timeline="posts" class="card-base px-8 py-5 mb-4">
+		<h2 class="text-lg font-bold mb-4 text-black/90 dark:text-white/90">{i18n(I18nKey.recentPosts)}</h2>
+		{years.length === 0 ? (
+			<p class="text-black/60 dark:text-white/60">{i18n(I18nKey.noPosts)}</p>
+		) : (
+			years.map(([year, list]) => (
+				<div class="mb-5 last:mb-0">
+					<h3 class="text-base font-semibold mb-2 text-black/80 dark:text-white/80">{year}</h3>
+					<ul class="space-y-2">
+						{list.map((post) => (
+							<li class="flex gap-3 text-sm">
+								<span class="opacity-55 font-mono">{dateFmt.format(new Date(post.data.published))}</span>
+								<a class="hover:text-[var(--primary)] transition-colors" href={url(`/posts/${post.slug}/`)}>{post.data.title}</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		)}
+	</section>
+	<section id="projects" data-timeline="projects" class="card-base px-8 py-5">
+		<h2 class="text-lg font-bold mb-4 text-black/90 dark:text-white/90">{i18n(I18nKey.projects)}</h2>
+		{projects.length === 0 ? (
+			<p class="text-black/60 dark:text-white/60">{i18n(I18nKey.noProjects)}</p>
+		) : (
+			<ul class="space-y-2">
+				{projects.map((project) => (
+					<li class="flex gap-3 text-sm">
+						<span class="opacity-55 font-mono">#{project.data.order ?? 0}</span>
+						<a class="hover:text-[var(--primary)] transition-colors" href={url("/projects/")}>{project.data.title}</a>
+					</li>
+				))}
+			</ul>
+		)}
+	</section>
 </MainGridLayout>

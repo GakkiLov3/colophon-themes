@@ -26,6 +26,7 @@ interface Props {
 	publishedDate?: Date;
 	updatedDate?: Date;
 	tags?: string[];
+	noLanguageRedirect?: boolean;
 }
 
 const {
@@ -39,6 +40,7 @@ const {
 	publishedDate,
 	updatedDate,
 	tags,
+	noLanguageRedirect,
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -49,7 +51,7 @@ const mainPanelTop = siteConfig.banner.enable
 	: "5.5rem";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} cover={cover} publishedDate={publishedDate} updatedDate={updatedDate} tags={tags}>
+<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} cover={cover} publishedDate={publishedDate} updatedDate={updatedDate} tags={tags} noLanguageRedirect={noLanguageRedirect}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
