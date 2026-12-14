@@ -62,8 +62,15 @@ const run = (command, args, env) =>
 const rewriteRootUrls = async (dir, basePathForLanguage) => {
 	const base = basePathForLanguage.replace(/\/+$/, "");
 	if (!base) return;
-	const prefix = `${base}/`;
-	const addBase = (value) => (value === base || value.startsWith(prefix) ? value : `${base}${value}`);
+	// 站点根 base（/repo）与本次语言 base（/repo/en）。已经是站点根绝对路径的链接
+	// （语言切换、sitemap、跨语言链接）不能再加语言前缀，只有学生写的 /uploads、/posts 这类才补。
+	const rootBase = basePath.replace(/\/+$/, "");
+	const hasBase = (value, valueBase) => value === valueBase || value.startsWith(`${valueBase}/`);
+	const addBase = (value) => {
+		if (rootBase && hasBase(value, rootBase)) return value;
+		if (hasBase(value, base)) return value;
+		return `${base}${value}`;
+	};
 	const exts = new Set([".html", ".css"]);
 
 	const patch = async (file) => {

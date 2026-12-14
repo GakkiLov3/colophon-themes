@@ -75,6 +75,8 @@ const siteLang = lang.replace("_", "-");
 const baseUrl = import.meta.env.BASE_URL;
 const isDefaultLanguage = siteConfig.lang === siteDefaultLanguage;
 const multilingual = siteLanguages.length > 1;
+// 404 的地址是任意不存在的路径，不能按语言前缀重定向，否则会无限套娃
+const isNotFoundPage = pathsEqual(Astro.url.pathname, url("/404"));
 
 // 文章页给搜索引擎一份结构化数据（谁写的、什么时候发的）
 const siteOrigin = Astro.site ?? Astro.url;
@@ -176,7 +178,7 @@ const bannerOffset =
 				  href={new URL(languagePath(code, siteConfig.lang, siteDefaultLanguage, baseUrl, Astro.url.pathname), Astro.site ?? Astro.url).href}
 			/>
 		))}
-		{multilingual && isDefaultLanguage && (
+		{multilingual && isDefaultLanguage && !isNotFoundPage && (
 			<script is:inline define:vars={{ base: baseUrl, langs: siteLanguages, def: siteDefaultLanguage, current: siteConfig.lang }}>
 				(function () {
 					var KEY = "colophon-lang";
