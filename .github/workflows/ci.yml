@@ -1,0 +1,34 @@
+name: Theme Contract CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [fuwari, cactus, sphere, template]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Shared kit must be byte-identical
+        run: node scripts/sync-kit.mjs --check
+      - name: Install theme dependencies
+        working-directory: themes/${{ matrix.theme }}
+        run: |
+          case "${{ matrix.theme }}" in
+            fuwari|cactus) pnpm install --frozen-lockfile ;;
+            template) pnpm install --frozen-lockfile ;;
+            sphere) npm ci ;;
+          esac
+      - name: Check theme contract
+        run: node scripts/check-theme.mjs ${{ matrix.theme }}

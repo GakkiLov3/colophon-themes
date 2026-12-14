@@ -1,0 +1,53 @@
+---
+import { languageLinks } from "./multilingual";
+
+interface Props {
+  languages: string[];
+  current: string;
+  defaultLanguage: string;
+  baseUrl?: string;
+  pathname?: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  languages,
+  current,
+  defaultLanguage,
+  baseUrl = import.meta.env.BASE_URL,
+  pathname = Astro.url.pathname,
+  class: className = "colophon-language-switcher",
+  ariaLabel = "Language",
+} = Astro.props;
+
+// A 404 page has no language-specific sibling: switch languages at the site home instead.
+const isNotFound = /\/404(?:\.html)?\/?$/.test(pathname);
+const switchPath = isNotFound ? "/" : pathname;
+const links = languages.length > 1
+  ? languageLinks({ languages, current, defaultLanguage, baseUrl, pathname: switchPath })
+  : [];
+---
+
+{links.length > 0 && (
+  <nav class={className} aria-label={ariaLabel} data-colophon-language-switcher>
+    {links.map((link, index) => (
+      <>
+        {index > 0 && <span aria-hidden="true"> · </span>}
+        {link.current ? (
+          <span aria-current="true" data-lang={link.code} style="opacity:.6">{link.label}</span>
+        ) : (
+          <a
+            href={link.href}
+            hreflang={link.code.replace("_", "-")}
+            data-no-swup
+            data-lang={link.code}
+            onclick={`try{localStorage.setItem("colophon-lang",${JSON.stringify(link.code)})}catch(e){}`}
+          >
+            {link.label}
+          </a>
+        )}
+      </>
+    ))}
+  </nav>
+)}

@@ -363,3 +363,15 @@ done
   - 根路径与子路径本地构建命令输出
   - 真站验收 URL 与路由 `curl` 检查结果
   - 如涉及视觉变化，附明/暗两张截图
+
+---
+
+## 10. 0.3.5 主题架构补充
+
+- **共享实现**：`_shared/` 为唯一来源，`pnpm sync:kit` 同步到每套主题 `src/_colophon/`；主题不得复制 head / i18n / robots / analytics / social / multilingual / markdown / images 的实现。修改共享文件后必须同步，CI 用 `pnpm sync:kit:check` 检查零漂移。
+- **能力目录**：`.site.json` 必须包含 `capabilities: { catalog: 1, provides: [...] }`；选项用 `requires` 声明依赖能力（如 `postsPerPage -> pagination`、`themeColorHue -> themeColor`、`features.katex -> katex`）。应用只显示主题声明支持的能力对应的选项；未声明不显示。
+- **多语言外壳是硬要求**：所有主题（包括新主题）必须支持 `.site.json#languages` 声明的全部语言（至少 `zh_CN` + `en`）。先跑 `pnpm sync:kit` 再 `pnpm check:theme <id>`，检查器会以小号临时内容做根路径 `/` 与子路径 `/demo/` 两次构建，验证 head、语言目录、页脚切换链接不重复 base、404 无语言重定向。
+- **通用 Markdown**：所有主题必须渲染 Admonitions、GitHub 卡片 `::github{...}`、Spoiler `:spoiler[...]`、`::video{src="..."}`；插件与基础样式在 `_shared/markdown.ts` / `_shared/markdown.css`。共享插件同时支持 remark/rehype（Astro 4/5）与 Satteri（Astro 7）。
+- **归档时间线**：`/archive/` 同时包含文章时间线与作品时间线，分别输出 `data-timeline="posts"` / `data-timeline="projects"`。
+- **社交与微信**：`profile.social` 非空时在首页 / 关于 / 页脚至少一处渲染；使用 `_shared/social.ts` 的统一内联 SVG 图标；微信条目不生成 `<a>`，显示图标 + 微信号纯文本；未知平台回退通用链接图标。
+- **模板与检查命令**：最小合规主题见 `themes/template`（独立模板仓库 `colophon-theme-template`）。契约总表与检查器说明见 [THEMES.md](./THEMES.md)。新主题合入前必须 `pnpm check:theme <id>` 通过并完成真站验收。

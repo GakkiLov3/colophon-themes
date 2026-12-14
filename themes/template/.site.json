@@ -1,0 +1,65 @@
+{
+  "id": "template",
+  "name": "Colophon Starter",
+  "description": "最小合规主题，适合作为新主题的起点。",
+  "demo": "https://gakkilov3.github.io/colophon-theme-template/",
+  "build": {
+    "packageManager": "pnpm",
+    "node": "22",
+    "command": "pnpm build",
+    "output": "dist",
+    "rewriteBase": true
+  },
+  "content": {
+    "posts": "src/content/posts",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json"
+  },
+  "postFields": ["title", "published", "description", "tags", "cover"],
+  "projectFields": ["title", "cover", "link", "description", "order"],
+  "languages": ["zh_CN", "en"],
+  "options": [
+    {
+      "key": "themeColorHue",
+      "label": "主题色",
+      "labelEn": "Accent colour",
+      "type": "number",
+      "default": 160,
+      "min": 0,
+      "max": 360,
+      "group": "look",
+      "requires": "themeColor"
+    },
+    {
+      "key": "postsPerPage",
+      "label": "每页文章数",
+      "labelEn": "Posts per page",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 50,
+      "group": "content",
+      "requires": "pagination"
+    },
+    {
+      "key": "features.rss",
+      "label": "RSS 订阅",
+      "labelEn": "RSS feed",
+      "type": "boolean",
+      "default": true,
+      "group": "features"
+    }
+  ],
+  "routes": [
+    { "path": "/", "label": "首页", "labelEn": "Home" },
+    { "path": "/posts/", "label": "文章", "labelEn": "Posts" },
+    { "path": "/archive/", "label": "归档", "labelEn": "Archive" },
+    { "path": "/tags/", "label": "标签", "labelEn": "Tags" },
+    { "path": "/projects/", "label": "作品", "labelEn": "Projects" },
+    { "path": "/about/", "label": "关于", "labelEn": "About" }
+  ],
+  "capabilities": {
+    "catalog": 1,
+    "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "themeColor"]
+  }
+}

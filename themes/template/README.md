@@ -1,0 +1,22 @@
+# colophon-theme-template
+
+Colophon 的最小合规主题模板：可作为 `colophon-themes/themes/<id>/` 的起点，也是独立模板仓 `GakkiLov3/colophon-theme-template` 的正文。
+
+## 包含什么
+
+- 必需路由：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`
+- 共享实现：`src/_colophon/`（由 `colophon-themes/_shared` 通过 `pnpm sync:kit` 同步，不要手改）
+- 多语言外壳：`zh_CN` 默认 + `/en/`，共享首屏语言跳转、页脚切换器与 `hreflang`
+- 通用 Markdown：Admonitions / GitHub 卡片 / Spoiler / `::video`
+- 归档双时间线（文章 + 作品）、共享社交图标（微信纯文本）
+- 设置：`themeColorHue`、`postsPerPage`、`features.rss`，以及站点级 `lang` / `identity` / `menu` / `analytics` / `verification` / `robots`
+
+## 作为新主题起点
+
+```bash
+cp -R themes/template themes/<id>
+# 修改 .site.json#id/name/demo 与视觉
+cd .. && pnpm sync:kit && pnpm check:theme <id>
+```
+
+然后在 `colophon-themes/themes.json` 增加一行即可出现在应用主题列表。契约总表见仓库根 `THEMES.md`。

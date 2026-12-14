@@ -1,0 +1,10 @@
+{
+  "themeColorHue": 160,
+  "lang": "zh_CN",
+  "features": { "rss": true, "robots": true },
+  "postsPerPage": 8,
+  "verification": { "google": "", "bing": "" },
+  "analytics": { "id": "", "showOnSite": false },
+  "identity": { "logo": "", "favicon": "", "footer": "" },
+  "menu": []
+}

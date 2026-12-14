@@ -1,0 +1,156 @@
+---
+import "../_colophon/markdown.css";
+import Head from "../_colophon/Head.astro";
+import Analytics from "../_colophon/analytics.astro";
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { toHtmlLang } from "../_colophon/head";
+import { t } from "../i18n";
+import {
+  menuLinks,
+  profileData,
+  siteAnalytics,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteDescription,
+  siteIdentity,
+  siteLanguages,
+  siteRss,
+  siteRobots,
+  siteThemeHue,
+  siteTitle,
+  siteVerification,
+} from "../site";
+
+interface Props {
+  title: string;
+  description?: string;
+  shareImage?: string;
+  isArticle?: boolean;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  noLanguageRedirect?: boolean;
+}
+
+const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect } = Astro.props;
+const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
+const labels: Record<string, string> = {
+  "/": t("home"),
+  "/posts/": t("posts"),
+  "/archive/": t("archive"),
+  "/tags/": t("tags"),
+  "/projects/": t("projects"),
+  "/about/": t("about"),
+};
+---
+
+<!doctype html>
+<html lang={toHtmlLang(siteBuildLang)} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+  <head>
+    <Head
+      title={documentTitle}
+      headline={title}
+      description={description || siteDescription}
+      lang={siteBuildLang}
+      siteName={siteTitle}
+      siteDescription={siteDescription}
+      authorName={profileData.name || siteTitle}
+      shareImage={shareImage || "/og-default.svg"}
+      defaultShareImage="/og-default.svg"
+      isArticle={isArticle}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      robots={siteRobots}
+      rss={siteRss}
+      verification={siteVerification}
+      themeColorLight="#f4f1ea"
+      themeColorDark="#17191c"
+      languages={siteLanguages}
+      defaultLanguage={siteDefaultLanguage}
+      noLanguageRedirect={noLanguageRedirect}
+    >
+      {siteIdentity.favicon ? (
+        <link rel="icon" href={siteIdentity.favicon} />
+      ) : (
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      )}
+    </Head>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        {siteIdentity.logo && <img src={siteIdentity.logo} alt="" width="28" height="28" />}
+        <span>{siteTitle}</span>
+      </a>
+      <nav aria-label={t("mainNav")}>
+        {menuLinks.map((link) => (
+          <a href={link.path}>{link.title || labels[link.path] || link.path}</a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div>{siteIdentity.footer || `© ${new Date().getFullYear()} ${siteTitle}`}</div>
+      <SocialLinks
+        profile={profileData}
+        class="colophon-social"
+        itemClass="colophon-social-item"
+        linkClass="colophon-social-link"
+      />
+      <LanguageSwitcher
+        languages={siteLanguages}
+        current={siteBuildLang}
+        defaultLanguage={siteDefaultLanguage}
+        ariaLabel={t("switchLanguage")}
+        class="colophon-language-switcher"
+      />
+      {siteRss && <a href="/rss.xml">RSS</a>}
+      <a href="/sitemap-index.xml">{t("sitemap")}</a>
+    </footer>
+    <Analytics id={siteAnalytics.id} variant="script" />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f4f1ea;
+    --fg: #1d1f21;
+    --muted: #6b6f76;
+    --line: #d9d4c8;
+    --accent: hsl(var(--theme-hue, 160) 55% 38%);
+  }
+  html[data-theme="dark"] { --bg: #17191c; --fg: #f1f1ef; --muted: #9aa0a8; --line: #30343a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+    max-width: 54rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--fg); text-decoration: none; }
+  .site-header nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .95rem; }
+  .site-header nav a { color: var(--fg); text-decoration: none; }
+  .site-header nav a:hover { color: var(--accent); }
+  main { padding: 2.5rem 0; }
+  h1 { line-height: 1.2; font-size: 2rem; margin: 0 0 1rem; }
+  .muted { color: var(--muted); }
+  .post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+  .post-list li { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; }
+  .card { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .pagination { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+  .site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+  .site-footer a { color: var(--muted); }
+  .prose img { max-width: 100%; height: auto; border-radius: .5rem; }
+  .prose pre { overflow-x: auto; padding: 1rem; border-radius: .6rem; background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+  .prose blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--muted); }
+</style>

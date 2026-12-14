@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+themes/*/node_modules
+themes/*/dist/
+themes/*/.astro/
+themes/*/.build/
+themes/*/.output/
+*.log

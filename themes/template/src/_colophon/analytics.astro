@@ -1,0 +1,75 @@
+---
+/**
+ * Student-owned GoatCounter script and optional per-page views indicator.
+ * Data never passes through Colophon; only the student's public site code is used.
+ */
+interface Props {
+  id?: string;
+  showOnSite?: boolean;
+  variant?: "script" | "views" | "both";
+  path?: string;
+  suffix?: string;
+  class?: string;
+  hidden?: boolean;
+}
+
+const {
+  id = "",
+  showOnSite = false,
+  variant = "script",
+  path = "/",
+  suffix = " views",
+  class: className = "gc-views",
+  hidden = true,
+} = Astro.props;
+
+const safeId = /^[a-z0-9-]+$/i.test(String(id).trim()) ? String(id).trim() : "";
+const renderScript = Boolean(safeId) && (variant === "script" || variant === "both");
+const renderViews = Boolean(safeId) && showOnSite && (variant === "views" || variant === "both");
+---
+
+{renderScript && (
+  <script
+    is:inline
+    data-goatcounter={`https://${safeId}.goatcounter.com/count`}
+    async
+    src="https://gc.zgo.at/count.js"
+  ></script>
+)}
+
+{renderViews && (
+  <>
+    <span class={className} data-gc-id={safeId} data-gc-path={path} data-gc-suffix={suffix} hidden={hidden}> · </span>
+    <script is:inline>
+      (function () {
+        var nodes = document.querySelectorAll(".gc-views");
+        if (!nodes.length) return;
+        var cacheKey = "colophon.views.";
+        nodes.forEach(function (node) {
+          var id = node.getAttribute("data-gc-id");
+          var path = node.getAttribute("data-gc-path") || "/";
+          var suffix = node.getAttribute("data-gc-suffix") || " views";
+          if (!id) return;
+          var key = cacheKey + id + ":" + path;
+          var cached = null;
+          try { cached = sessionStorage.getItem(key); } catch (e) {}
+          if (cached) {
+            node.textContent = " · " + cached + suffix;
+            node.hidden = false;
+            return;
+          }
+          fetch("https://" + id + ".goatcounter.com/counter/" + encodeURIComponent(path) + ".json")
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (data) {
+              if (!data || data.count === undefined) return;
+              var text = String(data.count);
+              try { sessionStorage.setItem(key, text); } catch (e) {}
+              node.textContent = " · " + text + suffix;
+              node.hidden = false;
+            })
+            .catch(function () {});
+        });
+      })();
+    </script>
+  </>
+)}

@@ -363,3 +363,15 @@ Inspect in a real browser:
   - Output of root-path and subpath local builds
   - Live verification URL and route `curl` results
   - Light and dark screenshots if visual output changed
+
+---
+
+## 10. v0.3.5 theme architecture addendum
+
+- **Shared kit**: `_shared/` is the single source of truth; `pnpm sync:kit` copies it byte-for-byte into each theme's `src/_colophon/`. Themes must not duplicate head / i18n / robots / analytics / social / multilingual / markdown / images implementations. After editing shared files run sync; CI runs `pnpm sync:kit:check`.
+- **Capability catalog**: `.site.json` must declare `capabilities: { catalog: 1, provides: [...] }`; options use `requires` (e.g. `postsPerPage -> pagination`, `themeColorHue -> themeColor`, `features.katex -> katex`). The app only renders options whose required capability is provided (not greyed out).
+- **Multilingual shells are mandatory**: every theme must support every language declared in `.site.json#languages` (at least `zh_CN` + `en`). `pnpm check:theme <id>` builds temporary fixture content at both `/` and `/demo/`, and verifies head tags, language output directories, footer switcher links without duplicated base, and no language redirect on 404.
+- **Universal Markdown**: every theme must render Admonitions, GitHub cards `::github{...}`, Spoiler `:spoiler[...]` and `::video{src="..."}`. Plugins and base styles live in `_shared/markdown.ts` / `_shared/markdown.css` and support both remark/rehype (Astro 4/5) and Satteri (Astro 7).
+- **Archive timelines**: `/archive/` must output both the posts timeline and the projects timeline with `data-timeline="posts"` / `data-timeline="projects"`.
+- **Social & WeChat**: when `profile.social` is non-empty it must render on home / about / footer. Use the shared inline SVG icons from `_shared/social.ts`. WeChat entries never become `<a>`: show the icon plus the WeChat ID as plain text. Unknown platforms fall back to the generic link icon.
+- **Template & checker**: minimal compliant theme is `themes/template` (standalone repo `colophon-theme-template`). Contract table and checker guide: [THEMES.md](./THEMES.md). New themes must pass `pnpm check:theme <id>` and real-site verification before merge.

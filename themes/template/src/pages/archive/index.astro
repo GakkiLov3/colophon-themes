@@ -1,0 +1,56 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { formatPostCount, t } from "../../i18n";
+
+const posts = (await getCollection("posts"))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.published.getFullYear();
+  const list = byYear.get(year) ?? [];
+  list.push(post);
+  byYear.set(year, list);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+---
+
+<Base title={t("archive")}>
+  <h1>{t("archive")}</h1>
+  <section id="posts" data-timeline="posts">
+    <h2>{t("posts")}</h2>
+    {years.length === 0 ? (
+      <p class="muted">{t("noPosts")}</p>
+    ) : (
+      years.map(([year, list]) => (
+        <div>
+          <h3>{year} <span class="muted">{formatPostCount(list.length)}</span></h3>
+          <ul class="post-list">
+            {list.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                <span class="muted">{post.data.published.toISOString().slice(0, 10)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    )}
+  </section>
+  <section id="projects" data-timeline="projects">
+    <h2>{t("projects")}</h2>
+    {projects.length === 0 ? (
+      <p class="muted">{t("noProjects")}</p>
+    ) : (
+      <ul class="post-list">
+        {projects.map((project) => (
+          <li><span class="muted">#{project.data.order}</span><span>{project.data.title}</span></li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
