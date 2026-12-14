@@ -61,8 +61,8 @@ const year = new Date().getFullYear()
                 SOCIALS.map((SOCIAL) => (
                   <a
                     href={SOCIAL.HREF}
-                    target={SOCIAL.HREF.startsWith("mailto:") ? undefined : "_blank"}
-                    rel="noopener noreferrer"
+                    target={/^mailto:/i.test(SOCIAL.HREF) ? undefined : "_blank"}
+                    rel={/^mailto:/i.test(SOCIAL.HREF) ? undefined : "noopener noreferrer"}
                     aria-label={`${SITE.TITLE} · ${SOCIAL.NAME}`}
                     class="group size-10 rounded-full p-2 items-center justify-center hover:bg-black/5 dark:hover:bg-white/20 blend"
                   >

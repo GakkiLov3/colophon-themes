@@ -50,8 +50,8 @@ if (
 						<a
 							class="hover:text-link inline-block"
 							href={link}
-							rel="noopener noreferrer"
-							target={link.startsWith("mailto:") ? undefined : "_blank"}
+							rel={/^mailto:/i.test(link) ? undefined : "noopener noreferrer"}
+							target={/^mailto:/i.test(link) ? undefined : "_blank"}
 						>
 							<Icon aria-hidden="true" class="h-8 w-8" focusable="false" name={name} />
 							<span class="sr-only">{friendlyName}</span>

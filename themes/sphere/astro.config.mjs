@@ -15,6 +15,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      lastmod: new Date(),
       filter: (page) => {
         const pathname = new URL(page).pathname
         const rel =

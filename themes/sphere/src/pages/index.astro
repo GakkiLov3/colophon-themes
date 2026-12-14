@@ -180,8 +180,8 @@ const projects = (await getCollection("projects"))
                   <div class="col-span-3 truncate">
                     <a
                       href={social.HREF}
-                      target={social.HREF.startsWith("mailto:") ? undefined : "_blank"}
-                      rel="noopener noreferrer"
+                      target={/^mailto:/i.test(social.HREF) ? undefined : "_blank"}
+                      rel={/^mailto:/i.test(social.HREF) ? undefined : "noopener noreferrer"}
                       class="w-fit group flex gap-1 items-center underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend"
                     >
                       <span class="text-black/75 dark:text-white/75 group-hover:text-black group-hover:dark:text-white blend">

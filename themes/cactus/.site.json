@@ -1,7 +1,7 @@
 {
 	"id": "cactus",
 	"name": "Astro Cactus",
-	"demo": "",
+	"demo": "https://gakkilov3.github.io/colophon-cactus/",
 	"build": {
 		"packageManager": "pnpm",
 		"node": "24",

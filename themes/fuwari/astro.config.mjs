@@ -102,7 +102,7 @@ export default defineConfig({
 			}
 		}),
         svelte(),
-		sitemap(),
+		sitemap({ lastmod: new Date() }),
 	],
 	markdown: {
 		remarkPlugins: [

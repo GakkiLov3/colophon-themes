@@ -30,7 +30,7 @@ export default defineConfig({
 	integrations: [
 		expressiveCode(expressiveCodeOptions),
 		icon(),
-		sitemap(),
+		sitemap({ lastmod: new Date() }),
 		mdx(),
 		robotsTxt({
 			// 站点是否允许收录，由 site.json#features.robots 决定
