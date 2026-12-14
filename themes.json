@@ -23,6 +23,14 @@
       "demo": "https://gakkilov3.github.io/colophon-cactus/",
       "dir": "themes/cactus",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png"
+    },
+    {
+      "id": "cactus-check",
+      "name": "Cactus Contract Check",
+      "description": "按 §12 主题契约复制验证的新主题。",
+      "demo": "",
+      "dir": "themes/cactus-check",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png"
     }
   ]
 }
