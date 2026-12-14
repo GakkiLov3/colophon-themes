@@ -13,7 +13,7 @@ const isSafeLink = (href: string): boolean => {
 	);
 };
 
-const isSafeAssetUrl = (href: string): boolean => {
+export const isSafeAssetUrl = (href: string): boolean => {
 	const clean = href.trim();
 	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
 };
@@ -25,9 +25,10 @@ export const siteIdentity = {
 	favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
 	footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
 };
-export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
-	id?: string;
-	showOnSite?: boolean;
+const rawAnalytics = (rawOptions.analytics ?? {}) as { id?: unknown; showOnSite?: unknown };
+export const siteAnalytics = {
+	id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
+	showOnSite: rawAnalytics.showOnSite === true,
 };
 
 export const siteVerification = ((siteOptions as {

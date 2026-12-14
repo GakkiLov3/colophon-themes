@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { tagHref } from "@/data/post";
+import { isSafeAssetUrl } from "@/site.config";
 import { formatReadingTime, t } from "../../i18n";
 
 interface Props {
@@ -13,12 +14,13 @@ const {
 	content: { data },
 	readingTime,
 } = Astro.props;
+const safeCover = data.cover && isSafeAssetUrl(data.cover) ? data.cover.trim() : "";
 ---
 
 {
-	data.cover && (
+	safeCover && (
 		<div class="mb-6 aspect-video">
-			<img alt="" width={748} height={420} src={data.cover} class="h-full w-full object-cover" />
+			<img alt="" src={safeCover} loading="lazy" decoding="async" class="h-full w-full object-cover" />
 		</div>
 	)
 }

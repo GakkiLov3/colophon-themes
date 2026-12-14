@@ -10,12 +10,14 @@ interface Props {
 const links = Astro.props.links;
 ---
 <div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
-    {links.map((link) => (
+    {links.map((link) => {
+        const openBlank = Boolean(link.external && !/^mailto:/i.test(link.url));
+        return (
         <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
             hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
         "
-           target={link.external ? "_blank" : null}
-           rel={link.external ? "noopener noreferrer" : null}
+           target={openBlank ? "_blank" : null}
+           rel={openBlank ? "noopener noreferrer" : null}
         >
             <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
                 {link.name}
@@ -29,5 +31,6 @@ const links = Astro.props.links;
             >
             </Icon>}
         </a>
-    ))}
+        );
+    })}
 </div>

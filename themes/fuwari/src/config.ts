@@ -57,9 +57,10 @@ export const siteIdentity = {
 
 /** 主题支持的功能开关，写在 src/data/site.json#features */
 /** 访问统计：学生自己的 GoatCounter；我们只渲染脚本，不代持数据 */
-export const siteAnalytics = ((siteOptions as { analytics?: { id?: string; showOnSite?: boolean } }).analytics ?? {}) as {
-	id?: string;
-	showOnSite?: boolean;
+const rawAnalytics = (rawOptions.analytics ?? {}) as { id?: unknown; showOnSite?: unknown };
+export const siteAnalytics = {
+	id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
+	showOnSite: rawAnalytics.showOnSite === true,
 };
 
 /** 站长验证码（Google / Bing 给的），写在 src/data/site.json#verification */

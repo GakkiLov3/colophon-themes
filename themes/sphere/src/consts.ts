@@ -154,10 +154,14 @@ export const siteIdentity = {
   footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
 }
 
-export const siteAnalytics = ((rawOptions.analytics ?? {}) as {
-  id?: string
-  showOnSite?: boolean
-})
+const rawAnalytics = (rawOptions.analytics ?? {}) as {
+  id?: unknown
+  showOnSite?: unknown
+}
+export const siteAnalytics = {
+  id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
+  showOnSite: rawAnalytics.showOnSite === true,
+}
 
 const socialIconFor = (name: string): string => {
   const key = name.toLowerCase()

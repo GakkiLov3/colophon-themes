@@ -6,7 +6,7 @@ function removeDupsAndLowerCase(array: string[]) {
 	return [...new Set(array.map((str) => str.trim().toLowerCase()).filter(Boolean))];
 }
 
-const titleSchema = z.string().max(120);
+const titleSchema = z.string();
 
 const baseSchema = z.object({
 	title: titleSchema,
