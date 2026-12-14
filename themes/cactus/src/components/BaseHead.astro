@@ -1,15 +1,17 @@
 ---
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
-import { siteBuildLang, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages, siteVerification } from "@/site.config";
+import { siteBuildLang, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages, siteShareImage, siteVerification } from "@/site.config";
 import type { SiteMeta } from "@/types";
 import Head from "../_colophon/Head.astro";
 import "@/styles/global.css";
 
 interface Props extends SiteMeta {
 	noLanguageRedirect?: boolean | undefined;
+	prevUrl?: string | undefined;
+	nextUrl?: string | undefined;
 }
 
-const { articleDate, updatedDate, tags, isArticle, description, ogImage, title, noLanguageRedirect } = Astro.props;
+const { articleDate, updatedDate, tags, isArticle, description, ogImage, title, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
 
 const titleSeparator = "•";
 const siteTitle = title && title !== siteConfig.title ? `${title} ${titleSeparator} ${siteConfig.title}` : siteConfig.title;
@@ -26,7 +28,10 @@ const isPost = Boolean(isArticle || articleDate);
 	siteDescription={siteConfig.description}
 	authorName={siteConfig.author || siteConfig.title}
 	shareImage={ogImage}
+	siteShareImage={siteShareImage}
 	defaultShareImage="/social-card.png"
+	prevUrl={prevUrl}
+	nextUrl={nextUrl}
 	isArticle={isPost}
 	publishedDate={articleDate}
 	updatedDate={updatedDate}

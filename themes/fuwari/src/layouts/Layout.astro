@@ -4,11 +4,14 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Head from "../_colophon/Head.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
 import Analytics from "../_colophon/analytics.astro";
 import { toHtmlLang } from "../_colophon/head";
 import "../_colophon/markdown.css";
-import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteVerification } from "@/config";
+import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteLanguages, siteShareImage, siteVerification } from "@/config";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -36,9 +39,11 @@ interface Props {
 	updatedDate?: Date;
 	tags?: string[];
 	noLanguageRedirect?: boolean;
+	prevUrl?: string;
+	nextUrl?: string;
 }
 
-let { title, banner, description, lang, setOGTypeArticle, cover, publishedDate, updatedDate, tags, noLanguageRedirect } = Astro.props;
+let { title, banner, description, lang, setOGTypeArticle, cover, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
@@ -84,7 +89,7 @@ const bannerOffset =
 ---
 
 <!DOCTYPE html>
-<html lang={toHtmlLang(siteConfig.lang)} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
+<html lang={toHtmlLang(siteConfig.lang)} data-colophon-build-lang={siteConfig.lang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
 	  data-overlayscrollbars-initialize
 >
 	<head>
@@ -97,7 +102,10 @@ const bannerOffset =
 			siteDescription={siteConfig.subtitle}
 			authorName={profileConfig.name}
 			shareImage={cover}
+			siteShareImage={siteShareImage}
 			defaultShareImage="/og-default.png"
+			prevUrl={prevUrl}
+			nextUrl={nextUrl}
 			isArticle={setOGTypeArticle}
 			publishedDate={publishedDate}
 			updatedDate={updatedDate}
@@ -158,6 +166,7 @@ const bannerOffset =
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 		<Analytics id={siteAnalytics.id} variant="script" />
+		<CodeCopy copyLabel={i18n(I18nKey.copyCode)} copiedLabel={i18n(I18nKey.copied)} />
 </body>
 </html>
 

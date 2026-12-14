@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import katex from "katex";
 import type { Image, Nodes, Parents } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import type { HastPluginDefinition, MdastPluginDefinition } from "satteri";
@@ -118,6 +119,53 @@ export function readImageSize(publicDir: string, src: unknown): { width: number;
 	}
 
 	return null;
+}
+
+export function satteriKatexPlugin(): HastPluginDefinition {
+	const render = (tex: string, displayMode: boolean): string | null => {
+		if (!tex) return null;
+		try {
+			return katex.renderToString(tex, { displayMode, throwOnError: false, output: "htmlAndMathml" });
+		} catch {
+			return null;
+		}
+	};
+	const classList = (value: unknown): string[] => {
+		if (Array.isArray(value)) return value.map(String);
+		if (typeof value === "string") return value.split(/\s+/).filter(Boolean);
+		return [];
+	};
+	return {
+		name: "cactus-katex",
+		element: [
+			{
+				filter: ["pre"],
+				visit(node, ctx) {
+					if (!Array.isArray(node.children)) return;
+					const code = node.children.find(
+						(child): child is Extract<typeof child, { type: "element" }> =>
+							child.type === "element" && child.tagName === "code",
+					);
+					if (!code || code.type !== "element") return;
+					const classes = classList(code.properties?.className);
+					if (!classes.includes("language-math") || !classes.includes("math-display")) return;
+					const html = render(ctx.textContent(code).trim(), true);
+					if (!html) return;
+					return { type: "raw", value: html };
+				},
+			},
+			{
+				filter: ["code"],
+				visit(node, ctx) {
+					const classes = classList(node.properties?.className);
+					if (!classes.includes("language-math") || !classes.includes("math-inline")) return;
+					const html = render(ctx.textContent(node).trim(), false);
+					if (!html) return;
+					return { type: "raw", value: html };
+				},
+			},
+		],
+	};
 }
 
 export function satteriImgMetaPlugin(): HastPluginDefinition {

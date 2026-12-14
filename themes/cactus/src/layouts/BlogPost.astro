@@ -14,7 +14,7 @@ interface Props {
 
 const { post } = Astro.props;
 const { ogImage, cover, title, description, updatedDate, published, tags } = post.data;
-const socialImage = (ogImage || cover || "").trim() || "/social-card.png";
+const socialImage = (ogImage || cover || "").trim();
 const articleDate = published.toISOString();
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;

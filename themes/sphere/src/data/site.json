@@ -1,6 +1,7 @@
 {
   "themeColorHue": 250,
   "postsPerPage": 8,
+  "shareImage": "",
   "analytics": {
     "id": "",
     "showOnSite": false
@@ -15,7 +16,8 @@
   },
   "features": {
     "robots": true,
-    "rss": true
+    "rss": true,
+    "katex": true
   },
   "lang": "zh_CN"
 }

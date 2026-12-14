@@ -1,5 +1,6 @@
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
+import { resolveBuildLang } from "./_colophon/i18n";
 import type {
 	ExpressiveCodeConfig,
 	LicenseConfig,
@@ -17,10 +18,10 @@ import { LinkPreset } from "./types/config";
 const fallbackLang = (siteOptions.lang as string | undefined) ?? "zh_CN";
 
 /**
- * 本次构建的站点语言：构建脚本按语言各跑一次 astro build，用 SITE_LANG 指定。
- * 不开多语言时就是 site.json 里那一个。
+ * 本次构建的站点语言：构建脚本按语言各跑一次 astro build，用 SITE_LANG 指定；
+ * 客户端脚本从 <html data-colophon-build-lang> 读取同一构建语言，避免回退默认语言。
  */
-const buildLang = typeof process.env.SITE_LANG === "string" && process.env.SITE_LANG !== "" ? process.env.SITE_LANG : fallbackLang;
+const buildLang = resolveBuildLang(fallbackLang);
 
 /** 站点声明能提供的全部语言，第一个是默认（无前缀）语言。 */
 export const siteLanguages: string[] = (() => {
@@ -45,6 +46,11 @@ const isSafeAssetUrl = (href: string): boolean => {
 	const clean = href.trim();
 	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
 };
+
+/** 站点级分享图（src/data/site.json#shareImage）：文章无封面时的回退，空值用主题默认 */
+const rawShareImage = (siteOptions as { shareImage?: unknown }).shareImage;
+export const siteShareImage =
+	typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : "";
 
 const rawOptions = siteOptions as Record<string, unknown>;
 /** 站点身份（应用里「站点身份」那块写的值），没有就用主题默认 */
@@ -95,6 +101,14 @@ const customMenu = (() => {
 
 const isZhBuild = buildLang.toLowerCase().startsWith("zh");
 
+/** 整站头图（主题选项 banner.src / banner.position）；空值或无安全地址时不启用，credit 不开放 */
+const rawBanner = (rawOptions.banner ?? {}) as { src?: unknown; position?: unknown };
+const bannerSrc = typeof rawBanner.src === "string" && isSafeAssetUrl(rawBanner.src) ? rawBanner.src.trim() : "";
+const bannerPosition: "top" | "center" | "bottom" =
+	rawBanner.position === "top" || rawBanner.position === "center" || rawBanner.position === "bottom"
+		? rawBanner.position
+		: "center";
+
 export const siteConfig: SiteConfig = {
 	title: profile.name || (isZhBuild ? "我的网站" : "My Site"),
 	subtitle: profile.tagline || "",
@@ -104,9 +118,9 @@ export const siteConfig: SiteConfig = {
 		fixed: false,
 	},
 	banner: {
-		enable: false,
-		src: "assets/images/demo-banner.png",
-		position: "center",
+		enable: bannerSrc !== "",
+		src: bannerSrc,
+		position: bannerPosition,
 		credit: {
 			enable: false,
 			text: "",

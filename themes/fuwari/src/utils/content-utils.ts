@@ -74,6 +74,14 @@ export async function getTagList(): Promise<Tag[]> {
 	return keys.map((key) => ({ name: key, count: countMap[key] }));
 }
 
+export async function getContentCounts(): Promise<{ posts: number; projects: number }> {
+	const posts = await getCollection("posts", ({ data }) => {
+		return import.meta.env.PROD ? data.draft !== true : true;
+	});
+	const projects = await getCollection("projects");
+	return { posts: posts.length, projects: projects.length };
+}
+
 export type Category = {
 	name: string;
 	count: number;

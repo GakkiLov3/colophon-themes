@@ -4,6 +4,8 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { siteConfig } from "../config";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
@@ -23,13 +25,16 @@ const isSafeLink = (href: string): boolean => {
         {projects.length === 0 && (
             <div class="card-base p-6 text-neutral-400">{i18n(I18nKey.noProjects)}</div>
         )}
-        {projects.map((project) => (
-            <article class="card-base overflow-hidden">
+        {projects.map((project) => {
+            const period = formatProjectPeriod(project.data.start, project.data.end, siteConfig.lang);
+            return (
+            <article class="card-base overflow-hidden" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
                 {project.data.cover && (
                     <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9]" />
                 )}
                 <div class="p-5">
                     <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">{project.data.title}</h2>
+                    {period && <p class="text-neutral-500 dark:text-neutral-400 text-xs font-mono mb-2">{period}</p>}
                     {project.data.description && (
                         <p class="text-neutral-500 dark:text-neutral-400 text-sm mb-3">{project.data.description}</p>
                     )}
@@ -40,6 +45,7 @@ const isSafeLink = (href: string): boolean => {
                     )}
                 </div>
             </article>
-        ))}
+            );
+        })}
     </div>
 </MainGridLayout>

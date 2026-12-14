@@ -1,5 +1,7 @@
 import { formatDate, truncateText } from "@lib/utils"
 import type { CollectionEntry } from "astro:content"
+import { siteBuildLang } from "@consts"
+import { formatProjectPeriod } from "../_colophon/i18n"
 import { t } from "../i18n"
 
 type Props = {
@@ -11,6 +13,14 @@ export default function ArrowCard({ entry, pill }: Props) {
   const route = entry.collection === "posts" ? "posts" : entry.collection
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
   const tags = Array.isArray(entry.data.tags) ? entry.data.tags : []
+  const projectPeriod =
+    entry.collection === "projects"
+      ? formatProjectPeriod(
+          (entry.data as { start?: string }).start,
+          (entry.data as { end?: string }).end,
+          siteBuildLang,
+        )
+      : ""
   return (
     <a href={`${base}/${route}/${entry.slug}/`} class="group p-4 gap-3 flex items-center border rounded-lg hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-300 ease-in-out">
       <div class="w-full group-hover:text-black group-hover:dark:text-white blend">
@@ -21,7 +31,7 @@ export default function ArrowCard({ entry, pill }: Props) {
             </div>
           )}
           <div class="text-sm uppercase">
-            {entry.data.published ? formatDate(entry.data.published) : ""}
+            {projectPeriod || (entry.data.published ? formatDate(entry.data.published) : "")}
           </div>
         </div>
         <div class="font-semibold mt-3 text-black dark:text-white line-clamp-2">

@@ -19,7 +19,7 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<Base title={t("posts")}>
+<Base title={t("posts")} prevUrl={page.url.prev} nextUrl={page.url.next}>
   <h1>{t("posts")}</h1>
   <p class="muted">{formatPostCount(page.data.length)}</p>
   {page.data.length === 0 ? (

@@ -1,11 +1,14 @@
 ---
+import "katex/dist/katex.css"
 import "@styles/global.css"
 import BaseHead from "@components/BaseHead.astro"
 import Header from "@components/Header.astro"
 import Footer from "@components/Footer.astro"
 import Drawer from "@components/Drawer.astro"
-import { SITE, siteAnalytics, siteLang, siteThemeHue } from "@consts"
+import { SITE, siteAnalytics, siteBuildLang, siteLang, siteThemeHue } from "@consts"
+import { t } from "../i18n"
 import Analytics from "../_colophon/analytics.astro"
+import CodeCopy from "../_colophon/CodeCopy.astro"
 import "../_colophon/markdown.css"
 
 interface Props {
@@ -17,14 +20,16 @@ interface Props {
   tags?: string[]
   isArticle?: boolean
   noLanguageRedirect?: boolean | undefined
+  prevUrl?: string | undefined
+  nextUrl?: string | undefined
 }
 
-const { title, description, image, articleDate, updatedDate, tags, isArticle, noLanguageRedirect } = Astro.props
+const { title, description, image, articleDate, updatedDate, tags, isArticle, noLanguageRedirect, prevUrl, nextUrl } = Astro.props
 const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : SITE.TITLE
 ---
 
 <!doctype html>
-<html lang={siteLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+<html lang={siteLang} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
   <head>
     <BaseHead
       title={pageTitle}
@@ -36,6 +41,8 @@ const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : S
       tags={tags}
       isArticle={isArticle}
       noLanguageRedirect={noLanguageRedirect}
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
     />
   </head>
   <body>
@@ -46,5 +53,6 @@ const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : S
     </main>
     <Footer />
     <Analytics id={siteAnalytics.id} variant="script" />
+    <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
   </body>
 </html>

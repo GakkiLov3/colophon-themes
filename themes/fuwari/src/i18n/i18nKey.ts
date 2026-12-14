@@ -34,6 +34,7 @@ enum I18nKey {
 	license = "license",
 
 	projects = "projects",
+	posts = "posts",
 	noProjects = "noProjects",
 	noPosts = "noPosts",
 	viewProject = "viewProject",
@@ -41,6 +42,9 @@ enum I18nKey {
 	notFoundTitle = "notFoundTitle",
 	notFoundDescription = "notFoundDescription",
 	backToHome = "backToHome",
+	copyCode = "copyCode",
+	copied = "copied",
+	content = "content",
 }
 
 export default I18nKey;

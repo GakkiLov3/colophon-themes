@@ -5,13 +5,28 @@ import { getAllPosts, groupPostsByYear } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { collectionDateSort } from "@/utils/date";
 import { formatPostCount, t } from "../i18n";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { siteBuildLang } from "@/site.config";
 
 const allPosts = (await getAllPosts()).sort(collectionDateSort);
 const groupedByYear = groupPostsByYear(allPosts);
 const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
-const projects = (await getCollection("projects")).sort(
-	(a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
-);
+const projectStart = (value: unknown): string => {
+	const clean = String(value ?? "").trim();
+	return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
+};
+const projects = [...(await getCollection("projects"))].sort((a, b) => {
+	const startA = projectStart(a.data.start);
+	const startB = projectStart(b.data.start);
+	if (startA && startB) {
+		return (
+			startB.localeCompare(startA) || a.data.order - b.data.order || a.data.title.localeCompare(b.data.title)
+		);
+	}
+	if (startA) return -1;
+	if (startB) return 1;
+	return a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+});
 
 const meta = {
 	description: t("archiveDesc"),
@@ -56,12 +71,15 @@ const meta = {
 			<p class="text-muted">{t("noProjects")}</p>
 		) : (
 			<ul class="space-y-3 text-start" role="list">
-				{projects.map((project) => (
-					<li class="flex items-baseline gap-3">
-						<span class="text-muted text-xs font-mono">#{project.data.order}</span>
-						<span>{project.data.title}</span>
-					</li>
-				))}
+				{projects.map((project) => {
+					const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+					return (
+						<li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex items-baseline gap-3">
+							<span class="text-muted text-xs font-mono">{period || `#${project.data.order ?? 0}`}</span>
+							<span>{project.data.title}</span>
+						</li>
+					);
+				})}
 			</ul>
 		)}
 	</section>

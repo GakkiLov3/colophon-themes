@@ -30,13 +30,14 @@ Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外
 - 配色体系、字体组合、字号与间距、圆角、卡片或单栏排布、明暗细节
 - 首页视觉结构与信息层次
 - 站内搜索的交互形态（如 Pagefind、Fuse.js 等）
-- 增强能力：阅读时间、文章目录（TOC）、置顶、上下篇导航、作品详情页、KaTeX 公式支持等
+- 增强能力：阅读时间、文章目录（TOC）、置顶、上下篇导航、作品详情页等
 
 ### 不允许差异（平台硬契约）
 
 - 内容目录路径与 frontmatter 契约字段
 - 10 条必需路由的路径与基本行为
 - 站点级设置与已声明主题选项的实际生效逻辑
+- KaTeX 公式渲染（`features.katex` 默认 `true`）与共享代码高亮 / 复制按钮属于地板要求，不是可选项
 - `<head>` SEO / 分享元信息与 URL 安全白名单
 - 至少覆盖 `zh_CN` 与 `en` 的界面文案完整性
 - 每个声明语言都构建按访客语言切换的外壳（见第 7.1 节）
@@ -68,7 +69,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 | 路径 | 契约字段 / 格式 | Schema 与兼容要求 |
 |---|---|---|
 | `src/content/posts/*.md` | `title`、`published`、`description`、`tags`、`cover` | **只允许扁平 `*.md`**，禁止 `<slug>/index.md`。schema 必须接受空字符串、未加引号的 `YYYY-MM-DD` 日期、`tags` 自动 trim 并去空项。 |
-| `src/content/projects/*.md` | `title`、`cover`、`link`、`description`、`order` | **只允许扁平 `*.md`**。**禁止**强制要求 `published`、`tags`、`repoUrl` 等非契约字段。 |
+| `src/content/projects/*.md` | `title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present` 表示至今） | **只允许扁平 `*.md`**。schema 必须接受可选的 `start` / `end`，老作品没有这两个字段仍可构建。**禁止**强制要求 `published`、`tags`、`repoUrl` 等非契约字段。 |
 | `src/content/spec/about.md` | 关于页 Markdown 正文 | 允许空 frontmatter（`---\n---`）；文件缺失或为空时回退显示 `profile.bio \|\| profile.tagline`，**绝不能**导致构建报错。 |
 | `src/data/profile.json` | `name`、`tagline`、`avatar`、`bio`、`email`、`social[{name,url}]` | 首页、关于回退、页脚、RSS、JSON-LD 全部读它，禁止写死上游作者信息。 |
 | `src/data/site.json` | 站点级设置 + 主题选项 | 主题必须自带完整默认文件；代码读取任意嵌套键时仍须防缺省（老站点切换过来时可能缺字段）。 |
@@ -105,7 +106,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
     "profile": "src/data/profile.json"
   },
   "postFields": ["title", "published", "description", "tags", "cover"],
-  "projectFields": ["title", "cover", "link", "description", "order"],
+  "projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
   "languages": ["zh_CN", "en"],
   "options": [
     {
@@ -153,7 +154,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 - `build.packageManager`：支持 `"npm"` | `"pnpm"` | `"bun"`。**重要**：凡声明 `"pnpm"`，主题的 `package.json` **必须**写 `"packageManager": "pnpm@<version>"`，否则 GitHub Actions 的 `pnpm/action-setup` 会直接失败。
 - `build.rewriteBase`：如果主题部分资源或 Markdown 站内图片路径（如 `/uploads/x.png`）假定站点在域名根路径，设为 `true`，构建流程会自动按子路径重写 `href`/`src`/`srcset`/`url()`。
 - `routes[]`：`path` 尾斜杠必须与实际生成路由一致；应用用它驱动「自定义菜单」选项并在换主题时裁剪无效菜单链接。
-- `options[]`：支持点号嵌套键（如 `"features.rss"`）；`type` 支持 `"number" | "boolean" | "string" | "select"`，可选 `min`、`max`、`step`、`choices`、`group`、`hint`、`hintEn`。工作台渲染 `group` 为 `"look"` / `"content"` / `"features"` 的项（省略默认 `"look"`）。
+- `options[]`：支持点号嵌套键（如 `"features.rss"`）；`type` 支持 `"number" | "boolean" | "string" | "select" | "image"`，可选 `min`、`max`、`step`、`choices`、`group`、`hint`、`hintEn`。工作台渲染 `group` 为 `"look"` / `"content"` / `"features"` 的项（省略默认 `"look"`）。`type: "image"` 渲染为图片路径输入 + 上传 + 清除（`default` 必须是字符串）；`select` 的 `choices` 为 `{ value, label, labelEn? }[]`，默认值必须落在 choices 内。
 
 ### 4.2 主题选项 vs 站点级设置
 
@@ -164,7 +165,9 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 | `themeColorHue` | 主题选项 | 0–360 色相在主色上生效（优先沿用主题原有配色变量方式）。 |
 | `postsPerPage` | 主题选项 | 静态分页；按 `Number.isFinite(n) && n >= 1 ? Math.floor(n) : default` 兜底；总页数仅 1 页时隐藏分页器。 |
 | `features.rss` | 主题选项 | 为 `false` 时 `/rss.xml` 输出空条目，并隐藏 `<head>` 中的 RSS 自动发现 `<link>`。 |
-| `features.katex` | 主题选项（可选） | 支持公式的主题用它开关 KaTeX 渲染。 |
+| `features.katex` | 主题选项 | 开关 KaTeX 公式渲染（必需主题选项：`type: "boolean"`、`default: true`、`requires: "katex"`；`capabilities.provides` 必须包含 `katex`，`src/data/site.json#features.katex` 默认 truthy）。检查器在构建产物中始终校验 `.katex` 标记与 KaTeX 样式，不会跳过。 |
+| `banner.src` / `banner.position` | 主题选项 | 主题自带的整站头图。Fuwari 声明 `banner.src`（`type: "image"`，默认 `""`）与 `banner.position`（`type: "select"`，默认 `"center"`，choices 为 `top` / `center` / `bottom`），都 `requires: "banner"`。仅当值为非空安全资源地址（`/...` 或 `http(s)://`，拒绝 `//`、`javascript:`、`data:` 等）才启用头图；空值恢复无头图布局。图片署名不开放为选项。未声明 banner 选项的主题不显示；换主题时工作台保留隐藏值。 |
+| `shareImage` | 站点级 | 站点级分享图路径或 URL：支持 `/...`、`http://` 与 `https://`（资源白名单拒绝 `//`、`javascript:`、`data:`、`mailto:`）。`og:image` 优先级：文章 `cover` → `site.json#shareImage` → 主题默认分享图；非文章页使用 `shareImage` → 主题默认。清空/为空回退主题默认；不安全地址被忽略。必须拼成带 `BASE_PATH` 与语言前缀的绝对地址。 |
 | `features.robots` | 站点级 | 为 `false` 时 `robots.txt` 输出 `Disallow: /` 且不附带 `Sitemap:`，同时公开页面输出 `<meta name="robots" content="noindex, nofollow">`。 |
 | `lang` | 站点级 | 驱动 `<html lang>`、`og:locale`、日期格式与全部界面文案；取值受 `.site.json#languages` 限制。 |
 | `analytics.id` / `analytics.showOnSite` | 站点级 | **仅当** `analytics.id` 匹配 `/^[a-z0-9-]+$/i` 时才注入学生自己的 GoatCounter 公开脚本；禁止任何 Colophon 服务端代理或读取 API key。 |
@@ -182,10 +185,10 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 |---|---|
 | `/` | 首页，恰好 1 个 `<h1>`；有空文章 / 空作品时的体面空状态，不出现上游占位文案。 |
 | `/posts/<slug>/` | 文章详情页，文章标题用 `<h1>`（不是 `<div>` 或 `<h2>`）；草稿（`draft: true`）不生成公开页。 |
-| `/projects/` | 作品列表页，恰好 1 个 `<h1>`，按 `order` 升序排列，**必须在 SSR HTML 中直接输出真实作品**（不能仅靠客户端 JS 渲染空壳）。 |
+| `/projects/` | 作品列表页，恰好 1 个 `<h1>`，按 `order` 升序排列，**必须在 SSR HTML 中直接输出真实作品**（不能仅靠客户端 JS 渲染空壳）；带 `start`/`end` 的作品显示本地化时段。 |
 | `/about/` | 关于页，恰好 1 个 `<h1>`，渲染 `src/content/spec/about.md`（缺失时回退 `profile.bio \|\| profile.tagline`）。 |
-| `/archive/` | 归档页，恰好 1 个 `<h1>`，按年份倒序聚合文章。 |
-| `/tags/` | 标签索引与标签聚合页，恰好 1 个 `<h1>`；标签 slug 必须规范化为安全单段（例如 `A/B` 与 `A B` 合并，绝不产生多级斜杠路径）。 |
+| `/archive/` | 内容时间线，恰好 1 个 `<h1>`，文章部分按年份倒序聚合；SSR 同时输出文章（`data-timeline="posts"`、锚点 `#posts`、`published` 倒序）与作品（`data-timeline="projects"`、锚点 `#projects`、`start` 倒序、`end: present` 本地化标注 至今/迄今/Present、无 `start` 作品按 `order` 升序排在末尾、带日期作品显示 `2024.09 — 至今` / `Sep 2024 — Present` 等本地化时段，项目项带 `data-project-period` / `data-project-order`）。 |
+| `/tags/` | 标签索引与标签聚合页，恰好 1 个 `<h1>`；标签 slug 必须规范化为安全单段（例如 `A/B` 与 `A B` 合并，绝不产生多级斜杠路径）。带分页的标签页与文章列表一样输出带 base / 语言前缀的 `rel="prev"` / `rel="next"`。 |
 | `/404` | 生成 `dist/404.html`，恰好 1 个 `<h1>`，带返回首页链接与完整 `<head>`。 |
 | `/rss.xml` | 有效 RSS XML，过滤草稿，链接正确包含 `BASE_URL`，站点信息读 `profile.json`；受 `features.rss` 控制。 |
 | `/robots.txt` | 动态生成，包含带 `BASE_URL` 的 `Sitemap:` 声明；受 `features.robots` 控制。若使用 `astro-robots-txt` 集成，必须直接给集成传 `policy` 和 `sitemap`，不要另写会被遮蔽的 `src/pages/robots.txt.ts`。 |
@@ -227,10 +230,11 @@ export default defineConfig({
 每张公开 HTML 页面（含 `/404`，不含旧路径跳转页）必须输出：
 
 - 绝对 `canonical` URL（包含 `BASE_PATH`）
-- 单条 JSON-LD：文章详情页为 `BlogPosting`，其余页面为 `WebSite`；序列化后必须转义 `<`、`>`、`&`、`\u2028`、`\u2029`（防 `</script>` 注入）
+- 单条 JSON-LD：文章详情页为 `BlogPosting`，其余页面（首页、归档、作品、关于、标签、404、分页列表）为 `WebSite`；序列化后必须转义 `<`、`>`、`&`、`\u2028`、`\u2029`（防 `</script>` 注入）
 - Open Graph：`og:type`、`og:title`、`og:description`、`og:url`、`og:site_name`、`og:locale`、`og:image`
 - Twitter Card：`twitter:card`、`twitter:title`、`twitter:description`、`twitter:image`
-- 无文章封面时，`og:image` / `twitter:image` 必须回退到主题自带且**真实存在于 `public/`** 的默认分享图，并拼成含 `BASE_URL` 的绝对地址
+- 分享图优先级：文章 `cover` → `site.json#shareImage` → 主题自带且**真实存在于 `public/`** 的默认分享图；非文章页使用 `site.json#shareImage` → 主题默认。拼成含 `BASE_PATH`（非默认语言外壳含语言前缀）的绝对地址；`shareImage` 清空/为空回退主题默认，不安全地址被忽略
+- 分页列表页在存在上一页 / 下一页时输出 `<link rel="prev">` / `<link rel="next">`，href 为带 `BASE_PATH` 与语言前缀且不重复拼接的绝对地址
 - `theme-color`（建议明暗成对）
 - 站长验证码（`verification.google` / `verification.bing` 有值时）
 
@@ -366,12 +370,18 @@ done
 
 ---
 
-## 10. 0.3.5 主题架构补充
+## 10. 0.3.5–0.3.7 主题架构补充
 
-- **共享实现**：`_shared/` 为唯一来源，`pnpm sync:kit` 同步到每套主题 `src/_colophon/`；主题不得复制 head / i18n / robots / analytics / social / multilingual / markdown / images 的实现。修改共享文件后必须同步，CI 用 `pnpm sync:kit:check` 检查零漂移。
-- **能力目录**：`.site.json` 必须包含 `capabilities: { catalog: 1, provides: [...] }`；选项用 `requires` 声明依赖能力（如 `postsPerPage -> pagination`、`themeColorHue -> themeColor`、`features.katex -> katex`）。应用只显示主题声明支持的能力对应的选项；未声明不显示。
+- **共享实现**：`_shared/` 为唯一来源，`pnpm sync:kit` 同步到每套主题 `src/_colophon/`；主题不得复制 head / i18n / robots / analytics / social / multilingual / markdown / images / 复制按钮的实现。修改共享文件后必须同步，CI 用 `pnpm sync:kit:check` 检查零漂移。
+- **能力目录**：`.site.json` 必须包含 `capabilities: { catalog: 1, provides: [...] }`；选项用 `requires` 声明依赖能力（如 `postsPerPage -> pagination`、`themeColorHue -> themeColor`、`features.katex -> katex`、`banner.src` / `banner.position -> banner`）。应用只显示主题声明支持的能力对应的选项；未声明不显示。
 - **多语言外壳是硬要求**：所有主题（包括新主题）必须支持 `.site.json#languages` 声明的全部语言（至少 `zh_CN` + `en`）。先跑 `pnpm sync:kit` 再 `pnpm check:theme <id>`，检查器会以小号临时内容做根路径 `/` 与子路径 `/demo/` 两次构建，验证 head、语言目录、页脚切换链接不重复 base、404 无语言重定向。
 - **通用 Markdown**：所有主题必须渲染 Admonitions、GitHub 卡片 `::github{...}`、Spoiler `:spoiler[...]`、`::video{src="..."}`；插件与基础样式在 `_shared/markdown.ts` / `_shared/markdown.css`。共享插件同时支持 remark/rehype（Astro 4/5）与 Satteri（Astro 7）。
+- **数学公式（KaTeX）**：所有合入主题的地板要求——`.site.json` 必须在 `capabilities.provides` 声明 `katex` 并声明 `features.katex` 布尔选项（`default: true`、`requires: "katex"`），`src/data/site.json#features.katex` 默认 truthy；通过主题现有 Markdown 管线解析 `$...$` / `$$...$$`，并引入 `katex/dist/katex.css`。检查器始终断言构建产物含 `.katex` 标记与 KaTeX 样式，不会静默跳过。
+- **代码高亮 + 复制按钮**：代码块必须语法高亮（Expressive Code 或 Shiki）。在布局中引入 `_colophon/CodeCopy.astro`：输出隐藏的 `data-colophon-code-copy` 标记与本地化文案（`复制代码` / `Copy code`、`已复制` / `Copied`），并用无框架脚本给没有复制按钮的普通 `<pre>` 补充按钮（Expressive Code 保留自有按钮），样式在 `_shared/markdown.css`。
+- **Banner 选项**：支持 `type: "image"` 选项（Fuwari 的 `banner.src`，默认 `""`）与 `banner.position`（`select`：`top` / `center` / `bottom`）。仅当 `banner.src` 为非空安全资源地址（`/...` 或 `http(s)://`，拒绝 `//`、`javascript:` 等）时开启头图；本地 `/uploads/...` 路径必须正确带上 `BASE_PATH`；空值恢复无头图布局。署名不开放；未声明 banner 选项的主题不显示，换主题时应用保留隐藏值。
 - **归档时间线**：`/archive/` 同时包含文章时间线与作品时间线，分别输出 `data-timeline="posts"` / `data-timeline="projects"`。
 - **社交与微信**：`profile.social` 非空时在首页 / 关于 / 页脚至少一处渲染；使用 `_shared/social.ts` 的统一内联 SVG 图标；微信条目不生成 `<a>`，显示图标 + 微信号纯文本；未知平台回退通用链接图标。
-- **模板与检查命令**：最小合规主题见 `themes/template`（独立模板仓库 `colophon-theme-template`）。契约总表与检查器说明见 [THEMES.md](./THEMES.md)。新主题合入前必须 `pnpm check:theme <id>` 通过并完成真站验收。
+- **作品时段与时间线（0.3.7）**：`src/content/projects/*.md` 接受可选 `start` / `end`（`YYYY-MM`，`end: present`）；`.site.json#projectFields` 包含 `start`、`end`。共享 `_shared/i18n.ts` 提供 `formatProjectPeriod(start, end, lang)`（`zh_CN`/`zh_*`：`YYYY.MM — 至今`，`zh_TW` 用 `迄今`；非中文：`Mon YYYY — Present`）。`/archive/` 保留锚点 `#posts` / `#projects` 与 `data-timeline`，作品按 `start` 倒序、无日期按 `order` 排在末尾，项目项标记 `data-project-period` / `data-project-order`；`/projects/` 仍按 `order` 并在有时段时显示本地化时段。
+- **内容入口（0.3.7）**：Fuwari 侧栏把原 Categories 卡片位置改为「内容 / Content」卡片（`data-content-card`），SSR 输出文章 / 作品计数（`data-count="posts"` / `"projects"`），链接到 `/archive/#posts`、`/archive/#projects`（经 `url()` / `BASE_URL` 带 base 与语言前缀）；Tags 卡片（`id="tags"`）保持独立。Cactus / Sphere / template 提供等价可见入口（如页脚）并使用相同标记与 SSR 计数。
+- **站点分享图与头部（0.3.7）**：主题布局读取经白名单净化的 `site.json#shareImage`，把 `siteShareImage` 传给共享 `Head`；`og:image` 优先级为文章 `cover` → 站点分享图 → 主题默认（非文章页用站点分享图 → 主题默认）。共享 `Head` 新增 `prevUrl`/`nextUrl`，输出带 base 与语言前缀的绝对 `rel="prev"` / `rel="next"`。JSON-LD 在文章页为 `BlogPosting`，其余页面为 `WebSite`，每页恰好 1 条。
+- **模板与检查命令**：最小合规主题见 `themes/template`（独立模板仓库 `colophon-theme-template`）。契约总表与检查器说明见 [THEMES.md](./THEMES.md)。新主题合入前必须 `pnpm check:theme <id>` 通过并完成真站验收。检查器现注入 2 篇 fixture 文章（加 starter 共 3 篇以验证分页）与 2 个 fixture 作品（加示例作品共 3 个；present + 结束月份）、生成的 PNG 分享图 / 头图、fixture 标签（两篇 fixture 文章都带 `check`）、`$E = mc^2$`、`js` 代码块与原始 `<iframe>`，校验 JSON-LD 类型、必查的 `.katex` 标记与 KaTeX 样式、高亮与复制按钮钩子、视频 iframe、作品时间线排序与多语言时段、`/projects/` 的 `order`、内容卡片计数与链接、根路径 / 子路径 / `/en/` 的分享图 `og:image`、分页 `rel=prev/next`（含最后一页无 `next` 与 Cactus `/tags/check/2/` 等标签分页）、以及声明了 banner 时的头图输出。

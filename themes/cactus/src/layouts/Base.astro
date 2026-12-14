@@ -4,26 +4,33 @@ import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
-import { siteAnalytics, siteConfig, siteThemeHue } from "@/site.config";
+import "katex/dist/katex.css";
+import { t } from "@/i18n";
+import { siteAnalytics, siteBuildLang, siteConfig, siteThemeHue } from "@/site.config";
 import type { SiteMeta } from "@/types";
 import Analytics from "../_colophon/analytics.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
 import { toHtmlLang } from "../_colophon/head";
 import "../_colophon/markdown.css";
 
 interface Props {
 	meta: SiteMeta;
 	noLanguageRedirect?: boolean | undefined;
+	prevUrl?: string | undefined;
+	nextUrl?: string | undefined;
 }
 
 const {
 	meta: { articleDate, updatedDate, tags, isArticle, description = siteConfig.description, ogImage, title },
 	noLanguageRedirect,
+	prevUrl,
+	nextUrl,
 } = Astro.props;
 ---
 
-<html class="scroll-smooth" lang={toHtmlLang(siteConfig.lang)} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+<html class="scroll-smooth" lang={toHtmlLang(siteConfig.lang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
 	<head>
-		<BaseHead articleDate={articleDate} updatedDate={updatedDate} tags={tags} isArticle={isArticle} description={description} ogImage={ogImage} title={title} noLanguageRedirect={noLanguageRedirect} />
+		<BaseHead articleDate={articleDate} updatedDate={updatedDate} tags={tags} isArticle={isArticle} description={description} ogImage={ogImage} title={title} noLanguageRedirect={noLanguageRedirect} prevUrl={prevUrl} nextUrl={nextUrl} />
 		<ThemeProvider />
 	</head>
 	<body
@@ -56,5 +63,6 @@ const {
 			}
 		</script>
 			<Analytics id={siteAnalytics.id} variant="script" />
+			<CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
 </body>
 </html>

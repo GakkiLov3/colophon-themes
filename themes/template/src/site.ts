@@ -13,6 +13,7 @@ export const siteDescription = profile.tagline || profile.bio || "";
 export const profileData = profile;
 export const siteRss = raw.features?.rss !== false;
 export const siteRobots = raw.features?.robots !== false;
+export const siteKatex = raw.features?.katex !== false;
 export const siteVerification = {
   google: typeof raw.verification?.google === "string" ? raw.verification.google : "",
   bing: typeof raw.verification?.bing === "string" ? raw.verification.bing : "",
@@ -21,6 +22,8 @@ export const siteAnalytics = {
   id: typeof raw.analytics?.id === "string" && /^[a-z0-9-]+$/i.test(raw.analytics.id.trim()) ? raw.analytics.id.trim() : "",
   showOnSite: raw.analytics?.showOnSite === true,
 };
+export const siteShareImage =
+  typeof raw.shareImage === "string" && isSafeAssetUrl(raw.shareImage) ? raw.shareImage.trim() : "";
 export const siteIdentity = {
   logo: typeof raw.identity?.logo === "string" && isSafeAssetUrl(raw.identity.logo) ? raw.identity.logo.trim() : "",
   favicon: typeof raw.identity?.favicon === "string" && isSafeAssetUrl(raw.identity.favicon) ? raw.identity.favicon.trim() : "",

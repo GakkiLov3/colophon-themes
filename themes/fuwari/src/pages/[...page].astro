@@ -21,7 +21,7 @@ const { page } = Astro.props;
 const len = page.data.length;
 ---
 
-<MainGridLayout>
+<MainGridLayout prevUrl={page.url.prev} nextUrl={page.url.next}>
     <h1 class="sr-only">{siteConfig.title}</h1>
     <PostPage page={page}></PostPage>
     {page.lastPage > 1 && (

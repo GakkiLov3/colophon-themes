@@ -3,8 +3,10 @@
   "lang": "zh_CN",
   "features": {
     "rss": true,
-    "robots": true
+    "robots": true,
+    "katex": true
   },
+  "shareImage": "",
   "analytics": {
     "id": "",
     "showOnSite": false

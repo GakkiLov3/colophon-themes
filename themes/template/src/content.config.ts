@@ -16,6 +16,12 @@ const posts = defineCollection({
   }),
 });
 
+const projectMonth = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value) => value.trim());
+
 const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
   schema: z.object({
@@ -24,6 +30,8 @@ const projects = defineCollection({
     link: z.string().default(""),
     description: z.string().default(""),
     order: z.number().default(0),
+    start: projectMonth,
+    end: projectMonth,
   }),
 });
 

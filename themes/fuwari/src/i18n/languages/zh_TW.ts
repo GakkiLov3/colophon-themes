@@ -37,6 +37,7 @@ export const zh_TW: Translation = {
 	[Key.license]: "許可協議",
 
 	[Key.projects]: "作品",
+	[Key.posts]: "文章",
 	[Key.noProjects]: "還沒有作品。在 src/content/projects 新增一個 .md 就會出現在這裡。",
 	[Key.noPosts]: "還沒有文章。",
 	[Key.viewProject]: "查看專案 ↗",
@@ -44,4 +45,7 @@ export const zh_TW: Translation = {
 	[Key.notFoundTitle]: "找不到這一頁",
 	[Key.notFoundDescription]: "這個位址沒有對應的頁面，可能已被移動或刪除。",
 	[Key.backToHome]: "返回首頁",
+	[Key.copyCode]: "複製程式碼",
+	[Key.copied]: "已複製",
+	[Key.content]: "內容",
 };

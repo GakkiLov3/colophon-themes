@@ -22,6 +22,10 @@ const isSafeAssetUrl = (href: string): boolean => {
 
 const rawOptions = siteOptions as Record<string, unknown>
 
+const rawShareImage = rawOptions.shareImage
+export const siteShareImage =
+  typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : ""
+
 // Global
 export const SITE: Site = {
   TITLE: profile.name || (isZh ? "我的网站" : "My Site"),
@@ -133,10 +137,11 @@ export const siteVerification = ((rawOptions.verification ?? {}) as {
   bing?: string
 })
 
-const rawFeatures = (rawOptions.features ?? {}) as { robots?: boolean; rss?: boolean }
+const rawFeatures = (rawOptions.features ?? {}) as { robots?: boolean; rss?: boolean; katex?: boolean }
 export const siteFeatures = {
   robots: rawFeatures.robots !== false,
   rss: rawFeatures.rss !== false,
+  katex: rawFeatures.katex !== false,
 }
 
 const rawPostsPerPage = Number(rawOptions.postsPerPage)

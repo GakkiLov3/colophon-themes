@@ -17,7 +17,10 @@ export interface HeadInput {
   lang: string;
   authorName: string;
   profileUrl?: string | undefined;
+  /** Article cover (used only on article pages when safe and non-empty). */
   shareImage?: string | undefined;
+  /** Site-level share image from src/data/site.json#shareImage. */
+  siteShareImage?: string | undefined;
   defaultShareImage: string;
   isArticle?: boolean | undefined;
   publishedDate?: string | Date | undefined;
@@ -26,6 +29,8 @@ export interface HeadInput {
   robots?: boolean | undefined;
   rss?: boolean | undefined;
   rssPath?: string | undefined;
+  prevUrl?: string | undefined;
+  nextUrl?: string | undefined;
 }
 
 export interface HeadResult {
@@ -37,6 +42,8 @@ export interface HeadResult {
   serializedJsonLd: string;
   rssUrl: string;
   siteRootUrl: string;
+  prevUrl?: string | undefined;
+  nextUrl?: string | undefined;
 }
 
 /** Normalize a language code for <html lang> (zh_CN -> zh-CN). */
@@ -131,11 +138,27 @@ export function buildHead(input: HeadInput): HeadResult {
   const pageTitle = input.title || input.siteTitle;
   const headline = input.headline || input.title || input.siteTitle;
   const description = (input.description || input.siteDescription || pageTitle).trim();
-  const candidateShare = (input.shareImage || "").trim();
-  const rawShare = candidateShare && isSafeResourceUrl(candidateShare) ? candidateShare : input.defaultShareImage;
+  const safeShare = (value: string | undefined): string => {
+    const trimmed = String(value ?? "").trim();
+    return trimmed && isSafeResourceUrl(trimmed) ? trimmed : "";
+  };
+  const themeDefaultShare = safeShare(input.defaultShareImage);
+  const effectiveDefaultShare = safeShare(input.siteShareImage) || themeDefaultShare;
+  const suppliedShare = safeShare(input.shareImage);
+  // og:image priority: article cover -> site.json#shareImage -> theme default.
+  // Non-article pages always use the effective default share image.
+  const rawShare = (input.isArticle && suppliedShare) || effectiveDefaultShare;
   const shareImageUrl = resolveAbsoluteUrl(rawShare, siteOrigin, base);
   const siteRootUrl = resolveAbsoluteUrl("/", siteOrigin, base);
   const rssUrl = resolveAbsoluteUrl(input.rssPath || "/rss.xml", siteOrigin, base);
+  const resolveNavLink = (value: string | undefined): string | undefined => {
+    const trimmed = String(value ?? "").trim();
+    if (!trimmed || trimmed.startsWith("//")) return undefined;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return undefined;
+    return resolveAbsoluteUrl(trimmed, siteOrigin, base);
+  };
+  const prevUrl = resolveNavLink(input.prevUrl);
+  const nextUrl = resolveNavLink(input.nextUrl);
   const isArticle = Boolean(input.isArticle);
   const published = normalizeDate(input.publishedDate);
   const updated = normalizeDate(input.updatedDate);
@@ -177,5 +200,7 @@ export function buildHead(input: HeadInput): HeadResult {
     serializedJsonLd: serializeJsonLd(jsonLd),
     rssUrl,
     siteRootUrl,
+    prevUrl,
+    nextUrl,
   };
 }

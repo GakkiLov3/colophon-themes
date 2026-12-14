@@ -37,6 +37,7 @@ export const zh_CN: Translation = {
 	[Key.license]: "许可协议",
 
 	[Key.projects]: "作品",
+	[Key.posts]: "文章",
 	[Key.noProjects]: "还没有作品。在 src/content/projects 里加一个 .md 就会出现在这里。",
 	[Key.noPosts]: "还没有文章。",
 	[Key.viewProject]: "查看项目 ↗",
@@ -44,4 +45,7 @@ export const zh_CN: Translation = {
 	[Key.notFoundTitle]: "找不到这一页",
 	[Key.notFoundDescription]: "这个地址没有对应的页面，可能已被移动或删除。",
 	[Key.backToHome]: "返回首页",
+	[Key.copyCode]: "复制代码",
+	[Key.copied]: "已复制",
+	[Key.content]: "内容",
 };

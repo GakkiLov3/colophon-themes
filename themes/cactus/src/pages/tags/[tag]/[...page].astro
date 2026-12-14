@@ -65,7 +65,7 @@ const paginationProps = {
 };
 ---
 
-<PageLayout meta={meta}>
+<PageLayout meta={meta} prevUrl={page.url.prev} nextUrl={page.url.next}>
 	<nav class="mb-8" aria-label={t("breadcrumbs")}>
 		<ul class="flex items-center">
 			<li class="flex items-center">

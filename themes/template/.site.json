@@ -16,7 +16,7 @@
     "profile": "src/data/profile.json"
   },
   "postFields": ["title", "published", "description", "tags", "cover"],
-  "projectFields": ["title", "cover", "link", "description", "order"],
+  "projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
   "languages": ["zh_CN", "en"],
   "options": [
     {
@@ -48,6 +48,17 @@
       "type": "boolean",
       "default": true,
       "group": "features"
+    },
+    {
+      "key": "features.katex",
+      "label": "数学公式（KaTeX）",
+      "labelEn": "Maths (KaTeX)",
+      "type": "boolean",
+      "default": true,
+      "group": "features",
+      "hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
+      "hintEn": "Turning it off builds faster, but $math$ will not typeset.",
+      "requires": "katex"
     }
   ],
   "routes": [
@@ -60,6 +71,6 @@
   ],
   "capabilities": {
     "catalog": 1,
-    "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "themeColor"]
+    "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "themeColor", "katex"]
   }
 }

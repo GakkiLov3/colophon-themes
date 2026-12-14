@@ -14,6 +14,12 @@ const posts = defineCollection({
   }),
 })
 
+const projectMonth = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value) => value.trim())
+
 const projects = defineCollection({
   type: "content",
   schema: z.object({
@@ -24,6 +30,8 @@ const projects = defineCollection({
     cover: z.string().default(""),
     link: z.string().optional(),
     order: z.number().default(0),
+    start: projectMonth,
+    end: projectMonth,
     draft: z.boolean().optional(),
     repoUrl: z.string().optional(),
   }),

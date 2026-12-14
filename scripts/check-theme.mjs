@@ -20,7 +20,47 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHARED = path.join(ROOT, "_shared");
 const THEMES = path.join(ROOT, "themes");
 const fixtureName = "zz-colophon-check-fixture";
+const fixtureNameB = "zz-colophon-check-fixture-b";
+const fixtureProjectName = "zz-colophon-check-project";
+const fixtureProjectNameB = "zz-colophon-check-project-b";
 const fixturePhrase = "COLOPHON_CHECK_FIXTURE";
+const fixtureTitleB = "Colophon Check Fixture B";
+const fixtureProjectTitle = "Colophon Check Project Present";
+const fixtureProjectTitleB = "Colophon Check Project Finished";
+const fixtureBannerImage = "zz-colophon-banner.png";
+const fixtureShareImage = "zz-colophon-share.png";
+const fixturePngBase64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const fixtureMarkdownB = `---
+title: ${fixtureTitleB}
+published: 2025-12-31
+description: ${fixturePhrase} B description
+tags:
+  - check
+cover: ""
+---
+${fixturePhrase}_B
+`;
+const fixtureProjectMarkdown = `---
+title: ${fixtureProjectTitle}
+cover: ""
+link: ""
+description: ${fixturePhrase} project present
+order: 99
+start: "2025-03"
+end: present
+---
+`;
+const fixtureProjectMarkdownB = `---
+title: ${fixtureProjectTitleB}
+cover: ""
+link: ""
+description: ${fixturePhrase} project finished
+order: 98
+start: "2024-01"
+end: "2024-06"
+---
+`;
 const fixtureMarkdown = `---
 title: Colophon Check Fixture
 published: 2026-01-01
@@ -41,6 +81,15 @@ ${fixturePhrase}_GITHUB_ALERT
 ::video{src="https://www.bilibili.com/video/BV1xx411c7mD"}
 ::video{src="https://example.com/not-a-video"}
 :spoiler[${fixturePhrase}_SPOILER]
+
+Inline math: $E = mc^2$.
+
+\`\`\`js
+const answer = 42;
+console.log("${fixturePhrase}_CODE");
+\`\`\`
+
+<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="${fixturePhrase}_RAW_IFRAME" width="100%" height="400" loading="lazy"></iframe>
 `;
 
 const args = process.argv.slice(2);
@@ -92,6 +141,78 @@ function assertSync(theme, themeDir) {
   for (const rel of destFiles) {
     if (!sharedFiles.includes(rel)) fail(theme, `src/_colophon/${rel} 是多余文件，请运行 pnpm sync:kit`);
   }
+}
+
+function stripTags(html) {
+  return String(html)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function jsonLdType(html) {
+  const match = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[1]);
+    return typeof parsed?.["@type"] === "string" ? parsed["@type"] : null;
+  } catch {
+    return null;
+  }
+}
+
+function readLinkRel(html, rel) {
+  for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
+    const relMatch = tag[0].match(/\brel="([^"]+)"/i);
+    if (!relMatch) continue;
+    if (!relMatch[1].split(/\s+/).includes(rel)) continue;
+    const href = tag[0].match(/\bhref="([^"]*)"/i)?.[1];
+    return href ?? null;
+  }
+  return null;
+}
+
+function extractDataLink(html, key) {
+  const tag = html.match(new RegExp(`<a\\b[^>]*\\bdata-content-link="${key}"[^>]*>`, "i"))?.[0];
+  if (!tag) return null;
+  return tag.match(/\bhref="([^"]*)"/i)?.[1] ?? null;
+}
+
+function extractDataCount(html, key) {
+  const match = html.match(
+    new RegExp(`<([a-z0-9]+)\\b[^>]*\\bdata-count="${key}"[^>]*>([\\s\\S]*?)<\\/\\1>`, "i"),
+  );
+  return match ? stripTags(match[2]) : null;
+}
+
+function countSourceEntries(dir, skipDrafts = true) {
+  if (!fs.existsSync(dir)) return 0;
+  let count = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+    const source = fs.readFileSync(path.join(dir, entry.name), "utf8");
+    if (skipDrafts) {
+      const frontmatter = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+      if (/^\s*draft:\s*true\s*$/m.test(frontmatter)) continue;
+    }
+    count += 1;
+  }
+  return count;
+}
+
+function expectedProjectPeriod(start, end, lang) {
+  const zh = String(lang).toLowerCase().startsWith("zh");
+  const formatMonth = (value) =>
+    zh
+      ? value.replace("-", ".")
+      : `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(value.slice(5, 7)) - 1]} ${value.slice(0, 4)}`;
+  const month = formatMonth(start);
+  if (end === "present") {
+    if (!zh) return `${month} — Present`;
+    return String(lang).toLowerCase() === "zh_tw" ? `${month} — 迄今` : `${month} — 至今`;
+  }
+  return `${month} — ${formatMonth(end)}`;
 }
 
 function parsePairs(source) {
@@ -172,9 +293,42 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, typeof manifest.capabilities?.catalog === "number", "capabilities.catalog 必须是数字");
   warnOrFail(theme, Array.isArray(manifest.capabilities?.provides), "capabilities.provides 必须是数组");
   const provided = new Set(manifest.capabilities.provides);
+  warnOrFail(theme, provided.has("katex"), "capabilities.provides 缺少 katex（KaTeX 为基础能力）");
+  const katexOption = (manifest.options ?? []).find((option) => option.key === "features.katex");
+  warnOrFail(theme, !!katexOption, ".site.json#options 缺少 features.katex（KaTeX 为基础能力）");
+  if (katexOption) {
+    warnOrFail(theme, katexOption.type === "boolean", "option features.katex 的 type 应为 boolean");
+    warnOrFail(theme, katexOption.default === true, "option features.katex 的 default 应为 true");
+    warnOrFail(theme, katexOption.requires === "katex", 'option features.katex 必须声明 requires: "katex"');
+  }
+  const siteJsonPath = path.join(themeDir, "src/data/site.json");
+  warnOrFail(theme, fs.existsSync(siteJsonPath), "缺少 src/data/site.json");
+  let siteJson;
+  try {
+    siteJson = JSON.parse(fs.readFileSync(siteJsonPath, "utf8"));
+  } catch {
+    fail(theme, "src/data/site.json 不是合法 JSON");
+  }
+  warnOrFail(theme, siteJson?.features?.katex === true, "src/data/site.json#features.katex 默认必须为 true（KaTeX 为基础能力）");
   for (const option of manifest.options ?? []) {
     warnOrFail(theme, typeof option.key === "string" && option.key, "option 缺少 key");
-    warnOrFail(theme, ["number", "string", "boolean", "select"].includes(option.type), `option ${option.key} 类型无效`);
+    warnOrFail(
+      theme,
+      ["number", "string", "boolean", "select", "image"].includes(option.type),
+      `option ${option.key} 类型无效`,
+    );
+    if (option.type === "select") {
+      warnOrFail(theme, Array.isArray(option.choices) && option.choices.length > 0, `option ${option.key} 是 select 但缺少 choices`);
+      const allowed = option.choices.map((choice) => choice?.value);
+      warnOrFail(
+        theme,
+        typeof option.default === "string" && allowed.includes(option.default),
+        `option ${option.key} 的默认值不在 choices 内`,
+      );
+    }
+    if (option.type === "image") {
+      warnOrFail(theme, typeof option.default === "string", `option ${option.key} 是 image 但 default 不是字符串`);
+    }
     if (option.requires) {
       warnOrFail(theme, provided.has(option.requires), `option ${option.key} 依赖能力 ${option.requires}，但 capabilities.provides 未声明`);
     }
@@ -193,6 +347,13 @@ function staticChecks(theme, themeDir) {
   for (const alternatives of requiredFiles) {
     const found = alternatives.find((rel) => fs.existsSync(path.join(themeDir, rel)));
     warnOrFail(theme, !!found, `缺少必需页面文件：${alternatives.join(" 或 ")}`);
+  }
+  for (const field of ["title", "cover", "link", "description", "order", "start", "end"]) {
+    warnOrFail(
+      theme,
+      Array.isArray(manifest.projectFields) && manifest.projectFields.includes(field),
+      `.site.json#projectFields 缺少 ${field}`,
+    );
   }
   const archiveFile = ["src/pages/archive.astro", "src/pages/archive/index.astro"].map((r) => path.join(themeDir, r)).find((p) => fs.existsSync(p));
   warnOrFail(theme, fs.readFileSync(archiveFile, "utf8").includes("data-timeline"), `${path.relative(themeDir, archiveFile)} 缺少文章/作品时间线标记`);
@@ -228,12 +389,18 @@ function walkHtml(dir) {
   return relList(dir).filter((f) => f.endsWith(".html"));
 }
 
-function checkHead(theme, file, label, { is404 = false, basePath = "/" } = {}) {
+function checkHead(theme, file, label, { is404 = false, basePath = "/", expectedJsonLdType = "WebSite" } = {}) {
   const html = fs.readFileSync(file, "utf8");
   warnOrFail(theme, html.trimEnd().endsWith("</html>"), `${label}: 响应必须以 </html> 收尾`);
   warnOrFail(theme, /<link[^>]+rel="canonical"[^>]+href="https:\/\/[^"]+"/.test(html), `${label}: 缺少绝对 canonical`);
   const ld = html.match(/<script[^>]+type="application\/ld\+json"[^>]*>/g) ?? [];
   warnOrFail(theme, ld.length === 1, `${label}: JSON-LD 数量应为 1，实际 ${ld.length}`);
+  const actualLdType = jsonLdType(html);
+  warnOrFail(
+    theme,
+    actualLdType === expectedJsonLdType,
+    `${label}: JSON-LD @type 应为 ${expectedJsonLdType}，实际 ${actualLdType ?? "(无法解析)"}`,
+  );
   const ogMatch = html.match(/property="og:image"\s+content="(https:\/\/[^"]+)"/);
   warnOrFail(theme, !!ogMatch, `${label}: 缺少绝对 og:image`);
   if (ogMatch && basePath !== "/") {
@@ -288,7 +455,144 @@ function checkSwitcher(theme, html, label, { languages, defaultLang, currentLang
   }
 }
 
-function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot }) {
+function checkPagination(theme, themeDir, manifest, outDir, { basePath, expectedCounts }) {
+  const defaultLang = manifest.languages[0] || "zh_CN";
+  const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
+  const stripBase = basePath === "/" ? "/" : rootBase;
+  const normalizeUrl = (value) => {
+    const parsed = new URL(value);
+    return `${parsed.origin}${parsed.pathname.replace(/\/?$/, "/")}`;
+  };
+  const parseNavUrl = (value, label) => {
+    const parsed = new URL(value);
+    warnOrFail(
+      theme,
+      parsed.protocol === "https:" && parsed.origin === "https://example.github.io",
+      `${label}: 应为绝对地址，实际 ${value}`,
+    );
+    const pathname = parsed.pathname;
+    const rel = pathname.startsWith(stripBase) ? pathname.slice(stripBase.length) : pathname.replace(/^\/+/, "");
+    return { pathname, relFile: `${rel.replace(/\/+$/, "")}/index.html` };
+  };
+  const checkChain = (labelPrefix, lang, expectedPrefix, page1Html, expectedPages) => {
+    warnOrFail(theme, !readLinkRel(page1Html, "prev"), `rel=prev: ${labelPrefix}[${lang}] 第一页不应输出 rel=prev`);
+    warnOrFail(theme, jsonLdType(page1Html) === "WebSite", `${labelPrefix}[${lang}] 分页列表页 JSON-LD @type 应为 WebSite`);
+    let currentHtml = page1Html;
+    let currentCanonical = readLinkRel(currentHtml, "canonical") ?? "";
+    warnOrFail(theme, !!currentCanonical, `${labelPrefix}[${lang}] 第 1 页缺少 canonical`);
+    let pageNum = 1;
+    let next = readLinkRel(currentHtml, "next");
+    if (expectedPages > 1) {
+      warnOrFail(theme, !!next, `rel=next: ${labelPrefix}[${lang}] 第 1 页缺少 rel=next`);
+    }
+    while (next) {
+      if (pageNum >= 20) fail(theme, `rel=next: ${labelPrefix}[${lang}] 分页链超过 20 页`);
+      const nextPage = pageNum + 1;
+      const { pathname, relFile } = parseNavUrl(next, `rel=next: ${labelPrefix}[${lang}] 第 ${nextPage} 页`);
+      warnOrFail(
+        theme,
+        pathname.startsWith(expectedPrefix),
+        `rel=next: ${labelPrefix}[${lang}] href 未包含 base/语言前缀 ${expectedPrefix}，实际 ${pathname}`,
+      );
+      warnOrFail(theme, !pathname.includes("/en/en/"), `rel=next: ${labelPrefix}[${lang}] 重复语言前缀 ${pathname}`);
+      if (basePath !== "/") {
+        const baseName = basePath.replace(/^\/+|\/+$/g, "");
+        warnOrFail(
+          theme,
+          !pathname.includes(`/${baseName}/${baseName}/`),
+          `rel=next: ${labelPrefix}[${lang}] 重复 base ${pathname}`,
+        );
+      }
+      const file = path.join(outDir, relFile);
+      warnOrFail(theme, fs.existsSync(file), `rel=next: ${labelPrefix}[${lang}] 指向的第 ${nextPage} 页产物不存在（${relFile}）`);
+      const html = fs.readFileSync(file, "utf8");
+      const prev = readLinkRel(html, "prev");
+      warnOrFail(theme, !!prev, `rel=prev: ${labelPrefix}[${lang}] 第 ${nextPage} 页缺少 rel=prev`);
+      if (prev) {
+        warnOrFail(
+          theme,
+          normalizeUrl(prev) === normalizeUrl(currentCanonical),
+          `rel=prev: ${labelPrefix}[${lang}] 第 ${nextPage} 页应指回第 ${pageNum} 页 ${currentCanonical}，实际 ${prev}`,
+        );
+        const prevPath = new URL(prev).pathname;
+        warnOrFail(
+          theme,
+          prevPath.startsWith(expectedPrefix),
+          `rel=prev: ${labelPrefix}[${lang}] href 未包含 base/语言前缀 ${expectedPrefix}，实际 ${prev}`,
+        );
+        warnOrFail(theme, !prevPath.includes("/en/en/"), `rel=prev: ${labelPrefix}[${lang}] 重复语言前缀 ${prevPath}`);
+      }
+      warnOrFail(theme, jsonLdType(html) === "WebSite", `${labelPrefix}[${lang}] 第 ${nextPage} 页 JSON-LD @type 应为 WebSite`);
+      pageNum = nextPage;
+      currentHtml = html;
+      currentCanonical = readLinkRel(html, "canonical") ?? currentCanonical;
+      next = readLinkRel(html, "next");
+    }
+    warnOrFail(
+      theme,
+      pageNum === expectedPages,
+      `${labelPrefix}[${lang}] 分页页数应为 ${expectedPages}（postsPerPage=1），实际 ${pageNum} 页`,
+    );
+  };
+  const checkShell = (shell, lang) => {
+    const prefixDir = shell === "en" ? "en/" : "";
+    const expectedPrefix = `${rootBase}${shell === "en" ? "en/" : ""}`;
+    const candidates = [`${prefixDir}index.html`, `${prefixDir}posts/index.html`].filter((rel) =>
+      fs.existsSync(path.join(outDir, rel)),
+    );
+    let page1Html = null;
+    for (const rel of candidates) {
+      const html = fs.readFileSync(path.join(outDir, rel), "utf8");
+      if (readLinkRel(html, "next")) {
+        page1Html = html;
+        break;
+      }
+    }
+    warnOrFail(
+      theme,
+      !!page1Html,
+      `rel=next: 未找到分页列表页（候选 ${candidates.join(" / ") || "(无)"}；postsPerPage=1 时第一页应输出 rel=next）`,
+    );
+    checkChain("主列表 ", lang, expectedPrefix, page1Html, expectedCounts.posts);
+  };
+  checkShell("default", defaultLang);
+  const otherLang = manifest.languages.includes("en") ? "en" : manifest.languages[1];
+  if (otherLang) checkShell("en", "en");
+
+  // Paginated tag routes (e.g. Cactus tags/[tag]/[...page].astro):
+  // 2 injected fixture posts share tag `check`, postsPerPage=1 -> exactly 2 pages.
+  const hasTagPagination = relList(path.join(themeDir, "src/pages")).some((rel) =>
+    /(^|\/)tags\/.*\[\.\.\.page\]\.astro$/.test(rel),
+  );
+  if (hasTagPagination) {
+    for (const shell of ["default", "en"]) {
+      const prefixDir = shell === "en" ? "en/" : "";
+      const expectedPrefix = `${rootBase}${shell === "en" ? "en/" : ""}`;
+      const lang = shell === "en" ? "en" : defaultLang;
+      const page1File = path.join(outDir, `${prefixDir}tags/check/index.html`);
+      const page2File = path.join(outDir, `${prefixDir}tags/check/2/index.html`);
+      warnOrFail(theme, fs.existsSync(page1File), `标签分页 [${lang}] 缺少 ${prefixDir}tags/check/index.html`);
+      warnOrFail(theme, fs.existsSync(page2File), `标签分页 [${lang}] 缺少 ${prefixDir}tags/check/2/index.html`);
+      const page1Html = fs.readFileSync(page1File, "utf8");
+      const page2Html = fs.readFileSync(page2File, "utf8");
+      checkChain(`标签 #check `, lang, expectedPrefix, page1Html, 2);
+      const nextHref = readLinkRel(page1Html, "next");
+      const expectedNext = `https://example.github.io${expectedPrefix}tags/check/2/`;
+      warnOrFail(
+        theme,
+        !!nextHref && normalizeUrl(nextHref) === normalizeUrl(expectedNext),
+        `标签分页 rel=next: [${lang}] 第 1 页应指向 ${expectedNext}，实际 ${nextHref ?? "(缺失)"}`,
+      );
+      warnOrFail(
+        theme,
+        !readLinkRel(page2Html, "next"),
+        `标签分页 rel=next: [${lang}] 最后一页 tags/check/2 不应输出 rel=next`,
+      );
+    }
+  }
+}
+
+function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAsset, shareAsset, expectedCounts }) {
   const outDir = path.join(themeDir, manifest.build.output || "dist");
   warnOrFail(theme, fs.existsSync(outDir), `构建输出目录不存在：${manifest.build.output}`);
 
@@ -311,7 +615,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot }) {
       const file = path.join(outDir, prefix + rel);
       if (!fs.existsSync(file)) fail(theme, `[${lang}] 缺少构建产物 ${prefix}${rel}（${label}）`);
       const is404 = rel === "404.html";
-      const html = checkHead(theme, file, `[${lang}] ${prefix}${rel}`, { is404, basePath });
+      const expectedJsonLdType = rel === `posts/${fixtureName}/index.html` ? "BlogPosting" : "WebSite";
+      const html = checkHead(theme, file, `[${lang}] ${prefix}${rel}`, { is404, basePath, expectedJsonLdType });
       if (rel === "index.html" && !prefix) rootIndexHtml = html;
       if (rel === "about/index.html" && !prefix) {
         const aboutSrc = fs.readFileSync(path.join(themeDir, "src/content/spec/about.md"), "utf8");
@@ -378,6 +683,99 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot }) {
   for (const needle of [".colophon-admonition", ".colophon-video", ".colophon-spoiler", ".colophon-github-card"]) {
     warnOrFail(theme, cssBlob.includes(needle), `共享 Markdown 样式缺失：${needle}`);
   }
+  for (const needle of [".colophon-code-copy", ".colophon-code-copy-host"]) {
+    warnOrFail(theme, cssBlob.includes(needle), `共享复制按钮样式缺失：${needle}`);
+  }
+
+  // KaTeX math is mandatory floor for every bundled theme (features.katex defaults true).
+  warnOrFail(theme, /class="[^"]*\bkatex\b[^"]*"/.test(fixtureHtml), "KaTeX 渲染缺失：fixture 的 $E = mc^2$ 未输出 .katex");
+  warnOrFail(theme, cssBlob.includes(".katex"), "KaTeX 样式缺失：构建产物没有 .katex CSS");
+
+  // Code highlighting + shared copy button hook.
+  warnOrFail(
+    theme,
+    /(expressive-code|astro-code|shiki)/.test(fixtureHtml),
+    "代码块未高亮：未找到 Expressive Code / Shiki 标记",
+  );
+  const fixtureText = fixtureHtml.replace(/<[^>]+>/g, "");
+  warnOrFail(theme, fixtureText.includes("const answer = 42"), "代码块内容未渲染");
+  warnOrFail(theme, fixtureHtml.includes("data-colophon-code-copy"), "缺少共享复制按钮标记 data-colophon-code-copy");
+  warnOrFail(
+    theme,
+    fixtureHtml.includes("复制代码") || fixtureHtml.includes("Copy code"),
+    "复制按钮缺少本地化 aria-label 文案",
+  );
+  const jsBlob = relList(outDir)
+    .filter((f) => f.endsWith(".js") && !f.includes("pagefind/"))
+    .map((f) => fs.readFileSync(path.join(outDir, f), "utf8"))
+    .join("\n");
+  const inlineScripts = [...fixtureHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1] ?? "")
+    .join("\n");
+  warnOrFail(
+    theme,
+    `${jsBlob}\n${inlineScripts}`.includes("colophon-code-copy"),
+    "复制按钮脚本未内联或打包",
+  );
+
+  // ::video iframes must be lazy; raw <iframe> in Markdown must still pass through.
+  const ytIframe =
+    fixtureHtml.match(/<iframe\b[^>]*src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"[^>]*>/)?.[0] ?? "";
+  warnOrFail(theme, !!ytIframe && /loading="lazy"/.test(ytIframe), "::video YouTube iframe 缺少 loading=lazy");
+  const biliIframe =
+    fixtureHtml.match(
+      /<iframe\b[^>]*src="https:\/\/player\.bilibili\.com\/player\.html\?bvid=BV1xx411c7mD[^"]*"[^>]*>/,
+    )?.[0] ?? "";
+  warnOrFail(theme, !!biliIframe && /loading="lazy"/.test(biliIframe), "::video Bilibili iframe 缺少 loading=lazy");
+  warnOrFail(theme, fixtureHtml.includes(`${fixturePhrase}_RAW_IFRAME`), "原始 <iframe> 未在构建产物中保留");
+
+  // Banner fixture: when a theme declares banner.src, the checker temporarily enables it.
+  const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
+  if (bannerAsset) {
+    const expectedSrc = `${rootBase}${bannerAsset.replace(/^\/+/, "")}`;
+    const escapedSrc = expectedSrc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    warnOrFail(theme, rootIndexHtml.includes('id="banner-wrapper"'), "banner: 首页缺少 #banner-wrapper");
+    warnOrFail(theme, rootIndexHtml.includes('id="banner"'), "banner: 首页缺少 #banner");
+    warnOrFail(
+      theme,
+      new RegExp(`<img\\b[^>]*src="${escapedSrc}"`).test(rootIndexHtml),
+      `banner: 首页头图 img 未使用 BASE_PATH 前缀 ${expectedSrc}`,
+    );
+    warnOrFail(theme, /object-position:\s*top/.test(rootIndexHtml), "banner: banner.position=top 未生效");
+  }
+
+  // Site share image fixture: article without cover + non-article pages use site.json#shareImage.
+  if (shareAsset) {
+    const expectedDefault = `${rootBase}${shareAsset.replace(/^\/+/, "")}`;
+    const expectedEn = `${rootBase}en/${shareAsset.replace(/^\/+/, "")}`;
+    const ogImage = (html) => html.match(/property="og:image"\s+content="([^"]+)"/)?.[1] ?? "";
+    const assertShare = (label, html, expectedPath) => {
+      const value = ogImage(html);
+      let pathname = "";
+      try {
+        pathname = new URL(value).pathname;
+      } catch {
+        pathname = "";
+      }
+      warnOrFail(theme, /^https?:\/\//i.test(value), `${label}: 缺少绝对 og:image`);
+      warnOrFail(
+        theme,
+        pathname === expectedPath,
+        `${label}: og:image 应为站点分享图路径 ${expectedPath}，实际 ${value || "(缺失)"}`,
+      );
+    };
+    assertShare("分享图 fixture 文章", fixtureHtml, expectedDefault);
+    assertShare("分享图 首页", rootIndexHtml, expectedDefault);
+    warnOrFail(
+      theme,
+      fs.existsSync(path.join(outDir, shareAsset.replace(/^\/+/, ""))),
+      `分享图 fixture 文件未复制到构建产物：${shareAsset}`,
+    );
+    const enPostFile = path.join(outDir, `en/posts/${fixtureName}/index.html`);
+    const enIndexFile = path.join(outDir, "en/index.html");
+    if (fs.existsSync(enPostFile)) assertShare("分享图 en 文章", fs.readFileSync(enPostFile, "utf8"), expectedEn);
+    if (fs.existsSync(enIndexFile)) assertShare("分享图 en 首页", fs.readFileSync(enIndexFile, "utf8"), expectedEn);
+  }
 
   // Social: WeChat is icon + plain text (never an anchor); Steam and unknown use shared icons.
   const allDefaultHtml = walkHtml(outDir)
@@ -392,13 +790,117 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot }) {
   warnOrFail(theme, /data-social="steam"[\s\S]{0,400}<svg/.test(allDefaultHtml), "Steam 社交项未渲染共享图标");
   warnOrFail(theme, /data-social="link"[\s\S]{0,400}<svg/.test(allDefaultHtml), "未知社交平台未回退到通用链接图标");
 
-  // Archive timeline contains posts + projects.
+  // Archive timeline contains posts + projects, anchors, ordering and localized periods.
   const archiveHtml = fs.readFileSync(path.join(outDir, "archive/index.html"), "utf8");
   warnOrFail(theme, /data-timeline="posts"/.test(archiveHtml), "归档页缺少文章时间线");
   warnOrFail(theme, /data-timeline="projects"/.test(archiveHtml), "归档页缺少作品时间线");
+  warnOrFail(theme, /\bid="posts"/.test(archiveHtml), "归档页缺少 #posts 锚点");
+  warnOrFail(theme, /\bid="projects"/.test(archiveHtml), "归档页缺少 #projects 锚点");
   const projectSrc = fs.readFileSync(path.join(themeDir, "src/content/projects/sample-project.md"), "utf8");
   const projectTitle = (projectSrc.match(/^title:\s*(.+)$/m)?.[1] || "").replace(/^["']|["']$/g, "").trim();
   warnOrFail(theme, !projectTitle || archiveHtml.includes(projectTitle), `归档页没有包含作品「${projectTitle}」`);
+
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const html = prefix ? fs.readFileSync(path.join(outDir, prefix + "archive/index.html"), "utf8") : archiveHtml;
+    const expectedPresent = expectedProjectPeriod("2025-03", "present", lang);
+    const expectedFinished = expectedProjectPeriod("2024-01", "2024-06", lang);
+    warnOrFail(
+      theme,
+      html.includes(`data-project-period="${expectedPresent}"`),
+      `[${lang}] 归档作品时间线缺少 present 项目时段 ${expectedPresent}`,
+    );
+    warnOrFail(
+      theme,
+      html.includes(`data-project-period="${expectedFinished}"`),
+      `[${lang}] 归档作品时间线缺少结束项目时段 ${expectedFinished}`,
+    );
+  }
+
+  const projectItems = [
+    ...archiveHtml.matchAll(
+      /<li\b[^>]*data-project-period(?:="([^"]*)")?[^>]*data-project-order="([^"]*)"[^>]*>([\s\S]*?)<\/li>/g,
+    ),
+  ].map((match) => ({ period: match[1] ?? "", order: match[2], text: stripTags(match[3]) }));
+  const itemPresent = projectItems.find((item) => item.text.includes(fixtureProjectTitle));
+  const itemFinished = projectItems.find((item) => item.text.includes(fixtureProjectTitleB));
+  const itemSample = projectItems.find((item) => item.text.includes(projectTitle));
+  warnOrFail(theme, !!itemPresent, "归档作品时间线缺少 fixture present 项目");
+  warnOrFail(theme, !!itemFinished, "归档作品时间线缺少 fixture 结束项目");
+  warnOrFail(theme, !!itemSample, "归档作品时间线缺少无日期示例作品");
+  const expectedDefaultPresent = expectedProjectPeriod("2025-03", "present", defaultLang);
+  const expectedDefaultFinished = expectedProjectPeriod("2024-01", "2024-06", defaultLang);
+  warnOrFail(
+    theme,
+    itemPresent.period === expectedDefaultPresent && itemPresent.order === "99",
+    `归档 present 项目应输出 data-project-period="${expectedDefaultPresent}" / order=99，实际 "${itemPresent.period}" / ${itemPresent.order}`,
+  );
+  warnOrFail(
+    theme,
+    itemFinished.period === expectedDefaultFinished && itemFinished.order === "98",
+    `归档结束项目应输出 data-project-period="${expectedDefaultFinished}" / order=98，实际 "${itemFinished.period}" / ${itemFinished.order}`,
+  );
+  warnOrFail(theme, itemSample.period === "", `无日期示例作品不应显示时段，实际 "${itemSample.period}"`);
+  warnOrFail(
+    theme,
+    projectItems.indexOf(itemPresent) < projectItems.indexOf(itemFinished) &&
+      projectItems.indexOf(itemFinished) < projectItems.indexOf(itemSample),
+    "归档作品时间线应按 start 倒序，无日期作品按 order 排在末尾（fixture present → fixture finished → 示例作品）",
+  );
+
+  // /projects/ stays ordered by `order` ascending.
+  const projectsPageHtml = fs.readFileSync(path.join(outDir, "projects/index.html"), "utf8");
+  const idxSample = projectsPageHtml.indexOf(projectTitle);
+  const idxFinished = projectsPageHtml.indexOf(fixtureProjectTitleB);
+  const idxPresent = projectsPageHtml.indexOf(fixtureProjectTitle);
+  warnOrFail(
+    theme,
+    idxSample >= 0 && idxFinished >= 0 && idxPresent >= 0,
+    "/projects/ 没有渲染全部作品（示例 + fixture）",
+  );
+  warnOrFail(
+    theme,
+    idxSample < idxFinished && idxFinished < idxPresent,
+    "/projects/ 仍应按 order 升序（示例 order 1 → 98 → 99）",
+  );
+
+  // Content card: SSR counts + base/language-aware archive links.
+  const assertContentCard = (label, html, expectedBase) => {
+    warnOrFail(theme, /\bdata-content-card\b/.test(html), `${label}: 缺少内容卡片 data-content-card`);
+    for (const [key, expected] of [
+      ["posts", expectedCounts.posts],
+      ["projects", expectedCounts.projects],
+    ]) {
+      const actual = extractDataCount(html, key);
+      warnOrFail(
+        theme,
+        actual === String(expected),
+        `${label}: 内容卡片 data-count="${key}" 应为 ${expected}，实际 ${actual ?? "(缺失)"}`,
+      );
+      const link = extractDataLink(html, key);
+      const expectedLink = `${expectedBase}archive/#${key}`;
+      warnOrFail(
+        theme,
+        link === expectedLink,
+        `${label}: 内容卡片内容入口链接应为 ${expectedLink}，实际 ${link ?? "(缺失)"}`,
+      );
+    }
+  };
+  assertContentCard("首页内容卡片", rootIndexHtml, rootBase);
+  assertContentCard("归档页内容卡片", archiveHtml, rootBase);
+  for (const rel of ["en/index.html", "en/archive/index.html"]) {
+    const file = path.join(outDir, rel);
+    if (fs.existsSync(file)) {
+      assertContentCard(`en 内容卡片 ${rel}`, fs.readFileSync(file, "utf8"), `${rootBase}en/`);
+    }
+  }
+  if (theme === "fuwari") {
+    warnOrFail(theme, /id="tags"/.test(rootIndexHtml), 'Fuwari 首页缺少独立的 Tags 卡片（id="tags"）');
+    warnOrFail(theme, /id="tags"/.test(archiveHtml), 'Fuwari 归档页缺少独立的 Tags 卡片（id="tags"）');
+  }
+
+  // Pagination rel=prev/next (base & language aware) in default and /en/ shells.
+  checkPagination(theme, themeDir, manifest, outDir, { basePath, expectedCounts });
 
   // Declared routes actually exist in the build output.
   for (const route of manifest.routes) {
@@ -427,10 +929,23 @@ async function checkTheme(theme) {
     console.log(`✓ [${theme}] static contract + shared kit sync + i18n coverage`);
 
     const postFile = path.join(themeDir, "src/content/posts", `${fixtureName}.md`);
+    const postFileB = path.join(themeDir, "src/content/posts", `${fixtureNameB}.md`);
+    const projectFile = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.md`);
+    const projectFileB = path.join(themeDir, "src/content/projects", `${fixtureProjectNameB}.md`);
     const profileFile = path.join(themeDir, "src/data/profile.json");
     const profileBackup = fs.existsSync(profileFile) ? fs.readFileSync(profileFile, "utf8") : null;
+    const siteFile = path.join(themeDir, "src/data/site.json");
+    const siteBackup = fs.existsSync(siteFile) ? fs.readFileSync(siteFile, "utf8") : null;
+    const bannerFile = path.join(themeDir, "public", fixtureBannerImage);
+    const shareFile = path.join(themeDir, "public", fixtureShareImage);
+    let bannerAsset = null;
+    let shareAsset = null;
+    let expectedCounts = null;
     try {
     fs.writeFileSync(postFile, fixtureMarkdown);
+    fs.writeFileSync(postFileB, fixtureMarkdownB);
+    fs.writeFileSync(projectFile, fixtureProjectMarkdown);
+    fs.writeFileSync(projectFileB, fixtureProjectMarkdownB);
     if (profileBackup) {
       const profile = JSON.parse(profileBackup);
       profile.social = Array.isArray(profile.social) ? profile.social : [];
@@ -444,21 +959,56 @@ async function checkTheme(theme) {
       );
       fs.writeFileSync(profileFile, JSON.stringify(profile, null, 2) + "\n");
     }
+    const site = siteBackup ? JSON.parse(siteBackup) : {};
+    const fixturePng = Buffer.from(fixturePngBase64, "base64");
+    try {
+      fs.mkdirSync(path.dirname(bannerFile), { recursive: true });
+      if ((manifest.options ?? []).some((option) => option.key === "banner.src")) {
+        fs.writeFileSync(bannerFile, fixturePng);
+        bannerAsset = `/${fixtureBannerImage}`;
+        site.banner = {
+          ...(site.banner && typeof site.banner === "object" ? site.banner : {}),
+          src: bannerAsset,
+          position: "top",
+        };
+      }
+      fs.writeFileSync(shareFile, fixturePng);
+      shareAsset = `/${fixtureShareImage}`;
+    } catch (error) {
+      fail(
+        theme,
+        `无法生成临时图片 fixture（banner/share image）：${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    site.shareImage = shareAsset;
+    site.postsPerPage = 1;
+    fs.writeFileSync(siteFile, JSON.stringify(site, null, 2) + "\n");
+    expectedCounts = {
+      posts: countSourceEntries(path.join(themeDir, "src/content/posts"), true),
+      projects: countSourceEntries(path.join(themeDir, "src/content/projects"), true),
+    };
 
     const builds = rootOnly
-      ? [{ label: "root", env: { SITE_URL: "https://example.github.io", BASE_PATH: "/" }, basePath: "/", expectRoot: false }]
+      ? [{ label: "root", env: { SITE_URL: "https://example.github.io", BASE_PATH: "/" }, basePath: "/", expectRoot: false, bannerAsset, shareAsset, expectedCounts }]
       : [
-          { label: "root", env: { SITE_URL: "https://example.github.io", BASE_PATH: "/" }, basePath: "/", expectRoot: false },
-          { label: "subpath", env: { SITE_URL: "https://example.github.io/demo", BASE_PATH: "/demo/" }, basePath: "/demo/", expectRoot: true },
+          { label: "root", env: { SITE_URL: "https://example.github.io", BASE_PATH: "/" }, basePath: "/", expectRoot: false, bannerAsset, shareAsset, expectedCounts },
+          { label: "subpath", env: { SITE_URL: "https://example.github.io/demo", BASE_PATH: "/demo/" }, basePath: "/demo/", expectRoot: true, bannerAsset, shareAsset, expectedCounts },
         ];
     for (const build of builds) {
       runBuild(theme, themeDir, manifest, build.env);
       checkBuilt(theme, themeDir, manifest, build);
-      console.log(`✓ [${theme}] ${build.label} build (${build.basePath}) head / multilingual / markdown / social / timeline`);
+      console.log(`✓ [${theme}] ${build.label} build (${build.basePath}) head / multilingual / markdown / social / timeline / share / pagination`);
     }
     } finally {
       fs.rmSync(postFile, { force: true });
+      fs.rmSync(postFileB, { force: true });
+      fs.rmSync(projectFile, { force: true });
+      fs.rmSync(projectFileB, { force: true });
+      fs.rmSync(bannerFile, { force: true });
+      fs.rmSync(shareFile, { force: true });
       if (profileBackup !== null) fs.writeFileSync(profileFile, profileBackup);
+      if (siteBackup !== null) fs.writeFileSync(siteFile, siteBackup);
+      else fs.rmSync(siteFile, { force: true });
     }
     console.log(`✓ [${theme}] PASS`);
   } finally {

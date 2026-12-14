@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
 import { formatPostCount, t } from "../../i18n";
 
 const posts = (await getCollection("posts"))
@@ -14,9 +16,22 @@ for (const post of posts) {
   byYear.set(year, list);
 }
 const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-const projects = (await getCollection("projects")).sort(
-  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
-);
+const projectStart = (value: unknown): string => {
+  const clean = String(value ?? "").trim();
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
+};
+const projects = [...(await getCollection("projects"))].sort((a, b) => {
+  const startA = projectStart(a.data.start);
+  const startB = projectStart(b.data.start);
+  if (startA && startB) {
+    return (
+      startB.localeCompare(startA) || a.data.order - b.data.order || a.data.title.localeCompare(b.data.title)
+    );
+  }
+  if (startA) return -1;
+  if (startB) return 1;
+  return a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+});
 ---
 
 <Base title={t("archive")}>
@@ -47,9 +62,15 @@ const projects = (await getCollection("projects")).sort(
       <p class="muted">{t("noProjects")}</p>
     ) : (
       <ul class="post-list">
-        {projects.map((project) => (
-          <li><span class="muted">#{project.data.order}</span><span>{project.data.title}</span></li>
-        ))}
+        {projects.map((project) => {
+          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+          return (
+            <li data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+              <span class="muted">{period || `#${project.data.order ?? 0}`}</span>
+              <span>{project.data.title}</span>
+            </li>
+          );
+        })}
       </ul>
     )}
   </section>

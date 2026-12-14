@@ -31,6 +31,12 @@ const postsCollection = defineCollection({
 	}),
 });
 
+const projectMonth = z
+	.string()
+	.optional()
+	.default("")
+	.transform((value) => value.trim());
+
 const projectsCollection = defineCollection({
 	schema: z.object({
 		title: z.string(),
@@ -38,6 +44,8 @@ const projectsCollection = defineCollection({
 		link: z.string().optional().default(""),
 		description: z.string().optional().default(""),
 		order: z.number().optional().default(0),
+		start: projectMonth,
+		end: projectMonth,
 	}),
 });
 

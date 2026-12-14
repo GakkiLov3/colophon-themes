@@ -1,6 +1,7 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
 import { isZh, t } from "./i18n";
+import { resolveBuildLang } from "./_colophon/i18n";
 import { resolveSiteLanguages } from "./_colophon/multilingual";
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
@@ -20,6 +21,9 @@ export const isSafeAssetUrl = (href: string): boolean => {
 };
 
 const rawOptions = siteOptions as Record<string, unknown>;
+const rawShareImage = rawOptions.shareImage;
+export const siteShareImage =
+	typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : "";
 const rawIdentity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
 export const siteIdentity = {
 	logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
@@ -39,6 +43,7 @@ export const siteVerification = ((siteOptions as {
 export const siteFeatures = {
 	robots: (siteOptions as { features?: { robots?: boolean } }).features?.robots !== false,
 	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
+	katex: (siteOptions as { features?: { katex?: boolean } }).features?.katex !== false,
 };
 
 const rawPostsPerPage = Number((siteOptions as { postsPerPage?: unknown }).postsPerPage);
@@ -52,7 +57,7 @@ export const siteThemeHue =
 		: null;
 
 const rawLangOption = String((siteOptions as { lang?: string }).lang ?? "zh_CN");
-export const siteBuildLang = typeof process !== "undefined" && process.env?.SITE_LANG ? process.env.SITE_LANG : rawLangOption;
+export const siteBuildLang = resolveBuildLang(rawLangOption);
 export const siteDefaultLanguage = rawLangOption;
 export const siteLanguages = resolveSiteLanguages(rawLangOption, process.env?.SITE_LANGUAGES);
 const rawLang = siteBuildLang;

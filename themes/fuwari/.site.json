@@ -1,7 +1,7 @@
 {
 	"id": "fuwari",
 	"name": "Fuwari",
-	"demo": "https://fuwari.vercel.app",
+	"demo": "https://gakkilov3.github.io/colophon-fuwari/",
 	"build": {
 		"packageManager": "pnpm",
 		"node": "22",
@@ -26,7 +26,9 @@
 		"cover",
 		"link",
 		"description",
-		"order"
+		"order",
+		"start",
+		"end"
 	],
 	"languages": [
 		"zh_CN",
@@ -75,6 +77,33 @@
 			"hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
 			"hintEn": "Turning it off builds faster, but $math$ will not typeset.",
 			"requires": "katex"
+		},
+		{
+			"key": "banner.src",
+			"label": "头图",
+			"labelEn": "Banner",
+			"type": "image",
+			"default": "",
+			"group": "look",
+			"hint": "首页顶部整站头图的图片地址，可上传图片；留空则不显示头图。",
+			"hintEn": "Image URL for the site-wide banner at the top of the page; upload an image or leave empty to hide it.",
+			"requires": "banner"
+		},
+		{
+			"key": "banner.position",
+			"label": "头图位置",
+			"labelEn": "Banner position",
+			"type": "select",
+			"default": "center",
+			"choices": [
+				{ "value": "top", "label": "顶部", "labelEn": "Top" },
+				{ "value": "center", "label": "居中", "labelEn": "Center" },
+				{ "value": "bottom", "label": "底部", "labelEn": "Bottom" }
+			],
+			"group": "look",
+			"hint": "头图在顶部区域的对齐位置。",
+			"hintEn": "How the banner image is anchored vertically.",
+			"requires": "banner"
 		}
 	],
 	"routes": [
@@ -116,7 +145,8 @@
 			"jsonld",
 			"shareImage",
 			"themeColor",
-			"katex"
+			"katex",
+			"banner"
 		]
 	}
 }

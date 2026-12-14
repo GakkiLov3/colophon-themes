@@ -4,6 +4,8 @@ import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/Base.astro";
 import { readImageSize } from "@/_colophon/images";
 import { t } from "../i18n";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { siteBuildLang } from "@/site.config";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
@@ -30,8 +32,9 @@ const meta = { title: t("projects"), description: t("projectsDesc") };
 					const coverSafe = cover && isSafeLink(cover);
 					const coverSize = coverSafe && cover.startsWith("/") ? readImageSize(publicDir, cover) : null;
 					const safeLink = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
+					const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
 					return (
-						<li>
+						<li data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
 							{coverSafe && (
 								<img
 									src={cover}
@@ -52,6 +55,7 @@ const meta = { title: t("projects"), description: t("projectsDesc") };
 									project.data.title
 								)}
 							</h2>
+							{period && <p class="text-muted mt-1 font-mono text-xs">{period}</p>}
 							{project.data.description && <p class="text-muted mt-1">{project.data.description}</p>}
 						</li>
 					);

@@ -1,5 +1,5 @@
 ---
-import { SITE, siteBuildLang, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages, siteVerification } from "@consts"
+import { SITE, siteBuildLang, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages, siteShareImage, siteVerification } from "@consts"
 import Head from "../_colophon/Head.astro"
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
   tags?: string[]
   isArticle?: boolean
   noLanguageRedirect?: boolean | undefined
+  prevUrl?: string | undefined
+  nextUrl?: string | undefined
 }
 
 const {
@@ -24,6 +26,8 @@ const {
   tags,
   isArticle,
   noLanguageRedirect,
+  prevUrl,
+  nextUrl,
 } = Astro.props
 ---
 
@@ -36,7 +40,10 @@ const {
   siteDescription={SITE.DESCRIPTION}
   authorName={SITE.AUTHOR || SITE.TITLE}
   shareImage={image}
+  siteShareImage={siteShareImage}
   defaultShareImage="/open-graph.jpg"
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
   isArticle={Boolean(isArticle || articleDate)}
   publishedDate={articleDate}
   updatedDate={updatedDate}
@@ -61,7 +68,6 @@ const {
   <script is:inline src="/js/theme.js"></script>
   <script is:inline src="/js/scroll.js"></script>
   <script is:inline src="/js/animate.js"></script>
-  <script defer is:inline src="/js/copy.js"></script>
   <script>
     import type { TransitionBeforeSwapEvent } from "astro:transitions/client"
     document.addEventListener("astro:before-swap", (e) =>

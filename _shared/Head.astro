@@ -11,7 +11,10 @@ interface Props {
   siteDescription?: string | undefined;
   authorName: string;
   shareImage?: string | undefined;
+  siteShareImage?: string | undefined;
   defaultShareImage: string;
+  prevUrl?: string | undefined;
+  nextUrl?: string | undefined;
   isArticle?: boolean | undefined;
   publishedDate?: string | Date | undefined;
   updatedDate?: string | Date | undefined;
@@ -36,7 +39,10 @@ const {
   siteDescription,
   authorName,
   shareImage,
+  siteShareImage,
   defaultShareImage,
+  prevUrl,
+  nextUrl,
   isArticle = false,
   publishedDate,
   updatedDate,
@@ -66,6 +72,7 @@ const head = buildHead({
   lang,
   authorName,
   shareImage,
+  siteShareImage,
   defaultShareImage,
   isArticle,
   publishedDate,
@@ -74,6 +81,8 @@ const head = buildHead({
   robots,
   rss,
   rssPath,
+  prevUrl,
+  nextUrl,
 });
 
 const multilang = languages.length > 1;
@@ -106,6 +115,8 @@ const alternates = multilang
 <meta name="theme-color" content={themeColorLight} media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content={themeColorDark} media="(prefers-color-scheme: dark)" />
 <link rel="canonical" href={head.canonicalUrl} />
+{head.prevUrl && <link rel="prev" href={head.prevUrl} />}
+{head.nextUrl && <link rel="next" href={head.nextUrl} />}
 
 <meta property="og:type" content={isArticle ? "article" : "website"} />
 <meta property="og:title" content={title} />

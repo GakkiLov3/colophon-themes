@@ -2,6 +2,8 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { isSafeLink } from "../../_colophon/social";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
 import { t } from "../../i18n";
 
 const projects = (await getCollection("projects")).sort(
@@ -16,9 +18,11 @@ const projects = (await getCollection("projects")).sort(
   ) : (
     projects.map((project) => {
       const link = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
+      const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
       return (
-        <article class="card">
+        <article class="card" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
           <h2>{link ? <a href={link} target="_blank" rel="noopener noreferrer">{project.data.title}</a> : project.data.title}</h2>
+          {period && <p class="muted">{period}</p>}
           {project.data.description && <p class="muted">{project.data.description}</p>}
         </article>
       );

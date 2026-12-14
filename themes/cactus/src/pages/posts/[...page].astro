@@ -59,7 +59,7 @@ const groupedByYear = groupPostsByYear(page.data);
 const descYearKeys = Object.keys(groupedByYear).sort((a, b) => +b - +a);
 ---
 
-<PageLayout meta={meta}>
+<PageLayout meta={meta} prevUrl={page.url.prev} nextUrl={page.url.next}>
 	<div class="mb-12 flex items-center gap-3">
 		<h1 class="title">{t("posts")}</h1>
 		{

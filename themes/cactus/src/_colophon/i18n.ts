@@ -61,6 +61,9 @@ export const CORE_DICT: Record<string, DictionaryEntry> = {
   postsCount: ["文章", "posts"],
   projectCount: ["作品", "project"],
   projectsCount: ["作品", "projects"],
+  copyCode: ["复制代码", "Copy code"],
+  copied: ["已复制", "Copied"],
+  content: ["内容", "Content"],
 };
 
 export interface I18nOptions<K extends string = string> {
@@ -87,6 +90,43 @@ export function isChineseLang(lang: LanguageCode): boolean {
   return normalizeLangKey(lang).startsWith("zh");
 }
 
+const PROJECT_MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function parseProjectMonth(value: string | null | undefined): { year: string; month: string } | null {
+  const match = String(value ?? "").trim().match(PROJECT_MONTH_RE);
+  if (!match) return null;
+  return { year: match[1]!, month: match[2]! };
+}
+
+/**
+ * Localized project period: zh → `2024.09 — 至今` / `2024.09 — 2025.06`,
+ * non-zh → `Sep 2024 — Present` / `Sep 2024 — Jun 2025`.
+ * zh_TW uses 迄今 for `end: present`; missing/invalid start returns "".
+ */
+export function formatProjectPeriod(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  lang: string | null | undefined = "zh_CN",
+): string {
+  const startParts = parseProjectMonth(start);
+  if (!startParts) return "";
+  const langKey = normalizeLangKey(String(lang ?? "zh_CN"));
+  const zh = langKey.startsWith("zh");
+  const formatMonth = (parts: { year: string; month: string }): string =>
+    zh ? `${parts.year}.${parts.month}` : `${EN_MONTHS[Number(parts.month) - 1]} ${parts.year}`;
+  const rawEnd = String(end ?? "").trim();
+  let endText = "";
+  if (rawEnd.toLowerCase() === "present") {
+    if (!zh) endText = "Present";
+    else endText = langKey === "zh_tw" || langKey === "zh_hk" ? "迄今" : "至今";
+  } else {
+    const endParts = parseProjectMonth(rawEnd);
+    if (endParts) endText = formatMonth(endParts);
+  }
+  return endText ? `${formatMonth(startParts)} — ${endText}` : formatMonth(startParts);
+}
+
 export function createI18n<K extends string = string>(options: I18nOptions<K>): I18nResult<K> {
   const lang = options.lang || "zh_CN";
   const isZh = isChineseLang(lang);
@@ -111,8 +151,17 @@ export function createI18n<K extends string = string>(options: I18nOptions<K>): 
   };
 }
 
-/** Resolve one optional language build from SITE_LANG or site.json#lang. */
+/**
+ * Resolve the current build shell language.
+ * Server builds use SITE_LANG; in the browser SITE_LANG is not available, so
+ * read the server-rendered <html data-colophon-build-lang="…"> first.
+ */
 export function resolveBuildLang(fallback: string): string {
   const env = typeof process !== "undefined" ? process.env?.SITE_LANG : undefined;
-  return env && env.trim() ? env.trim() : fallback;
+  if (typeof env === "string" && env.trim()) return env.trim();
+  if (typeof document !== "undefined") {
+    const fromDom = document.documentElement?.dataset?.colophonBuildLang;
+    if (typeof fromDom === "string" && fromDom.trim()) return fromDom.trim();
+  }
+  return fallback;
 }

@@ -31,7 +31,7 @@ interface Props {
 const { page, tags, totalPosts } = Astro.props
 ---
 
-<PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
+<PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION} prevUrl={page.url.prev} nextUrl={page.url.next}>
   <TopLayout>
     <div class="animate">
       <div class="flex items-baseline gap-3">
