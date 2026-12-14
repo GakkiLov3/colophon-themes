@@ -87,7 +87,7 @@ const customMenu = (() => {
 		)
 		.map((item) => {
 			const href = item.href.trim();
-			return { name: item.label, url: href, external: /^https?:\/\//i.test(href) };
+			return { name: item.label, url: href, external: /^(https?:\/\/|mailto:)/i.test(href) };
 		});
 	return links.length > 0 ? links : null;
 })();

@@ -34,7 +34,7 @@ export function tagToSlug(tag: string): string {
     .replace(/[/\\?%\s]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
-  return cleaned || "tag"
+  return !cleaned || cleaned === "." || cleaned === ".." ? "tag" : cleaned
 }
 
 export function tagHref(tag: string): string {

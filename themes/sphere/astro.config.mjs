@@ -5,14 +5,24 @@ import tailwind from "@astrojs/tailwind"
 import solidJs from "@astrojs/solid-js"
 import { rehypeImgMeta } from "./src/plugins/rehype-img-meta.mjs"
 
+const basePath = process.env.BASE_PATH || "/"
+const basePrefix = basePath.replace(/\/+$/, "")
+
 // https://astro.build/config
 export default defineConfig({
   site: process.env.SITE_URL || "https://example.com",
-  base: process.env.BASE_PATH || "/",
+  base: basePath,
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !/\/(blog|work)(\/|$)/.test(new URL(page).pathname),
+      filter: (page) => {
+        const pathname = new URL(page).pathname
+        const rel =
+          basePrefix && (pathname === basePrefix || pathname.startsWith(`${basePrefix}/`))
+            ? pathname.slice(basePrefix.length) || "/"
+            : pathname
+        return !/^\/(blog|work)(\/|$)/.test(rel)
+      },
     }),
     solidJs(),
     tailwind({ applyBaseStyles: false }),

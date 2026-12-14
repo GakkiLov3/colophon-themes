@@ -15,7 +15,11 @@ const postsCollection = defineCollection({
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
 		cover: z.string().optional().default(""),
-		tags: z.array(z.string()).optional().default([]),
+		tags: z
+			.array(z.string())
+			.optional()
+			.default([])
+			.transform((tags) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
 
