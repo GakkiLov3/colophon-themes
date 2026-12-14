@@ -312,8 +312,9 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 - [ ] 分别将 `src/data/site.json#lang` 切到 `zh_CN` 与 `en` 构建，核对 `<html lang>`、`og:locale` 与界面文案无遗漏
 - [ ] 每种声明语言都有产物目录（非默认语言在 `/<code>/`）；页脚切换链接不重复 base；`404.html` 不含语言重定向
 
-### 第 3 步：登记 `themes.json` 并放缩略图
+### 第 3 步：登记 `themes.json`、放缩略图与主题演示站
 
+0. 建立或维护主题演示站，仓库命名为 `colophon-<id>`（例如 `colophon-cactus`、`colophon-sphere`）。它基本是上游主题的 fork，不做或仅作最小修改，只用于展示主题效果；内部内容不需要填充，可保持上游模板原样。不要与 Colophon 产品演示 / 测试站 `colophon-demo` 混淆。
 1. 添加 `previews/<id>.png`（1720×1334）。
 2. 在根目录 `themes.json` 追加条目：
 

@@ -71,6 +71,7 @@ Since Colophon v0.3.4, every theme in this repository follows one shared contrac
 - **10 required routes**: `/`, `/posts/<slug>/`, `/projects/`, `/about/`, `/archive/`, `/tags/`, `/404`, `/rss.xml`, `/robots.txt`, and `/sitemap-index.xml` (legacy routes such as `/blog/` redirect via static `noindex` pages).
 - **Consistent settings**: accent hue, pagination size, RSS toggle, site language, `robots` switch, site identity (`logo` / `favicon` / `footer`), custom navigation menu, search-engine verification metas, and self-hosted/personal GoatCounter analytics.
 - **Multilingual shells**: every language in `.site.json#languages` is built as its own shell (default language at the root, others under `/<code>/`); visitors are routed by browser language before first paint and can switch manually in the footer. Student content stays in one language. Required from Colophon v0.3.5; Cactus and Sphere are being updated in 0.3.5.
+- **Demo sites**: `colophon-demo` is the Colophon product demo / early testing site. Each theme's demo site is named `colophon-<id>` (for example `colophon-cactus`, `colophon-sphere`): essentially a fork of the upstream theme with minimal changes and no required filler content.
 - **Quality & security baseline**: single `<h1>` per page, absolute `canonical`, JSON-LD, Open Graph / Twitter Card with a real default share image, `theme-color`, full `zh_CN` + `en` shell translations, URL protocol allowlists, and real `width`/`height` + `loading="lazy"` on local images.
 
 ---

@@ -312,8 +312,9 @@ Verify the built `dist/` output:
 - [ ] Switching `src/data/site.json#lang` between `zh_CN` and `en` updates `<html lang>`, `og:locale`, and all shell copy cleanly
 - [ ] Every declared language has its own built directory (`/<code>/` for non-default languages); footer switcher links contain no doubled base; `404.html` contains no language redirect
 
-### Step 3: Register in `themes.json` & Add Preview
+### Step 3: Register in `themes.json`, Add Preview & Theme Demo Site
 
+0. Create or maintain the theme demo repository named `colophon-<id>` (for example `colophon-cactus`, `colophon-sphere`). It should be essentially a fork of the upstream theme with no or only minimal changes, used solely to showcase the theme; filler content is not required and it may keep the upstream template content as-is. Do not confuse it with `colophon-demo`, which is the Colophon product demo/testing site.
 1. Add `previews/<id>.png` (`1720×1334`).
 2. Append an entry to root `themes.json`:
 
