@@ -38,6 +38,7 @@ function parseAttributes(source: string): Record<string, string> {
 
 function extractDirectiveText(node: AnyNode): string {
   if (!node) return "";
+  if (node.type === "break") return "\n";
   if (typeof node.value === "string") return node.value;
   if (node.type === "inlineCode" || node.type === "code") return "";
   if (Array.isArray(node.children)) return node.children.map(extractDirectiveText).join("");
@@ -46,6 +47,7 @@ function extractDirectiveText(node: AnyNode): string {
 
 function extractText(node: AnyNode): string {
   if (!node) return "";
+  if (node.type === "break") return "\n";
   if (typeof node.value === "string") return node.value;
   if (Array.isArray(node.children)) return node.children.map(extractText).join("");
   return "";
@@ -276,6 +278,18 @@ function textDirectiveNode(node: AnyNode): AnyNode {
   return element("span", {}, children.length > 0 ? children : [textNode(`:${name}`)]);
 }
 
+function inlineAdmonitionFromRaw(raw: string): AnyNode | null {
+  const match = raw.match(/^:::(note|tip|important|warning|caution)\b([^\n]*)\r?\n([\s\S]*?)\r?\n:::$/i);
+  if (!match) return null;
+  let title = (match[2] ?? "").trim();
+  if (title.startsWith("[") && title.endsWith("]")) title = title.slice(1, -1);
+  const body = (match[3] ?? "")
+    .split(/\r?\n\s*\r?\n/)
+    .filter(Boolean)
+    .map((part) => ({ type: "paragraph", children: mapInlineChildren([textNode(part)]) }));
+  return admonitionNode(match[1]!.toLowerCase(), title, body);
+}
+
 function transformRemarkTree(tree: AnyNode): void {
   const processBlockChildren = (nodes: AnyNode[]): AnyNode[] => {
     const out: AnyNode[] = [];
@@ -318,8 +332,12 @@ function transformRemarkTree(tree: AnyNode): void {
             matched = true;
             const chunk = raw.slice(last, m.index).trim();
             if (chunk) {
-              const mapped = mapInlineChildren([textNode(chunk)]);
-              out.push({ type: "paragraph", children: mapped });
+              const admonition = inlineAdmonitionFromRaw(chunk);
+              if (admonition) out.push(admonition);
+              else {
+                const mapped = mapInlineChildren([textNode(chunk)]);
+                out.push({ type: "paragraph", children: mapped });
+              }
             }
             const attrs = parseAttributes(m[2] ?? "");
             out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
@@ -327,7 +345,11 @@ function transformRemarkTree(tree: AnyNode): void {
           }
           if (matched) {
             const tail = raw.slice(last).trim();
-            if (tail) out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)]) });
+            if (tail) {
+              const admonition = inlineAdmonitionFromRaw(tail);
+              if (admonition) out.push(admonition);
+              else out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)]) });
+            }
             i += 1;
             continue;
           }
@@ -351,15 +373,9 @@ function transformRemarkTree(tree: AnyNode): void {
           continue;
         }
         // Single-paragraph container directive: :::note\nbody\n:::
-        const inlineContainer = raw.match(/^:::(note|tip|important|warning|caution)\b([^\n]*)\r?\n([\s\S]*?)\r?\n:::$/i);
-        if (inlineContainer) {
-          let title = (inlineContainer[2] ?? "").trim();
-          if (title.startsWith("[") && title.endsWith("]")) title = title.slice(1, -1);
-          const body = (inlineContainer[3] ?? "").split(/\r?\n\s*\r?\n/).filter(Boolean).map((part) => ({
-            type: "paragraph",
-            children: [textNode(part)],
-          }));
-          out.push(admonitionNode(inlineContainer[1]!.toLowerCase(), title, body));
+        const inlineAdmonition = inlineAdmonitionFromRaw(raw);
+        if (inlineAdmonition) {
+          out.push(inlineAdmonition);
           i += 1;
           continue;
         }

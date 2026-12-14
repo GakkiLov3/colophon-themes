@@ -78,6 +78,10 @@ ${fixturePhrase}_GITHUB_ALERT
 
 ::github{repo="GakkiLov3/colophon"}
 ::video{src="https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+:::note[${fixturePhrase}_TITLE]
+${fixturePhrase}_ADJACENT_ADMONITION
+:::
+
 ::video{src="https://www.bilibili.com/video/BV1xx411c7mD"}
 ::video{src="https://example.com/not-a-video"}
 :spoiler[${fixturePhrase}_SPOILER]
@@ -673,11 +677,14 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     "youtube-nocookie.com/embed/dQw4w9WgXcQ",
     "player.bilibili.com/player.html?bvid=BV1xx411c7mD",
     `${fixturePhrase}_ADMONITION`,
+    `${fixturePhrase}_TITLE`,
+    `${fixturePhrase}_ADJACENT_ADMONITION`,
     `${fixturePhrase}_GITHUB_ALERT`,
     `${fixturePhrase}_SPOILER`,
   ]) {
     warnOrFail(theme, fixtureHtml.includes(needle), `通用 Markdown 渲染缺失：${needle}`);
   }
+  warnOrFail(theme, !fixtureHtml.includes(":::note"), "带标题且紧跟在 ::video 后的 Admonition 指令未被转换");
   const cssFiles = relList(outDir).filter((f) => f.endsWith(".css") && !f.includes("pagefind/"));
   const cssBlob = cssFiles.map((f) => fs.readFileSync(path.join(outDir, f), "utf8")).join("\n");
   for (const needle of [".colophon-admonition", ".colophon-video", ".colophon-spoiler", ".colophon-github-card"]) {
