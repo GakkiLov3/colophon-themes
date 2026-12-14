@@ -17,7 +17,7 @@ Every theme merged into this repository must satisfy the unified contract below 
 4. [`.site.json` & Settings Architecture](#4-sitejson--settings-architecture)
 5. [Required Routes & Astro Configuration](#5-required-routes--astro-configuration)
 6. [`<head>` SEO & Security Baseline](#6-head-seo--security-baseline)
-7. [Internationalization (i18n) & Images](#7-internationalization-i18n--images)
+7. [Internationalization (i18n), Multilingual Shells & Images](#7-internationalization-i18n-multilingual-shells--images)
 8. [Onboarding Workflow & Verification Checklist](#8-onboarding-workflow--verification-checklist)
 9. [Commit & PR Guidelines](#9-commit--pr-guidelines)
 
@@ -30,7 +30,7 @@ Every theme merged into this repository must satisfy the unified contract below 
 - Color palette, typography, spacing, border radius, card vs. single-column layout, light/dark styling
 - Homepage composition and visual hierarchy
 - Search UX (Pagefind, Fuse.js, etc.)
-- Optional enhancements: reading time, table of contents (TOC), pinned posts, prev/next links, project detail pages, multilingual static builds, KaTeX math support, etc.
+- Optional enhancements: reading time, table of contents (TOC), pinned posts, prev/next links, project detail pages, KaTeX math support, etc.
 
 ### Where themes must NOT differ (hard contract)
 
@@ -39,6 +39,7 @@ Every theme merged into this repository must satisfy the unified contract below 
 - Behavior of site-level settings and declared theme options
 - `<head>` SEO / social metadata and URL protocol allowlists
 - Complete shell translations covering at least `zh_CN` and `en`
+- Multilingual visitor-language shells for every declared language (Section 7.1)
 
 ---
 
@@ -247,15 +248,26 @@ Additional requirements:
 
 ---
 
-## 7. Internationalization (i18n) & Images
+## 7. Internationalization (i18n), Multilingual Shells & Images
 
-### 7.1 Minimum i18n Coverage
+### 7.1 Multilingual Shells (Required)
+
+Every language declared in `.site.json#languages` (at least `zh_CN` and `en`) must be built as its own shell from one shared content source. The default language (`src/data/site.json#lang`) lives at the site root; other languages live under `/<code>/` (for example `/repo/en/posts/hello-world/`). Student content is never translated.
+
+- Default-language pages pick a visitor language before first paint: `localStorage["colophon-lang"]` (manual choice wins) → exact `navigator.languages` match → primary-language fallback → default language. Non-default language builds never redirect.
+- The footer language switcher lists every declared language, marks the current one, writes `colophon-lang`, and links using the site-root base (for example `/repo/zh_TW/about/`). Never emit a doubled base such as `/repo/en/repo/...`.
+- Every page emits `<link rel="alternate" hreflang="...">` for all declared languages.
+- The 404 page must not run the language redirect: an arbitrary missing path must never get another language prefix, or it loops forever.
+- Builds must work at both `BASE_PATH=/` and a project subpath (`/repo/`). Only root-relative links written by the student (`/uploads/...`, `/posts/...`) get the current language prefix; links already carrying the site-root base stay unchanged.
+- Switching language changes only the URL prefix and shell copy; it never touches Markdown content.
+
+### 7.2 Minimum i18n Coverage
 
 - Fully cover at least `zh_CN` and `en`: navigation, homepage headings, post/project lists, pagination, archive, tags, search UI and empty results, About fallback text, footer, date formatting, empty states, 404 page, and control `aria-label`s.
 - Changing `site.json#lang` changes only the site shell, never the user's Markdown content.
 - Convert underscores to hyphens for `<html lang>` (`zh_CN` → `zh-CN`, `en` → `en`); map `en` to `en_US` for `og:locale`.
 
-### 7.2 Image Rules
+### 7.3 Image Rules
 
 - Add `loading="lazy"` and `decoding="async"` to body images and non-hero avatars/covers.
 - For local images under `public/`, read actual pixel dimensions at build time (via a rehype / Markdown plugin) and emit `width` and `height`:
@@ -298,6 +310,7 @@ Verify the built `dist/` output:
 - [ ] `robots.txt` references the subpath-correct `sitemap-index.xml`; setting `features.robots: false` produces `Disallow: /` and page `noindex`
 - [ ] `sitemap-0.xml` includes `<lastmod>` and excludes legacy redirect routes
 - [ ] Switching `src/data/site.json#lang` between `zh_CN` and `en` updates `<html lang>`, `og:locale`, and all shell copy cleanly
+- [ ] Every declared language has its own built directory (`/<code>/` for non-default languages); footer switcher links contain no doubled base; `404.html` contains no language redirect
 
 ### Step 3: Register in `themes.json` & Add Preview
 
@@ -332,6 +345,7 @@ Inspect in a real browser:
 
 - [ ] Home, post, projects, about, archive, tags, and 404 render cleanly in light and dark modes
 - [ ] Changing `themeColorHue`, `postsPerPage`, and `lang` (`zh_CN` ↔ `en`) and republishing takes effect live
+- [ ] Switching languages from every language page (including via the footer switcher, and on a nonexistent path) lands on the right page without doubling the base or redirect-looping
 - [ ] Switching from the new theme to `fuwari` and back preserves all posts, projects, `about.md`, and settings
 
 ---
