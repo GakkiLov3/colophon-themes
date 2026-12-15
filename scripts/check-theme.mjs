@@ -710,12 +710,49 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const boundHue =
       /--(?:theme-hue|config-hue|configHue|hue)\b/.test(rootIndexHtml) ||
       /setProperty\(\s*["']--(?:theme-hue|hue)["']/.test(rootIndexHtml);
-    const visibleCss = cssBlob.replace(/::selection\s*\{[^}]*\}/g, "");
-    const visibleHue =
-      /(?:^|[;{\s])(?:--[a-z0-9-]+|color|background(?:-color)?|border(?:-color)?|fill|stroke)\s*:\s*[^;{}]*var\(--(?:theme-hue|hue)\b/i.test(
-        visibleCss,
-      );
-    warnOrFail(theme, boundHue && visibleHue, "capabilities.provides 声明了 themeColor，但构建产物没有把色相变量用于可见主色（仅 accent-color/选区不算，参考 Sphere 应不声明）");
+    // Drop every selection rule (including vendor-prefixed ones) without eating preceding braces.
+    const visibleCss = cssBlob.replace(/[^{}]*selection[^{}]*\{[^{}]*\}/gi, "");
+    const hueVarPattern = "--(?:theme-hue|hue)";
+    const customHueVars = new Set();
+    for (const match of visibleCss.matchAll(new RegExp(`(--[a-z0-9-]+)\\s*:\\s*[^;{}]*var\\(${hueVarPattern}\\b[^;{}]*`, "gi"))) {
+      customHueVars.add(match[1].toLowerCase());
+    }
+    const visibleProps = new Set([
+      "color",
+      "background",
+      "background-color",
+      "border",
+      "border-color",
+      "border-top-color",
+      "border-right-color",
+      "border-bottom-color",
+      "border-left-color",
+      "fill",
+      "stroke",
+      "text-decoration-color",
+    ]);
+    let visibleHue = false;
+    for (const match of visibleCss.matchAll(/(?:^|[;{]\s*)([a-z-]+)\s*:\s*([^;{}]+)/gi)) {
+      const prop = match[1].toLowerCase();
+      const value = match[2];
+      if (!visibleProps.has(prop)) continue;
+      if (new RegExp(`var\\(${hueVarPattern}\\b`, "i").test(value)) {
+        visibleHue = true;
+        break;
+      }
+      for (const custom of customHueVars) {
+        if (value.toLowerCase().includes(`var(${custom})`)) {
+          visibleHue = true;
+          break;
+        }
+      }
+      if (visibleHue) break;
+    }
+    warnOrFail(
+      theme,
+      boundHue && visibleHue,
+      "capabilities.provides 声明了 themeColor，但构建产物没有把色相变量用于可见主色（仅 accent-color/选区或未被可见属性使用的自定义变量不算，参考 Sphere 应不声明）",
+    );
   }
 
   // KaTeX math is mandatory floor for every bundled theme (features.katex defaults true).
