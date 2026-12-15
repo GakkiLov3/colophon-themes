@@ -5,7 +5,7 @@
 ## 契约检查
 
 - [ ] 内容路径符合契约（`src/content/posts/*.md`、`src/content/projects/*.md`、`src/content/spec/about.md`、`src/data/profile.json`、`src/data/site.json`）
-- [ ] `.site.json` 声明的设置项都实际生效，且与 `capabilities` / `requires` 一致
+- [ ] `.site.json` 声明的设置项都实际生效，且与 `capabilities` / `requires` 一致；能力必须对应成品站可见效果（`themeColor` 必须让主色可见变化，黑白主题不声明）
 - [ ] 共享实现来自 `_shared/`（已运行 `pnpm sync:kit`，`src/_colophon` 无漂移）
 - [ ] 每张页面恰好 1 个 `<h1>`；SEO head 走共享实现（canonical / JSON-LD / og:image / theme-color）
 - [ ] 多语言外壳：每种声明语言都有产物，页脚切换不重复 base，404 不重定向

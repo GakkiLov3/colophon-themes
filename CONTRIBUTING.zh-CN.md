@@ -155,6 +155,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 - `build.rewriteBase`：如果主题部分资源或 Markdown 站内图片路径（如 `/uploads/x.png`）假定站点在域名根路径，设为 `true`，构建流程会自动按子路径重写 `href`/`src`/`srcset`/`url()`。
 - `routes[]`：`path` 尾斜杠必须与实际生成路由一致；应用用它驱动「自定义菜单」选项并在换主题时裁剪无效菜单链接。
 - `options[]`：支持点号嵌套键（如 `"features.rss"`）；`type` 支持 `"number" | "boolean" | "string" | "select" | "image"`，可选 `min`、`max`、`step`、`choices`、`group`、`hint`、`hintEn`。工作台渲染 `group` 为 `"look"` / `"content"` / `"features"` 的项（省略默认 `"look"`）。`type: "image"` 渲染为图片路径输入 + 上传 + 清除（`default` 必须是字符串）；`select` 的 `choices` 为 `{ value, label, labelEn? }[]`，默认值必须落在 choices 内。
+- **能力必须对应可见效果**：`provides` / `requires` 只声明成品站上能明确看到变化的能力；只读字段或只影响 `accent-color` / `:focus-visible` / `::selection` 不算。`themeColor` 要求主色随 `themeColorHue` 明显变化（黑白极简主题不声明 `themeColorHue` / `themeColor`）。检查器会强制校验 `themeColor` 的选项/CSS 可见用法。
 
 ### 4.2 主题选项 vs 站点级设置
 
@@ -162,7 +163,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 
 | 设置键（`src/data/site.json`） | 归属 | 主题必须实现的行为 |
 |---|---|---|
-| `themeColorHue` | 主题选项 | 0–360 色相在主色上生效（优先沿用主题原有配色变量方式）。 |
+| `themeColorHue` | 主题选项 | 0–360 色相在主色上生效（优先沿用主题原有配色变量方式）；仅在声明 `themeColor` 能力且主色明显变化时暴露，黑白极简主题不声明。 |
 | `postsPerPage` | 主题选项 | 静态分页；按 `Number.isFinite(n) && n >= 1 ? Math.floor(n) : default` 兜底；总页数仅 1 页时隐藏分页器。 |
 | `features.rss` | 主题选项 | 为 `false` 时 `/rss.xml` 输出空条目，并隐藏 `<head>` 中的 RSS 自动发现 `<link>`。 |
 | `features.katex` | 主题选项 | 开关 KaTeX 公式渲染（必需主题选项：`type: "boolean"`、`default: true`、`requires: "katex"`；`capabilities.provides` 必须包含 `katex`，`src/data/site.json#features.katex` 默认 truthy）。检查器在构建产物中始终校验 `.katex` 标记与 KaTeX 样式，不会跳过。 |
@@ -318,7 +319,7 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 ### 第 3 步：登记 `themes.json`、放缩略图与主题演示站
 
-0. 建立或维护主题演示站，仓库命名为 `colophon-<id>`（例如 `colophon-cactus`、`colophon-sphere`）。它基本是上游主题的 fork，不做或仅作最小修改，只用于展示主题效果；内部内容不需要填充，可保持上游模板原样。不要与 Colophon 产品演示 / 测试站 `colophon-demo` 混淆。
+0. 建立或维护主题演示站，仓库命名为 `colophon-<id>`（例如 `colophon-cactus`、`colophon-sphere`）。它基本是上游主题的 fork，不做或仅作最小修改，只用于展示主题效果；内部内容不需要填充，可保持上游模板原样。不要与 Colophon 产品演示 / 测试站 `colophon-demo` 混淆。`themes/template`（Colophon Starter）只是开发模板与 CI/检查器样例，**不要**登记进面向用户的 `themes.json`。
 1. 添加 `previews/<id>.png`（1720×1334）。
 2. 在根目录 `themes.json` 追加条目：
 

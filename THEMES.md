@@ -49,6 +49,10 @@
 
 主题未声明提供的能力，应用**不显示**对应选项（不是置灰）。新能力进入目录时 `catalog` 版本 +1，老主题无需改动。
 
+**能力 = 可见效果（强制）**：`provides` / `requires` 只声明用户在成品站上能明确看到变化的能力，不能只因为主题读了字段或把变量接到 `accent-color` / `:focus-visible` / `::selection` 等几乎不可见的属性就声明。`themeColor` 仅当主色（链接 / 按钮 / 强调 / 主视觉）随 `themeColorHue` 明显变化时声明；黑白极简主题（如 Sphere）不声明 `themeColorHue` / `themeColor`，应用自动隐藏该项。`check-theme` 会拒绝缺少 `themeColorHue` 选项的 `themeColor` 能力、拒绝没有 `themeColor` 能力的 `themeColorHue` 选项，并校验 `themeColor` 主题的构建 CSS 把色相变量用于可见主色。
+
+**Colophon Starter（`themes/template`）是开发模板与 CI/检查器样例，不在面向用户的 `themes.json` 列表里**；不要把它当作可选主题登记到应用；`pnpm check:theme template` 与独立模板仓 `colophon-theme-template` 继续保留。
+
 ## 允许的差异
 
 配色、字体、字号、间距、圆角、卡片形态、明暗细节、首页排布、搜索交互形态、阅读时间 / 目录 / 置顶 / 上下篇 / 评论位。

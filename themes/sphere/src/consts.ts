@@ -148,12 +148,6 @@ const rawPostsPerPage = Number(rawOptions.postsPerPage)
 export const sitePostsPerPage =
   Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 8
 
-const rawHue = rawOptions.themeColorHue
-export const siteThemeHue =
-  typeof rawHue === "number" && Number.isFinite(rawHue) && rawHue >= 0 && rawHue <= 360
-    ? rawHue
-    : null
-
 const rawIdentity = (rawOptions.identity ?? {}) as {
   logo?: string
   favicon?: string

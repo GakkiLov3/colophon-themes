@@ -305,6 +305,17 @@ function staticChecks(theme, themeDir) {
     warnOrFail(theme, katexOption.default === true, "option features.katex 的 default 应为 true");
     warnOrFail(theme, katexOption.requires === "katex", 'option features.katex 必须声明 requires: "katex"');
   }
+  // Capability declarations must be backed by a real, visible theme option.
+  const themeColorOption = (manifest.options ?? []).find((option) => option.key === "themeColorHue");
+  if (provided.has("themeColor")) {
+    warnOrFail(theme, !!themeColorOption, "capabilities.provides 声明了 themeColor，但 options 缺少 themeColorHue");
+    if (themeColorOption) {
+      warnOrFail(theme, themeColorOption.type === "number", "option themeColorHue 的 type 应为 number");
+      warnOrFail(theme, themeColorOption.requires === "themeColor", 'option themeColorHue 必须声明 requires: "themeColor"');
+    }
+  } else {
+    warnOrFail(theme, !themeColorOption, "声明了 themeColorHue 选项但未声明 themeColor 能力；没有可见主色效果的主题不应暴露主题色选项");
+  }
   const siteJsonPath = path.join(themeDir, "src/data/site.json");
   warnOrFail(theme, fs.existsSync(siteJsonPath), "缺少 src/data/site.json");
   let siteJson;
@@ -692,6 +703,19 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   }
   for (const needle of [".colophon-code-copy", ".colophon-code-copy-host"]) {
     warnOrFail(theme, cssBlob.includes(needle), `共享复制按钮样式缺失：${needle}`);
+  }
+
+  // themeColor must visibly drive a primary style, not just accent-color or text selection.
+  if ((manifest.capabilities?.provides ?? []).includes("themeColor")) {
+    const boundHue =
+      /--(?:theme-hue|config-hue|configHue|hue)\b/.test(rootIndexHtml) ||
+      /setProperty\(\s*["']--(?:theme-hue|hue)["']/.test(rootIndexHtml);
+    const visibleCss = cssBlob.replace(/::selection\s*\{[^}]*\}/g, "");
+    const visibleHue =
+      /(?:^|[;{\s])(?:--[a-z0-9-]+|color|background(?:-color)?|border(?:-color)?|fill|stroke)\s*:\s*[^;{}]*var\(--(?:theme-hue|hue)\b/i.test(
+        visibleCss,
+      );
+    warnOrFail(theme, boundHue && visibleHue, "capabilities.provides 声明了 themeColor，但构建产物没有把色相变量用于可见主色（仅 accent-color/选区不算，参考 Sphere 应不声明）");
   }
 
   // KaTeX math is mandatory floor for every bundled theme (features.katex defaults true).

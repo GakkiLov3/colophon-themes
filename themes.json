@@ -23,14 +23,6 @@
       "demo": "https://gakkilov3.github.io/colophon-cactus/",
       "dir": "themes/cactus",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png"
-    },
-    {
-      "id": "template",
-      "name": "Colophon Starter",
-      "description": "最小合规主题，适合作新主题的起点。",
-      "demo": "https://gakkilov3.github.io/colophon-theme-template/",
-      "dir": "themes/template",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/template.png"
     }
   ]
 }

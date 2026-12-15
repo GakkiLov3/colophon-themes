@@ -36,17 +36,6 @@
 	],
 	"options": [
 		{
-			"key": "themeColorHue",
-			"label": "主题色",
-			"labelEn": "Accent colour",
-			"type": "number",
-			"default": 250,
-			"min": 0,
-			"max": 360,
-			"group": "look",
-			"requires": "themeColor"
-		},
-		{
 			"key": "postsPerPage",
 			"label": "每页文章数",
 			"labelEn": "Posts per page",
@@ -120,7 +109,6 @@
 			"projects.detail",
 			"jsonld",
 			"shareImage",
-			"themeColor",
 			"katex"
 		]
 	}
