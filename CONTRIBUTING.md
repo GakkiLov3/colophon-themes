@@ -35,7 +35,7 @@ Every theme merged into this repository must satisfy the unified contract below 
 ### Where themes must NOT differ (hard contract)
 
 - Content directory paths and frontmatter contract fields
-- The 10 required routes and their core behavior
+- The 12 required routes and their core behavior (including `/notes/` and `/notes/tag/<slug>/`)
 - Behavior of site-level settings and declared theme options
 - KaTeX math rendering (`features.katex` default `true`) and shared code highlighting / copy button (required floor, not optional)
 - `<head>` SEO / social metadata and URL protocol allowlists
@@ -54,6 +54,7 @@ When adding `themes/<id>/`:
 4. Include clean, buildable starter content with **no** leftover upstream author names, `localhost` URLs, or placeholder demo articles:
    - `src/content/posts/hello-world.md`
    - `src/content/projects/sample-project.md`
+   - `src/content/notes/*.md` (at least one starter note)
    - `src/content/spec/about.md`
    - `src/data/profile.json`
    - `src/data/site.json`
@@ -64,12 +65,13 @@ When adding `themes/<id>/`:
 
 ## 3. Content Contract (Immutable)
 
-Colophon Studio reads and writes only the 5 paths and fields below. Every theme's Content Collection schema must accept them cleanly:
+Colophon Studio reads and writes only the content locations and fields below. Every theme's Content Collection schema must accept them cleanly:
 
 | Path | Contract Fields / Format | Schema & Compatibility Rules |
 |---|---|---|
 | `src/content/posts/*.md` | `title`, `published`, `description`, `tags`, `cover` | **Flat `*.md` files only**—no `<slug>/index.md`. Schema must accept empty strings, unquoted `YYYY-MM-DD` dates, and trim/drop empty items in `tags`. |
 | `src/content/projects/*.md` | `title`, `cover`, `link`, `description`, `order`; optional `start` / `end` (`YYYY-MM`, `end: present` = ongoing) | **Flat `*.md` files only**. Accept optional `start`/`end` without breaking older projects that omit them. Do **not** require non-contract fields such as `published`, `tags`, or `repoUrl`. |
+| `src/content/notes/*.md` | `date` (`YYYY-MM-DD`), `tags`, Markdown body | **Flat `*.md` files only**; `date` accepts quoted / unquoted / YAML Date; `tags` trimmed, empty items dropped, defaults to `[]`; do **not** require title, description, or cover. Slug is `YYYYMMDD-HHmm` (collision suffix `-2`) and does not change when editing the date; sort by `date` desc, then slug desc. |
 | `src/content/spec/about.md` | About page Markdown body | Must accept empty frontmatter (`---\n---`). If missing or empty, fall back to `profile.bio \|\| profile.tagline` without failing the build. |
 | `src/data/profile.json` | `name`, `tagline`, `avatar`, `bio`, `email`, `social[{name,url}]` | Homepage, About fallback, footer, RSS, and JSON-LD must all read from this file—never hardcode an upstream author. |
 | `src/data/site.json` | Site-level settings + theme options | Ship sensible defaults; still guard against missing nested keys when reading, as older sites switching in may omit newer keys. |
@@ -103,7 +105,8 @@ Every theme root must include a `.site.json` manifest consumed by Colophon Studi
   "content": {
     "posts": "src/content/posts",
     "projects": "src/content/projects",
-    "profile": "src/data/profile.json"
+    "profile": "src/data/profile.json",
+    "notes": "src/content/notes"
   },
   "postFields": ["title", "published", "description", "tags", "cover"],
   "projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
@@ -180,7 +183,7 @@ Settings live in two layers: **theme options** are declared in `.site.json#optio
 
 ## 5. Required Routes & Astro Configuration
 
-### 5.1 Required Routes (10 total)
+### 5.1 Required Routes (12 total)
 
 | Route | Requirements |
 |---|---|
@@ -190,6 +193,8 @@ Settings live in two layers: **theme options** are declared in `.site.json#optio
 | `/about/` | About page, exactly one `<h1>`, rendered from `src/content/spec/about.md` (falls back to `profile.bio \|\| profile.tagline`). |
 | `/archive/` | Content timeline, exactly one `<h1>`, grouping posts by year descending; SSR outputs posts (`data-timeline="posts"`, anchor `#posts`, `published` desc) and projects (`data-timeline="projects"`, anchor `#projects`, `start` desc, `end: present` labeled 至今/迄今/Present, projects without `start` sorted by `order` ascending at the end, dated projects display localized period e.g. `2024.09 — 至今` / `Sep 2024 — Present`, items carry `data-project-period` / `data-project-order`). |
 | `/tags/` | Tag index and per-tag pages, exactly one `<h1>`; normalize tag slugs into safe single path segments (e.g., `A/B` and `A B` merge with no slashes). Paginated tag routes emit base/language-aware `rel="prev"` / `rel="next"` like post lists. |
+| `/notes/` | Notes calendar page (floor requirement since 0.4), exactly one `<h1>`; SSR outputs month calendars (`data-notes-calendar`, `data-notes-month`, marked days `data-notes-day="YYYY-MM-DD"` with counts) and a month → day grouped timeline (`data-note-month-group`, `data-note-day`, `data-note-slug`, `data-note-tag`); localized empty state; default nav includes a localized Notes link with active state; content card shows `data-count="notes"` and a base/language-aware `/notes/` link. Notes must not appear in `/archive/`, `/rss.xml`, `/tags/`, or site search. |
+| `/notes/tag/<slug>/` | Notes tag filter page (floor requirement since 0.4), exactly one `<h1>`, only notes carrying the tag; tag slugs follow post rules (`A/B` and `A B` merge); built for every declared language and `BASE_PATH`. |
 | `/404` | Outputs `dist/404.html`, exactly one `<h1>`, link back to home, and complete `<head>`. |
 | `/rss.xml` | Valid RSS XML, excludes drafts, includes `BASE_URL` in links, reads author/site metadata from `profile.json`, respects `features.rss`. |
 | `/robots.txt` | Generated dynamically with a `BASE_URL`-aware `Sitemap:` line; respects `features.robots`. When using `astro-robots-txt`, pass `policy` and `sitemap` to the integration directly instead of adding a shadowed `src/pages/robots.txt.ts`. |
@@ -309,7 +314,7 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 Verify the built `dist/` output:
 
-- [ ] All 10 required outputs exist: `index.html`, `posts/hello-world/index.html`, `projects/index.html`, `about/index.html`, `archive/index.html`, `tags/index.html`, `404.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`
+- [ ] All required outputs exist: `index.html`, `posts/hello-world/index.html`, `projects/index.html`, `about/index.html`, `archive/index.html`, `tags/index.html`, `notes/index.html`, `notes/tag/<tag>/index.html`, `404.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`
 - [ ] Every public HTML page has `h1 = 1`, absolute `canonical`, `application/ld+json`, `og:image`, and `theme-color`
 - [ ] No `localhost` links or upstream author placeholder copy remain in `dist/`
 - [ ] `robots.txt` references the subpath-correct `sitemap-index.xml`; setting `features.robots: false` produces `Disallow: /` and page `noindex`
@@ -385,6 +390,7 @@ Inspect in a real browser:
 - **Archive timelines**: `/archive/` must output both the posts timeline and the projects timeline with `data-timeline="posts"` / `data-timeline="projects"`.
 - **Social & WeChat**: when `profile.social` is non-empty it must render on home / about / footer. Use the shared inline SVG icons from `_shared/social.ts`. WeChat entries never become `<a>`: show the icon plus the WeChat ID as plain text. Unknown platforms fall back to the generic link icon.
 - **Project periods & timelines (0.3.7)**: `src/content/projects/*.md` accepts optional `start` / `end` (`YYYY-MM`, `end: present`); `.site.json#projectFields` includes `start` and `end`. `formatProjectPeriod(start, end, lang)` lives in `_shared/i18n.ts` (`zh_CN/zh_*`: `YYYY.MM — 至今` or `zh_TW` `迄今`; non-zh: `Mon YYYY — Present`). `/archive/` keeps anchors `#posts` / `#projects` and `data-timeline` attributes, sorts projects by `start` desc with undated projects by `order` at the end, and marks items with `data-project-period` / `data-project-order`. `/projects/` remains sorted by `order` and shows the localized period when present.
+- **Notes (0.4 floor capability)**: `capabilities.provides` includes `notes`, `content.notes` is required, and `routes` includes `/notes/`. Every theme implements `/notes/` and `/notes/tag/<slug>/` (navigation, content card entry, empty state, tag filtering); grouping, sorting, calendar matrix, and URLs come from `_shared/notes.ts`; base styles from `_shared/notes.css`; visual details are theme-specific. The checker unconditionally injects cross-month / same-day / tag-merge fixtures, checks them, and verifies the empty state and missing-directory builds for every theme.
 - **Content entry (0.3.7)**: Fuwari's Categories card slot becomes a Content card (`data-content-card`) showing SSR post/project counts (`data-count="posts"` / `"projects"`) linking to `/archive/#posts` and `/archive/#projects` (base/language aware via `url()` / `BASE_URL`); its Tags card (`id="tags"`) stays independent. Cactus, Sphere and template expose an equivalent visible entry (e.g. footer) with the same markers and SSR counts.
 - **Site share image & head (0.3.7)**: layouts read sanitized `site.json#shareImage` and pass `siteShareImage` to shared `Head`; og:image priority is article cover → site shareImage → theme default (non-article pages use site shareImage → theme default). Shared `Head` accepts `prevUrl`/`nextUrl` and emits absolute `rel="prev"`/`rel="next"` links, base and language aware. JSON-LD must be `BlogPosting` on post pages and `WebSite` everywhere else, exactly one per page.
 - **Template & checker**: minimal compliant theme is `themes/template` (standalone repo `colophon-theme-template`), kept as a developer template/CI sample and intentionally not listed in the user-facing `themes.json`. Contract table and checker guide: [THEMES.md](./THEMES.md). New themes must pass `pnpm check:theme <id>` and real-site verification before merge. The checker injects 2 fixture posts (plus the starter post = 3 total to exercise pagination) and 2 fixture projects (plus the starter = 3 total; present + finished periods), a generated PNG share image/banner, a fixture tag (`check` on both injected posts), `$E = mc^2$`, a `js` code block and a raw `<iframe>`; it checks JSON-LD types, mandatory `.katex` markup/CSS, highlight/copy hooks, video iframes, project timeline ordering/localized periods, `/projects/` order, content card counts/links, share-image og:image at `/`, `/demo/` and `/en/`, pagination `rel=prev/next` (including last page without `next` and paginated tag routes such as Cactus `/tags/check/2/`), and banner output when declared.

@@ -7,11 +7,12 @@
 
 ### 地板（应用无条件依赖，所有主题必须提供）
 
-- 内容路径：`src/content/posts/*.md`、`src/content/projects/*.md`（可选 `start` / `end`：`YYYY-MM`，`end: present` 表示至今）、`src/content/spec/about.md`、`src/data/profile.json`、`src/data/site.json`；`.site.json#projectFields` 含 `start`、`end`，老作品无日期仍可构建
-- 路由：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`
+- 内容路径：`src/content/posts/*.md`、`src/content/projects/*.md`（可选 `start` / `end`：`YYYY-MM`，`end: present` 表示至今）、`src/content/notes/*.md`（小笺：`date: YYYY-MM-DD`、`tags`、正文；无标题 / 摘要 / 封面）、`src/content/spec/about.md`、`src/data/profile.json`、`src/data/site.json`；`.site.json#projectFields` 含 `start`、`end`，老作品无日期仍可构建；`content.notes: "src/content/notes"` 必填
+- 路由：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/notes/tag/<slug>/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`
 - `/projects/` 仍按 `order` 升序 SSR 输出并显示本地化作品的时段（如有）
 - `/archive/` 同时输出**文章**与**作品**两类时间线（`data-timeline="posts"` / `"projects"`，锚点 `#posts` / `#projects`）：文章按 `published` 倒序；作品按 `start` 倒序，`end: present` 本地化「至今 / 迄今 / Present」，带时段项目显示中文 `2024.09 — 至今` / `2024.09 — 2025.06` 或英文 `Sep 2024 — Present` / `Sep 2024 — Jun 2025`；无 `start` 的作品按 `order` 升序排在末尾；作品项带 `data-project-period` / `data-project-order`
-- 内容入口：Fuwari 侧栏在 Categories 原位置提供「内容 / Content」卡片（SSR 文章 / 作品计数，链到 `/archive/#posts` 与 `/archive/#projects`）；Cactus / Sphere（以及 template）提供等价可见入口与 SSR 计数；Tags 卡片保持独立。计数与链接随 `BASE_PATH` 和语言前缀正确生成，标记 `data-content-card` / `data-count="posts|projects"` / `data-content-link`
+- 内容入口：Fuwari 侧栏在 Categories 原位置提供「内容 / Content」卡片（SSR 文章 / 作品 / 小笺计数，链到 `/archive/#posts`、`/archive/#projects` 与 `/notes/`）；Cactus / Sphere（以及 template）提供等价可见入口与 SSR 计数；Tags 卡片保持独立。计数与链接随 `BASE_PATH` 和语言前缀正确生成，标记 `data-content-card` / `data-count="posts|projects|notes"` / `data-content-link`
+- 小笺（0.4 起地板要求）：`capabilities.provides` 含 `notes`（小笺仍是能力 id）；`content.notes` 必填；`routes` 含 `/notes/`；默认导航（含移动抽屉）有本地化「小笺」入口并高亮当前页；`/notes/` 与 `/notes/tag/<slug>/` 在每种声明语言、根路径与子路径下都有产物：`h1=1`、完整 `<head>`（`WebSite` JSON-LD / canonical / OG / hreflang）、本地化空状态（无小笺或目录不存在也能构建，不注入 starter 小笺）、日历网格（`data-notes-calendar`、月份 `data-notes-month="YYYY-MM"`、有内容的日期 `data-notes-day="YYYY-MM-DD"` 带条数）、按「月 → 日」SSR 聚合（`data-note-month-group="YYYY-MM"`、`data-note-day="YYYY-MM-DD"`、`data-note-slug`、`data-note-tag="<slug>"`），排序 `date` 倒序、同日 slug 倒序；标签 slug 安全单段且 `A/B` 与 `A B` 合并；小笺**不进** `/archive/`、`/rss.xml`、`/tags/`、站内搜索；标签筛选页只含对应小笺。分组 / 排序 / URL 逻辑统一用 `_shared/notes.ts`，基础标记样式用 `_shared/notes.css`，视觉细节可按主题设计语言自由发挥
 - 头部：绝对 `canonical`、单条 JSON-LD（文章页 `BlogPosting`，其余全部 `WebSite`）、OG / Twitter、`og:image`（优先级：文章 `cover` → `site.json#shareImage` → 主题默认分享图；非文章页用站点分享图或主题默认；URL 按 `BASE_URL` 拼绝对地址）、`theme-color`、站长验证码
 - 分页列表页输出 `rel="prev"` / `rel="next"`（仅在有上一页 / 下一页时，经共享 `Head` 生成绝对地址，带 `BASE_PATH` 与语言前缀）
 - 多语言外壳：`.site.json#languages` 的每种语言都构建；默认语言在 `/`，其它在 `/<code>/`；首屏按浏览器语言跳转（默认语言页）、页脚切换器、`hreflang`、**404 不重定向**
@@ -25,7 +26,7 @@
 
 ### 天花板（平台允许但不要求，必须通过 `capabilities` 声明）
 
-`search`、`archive`、`tags`、`pagination`、`toc`、`readingTime`、`projects.detail`、`comments`、`notes`、`jsonld`、`shareImage`、`themeColor`、`banner`
+`search`、`archive`、`tags`、`pagination`、`toc`、`readingTime`、`projects.detail`、`comments`、`jsonld`、`shareImage`、`themeColor`、`banner`
 
 > `katex` 属于能力目录，但自 0.3.7 起是地板要求：所有 bundled 主题都必须在 `capabilities.provides` 声明 `katex`，并声明 `features.katex` 选项（默认 `true`、`requires: "katex"`）。`banner` 目前由 Fuwari 提供：`banner.src`（`type: "image"`，默认 `""`）与 `banner.position`（`type: "select"`，默认 `"center"`，choices 为 `top` / `center` / `bottom`）；`banner.src` 为空或不是安全资源地址（仅允许 `/...` 与 `http(s)://`，拒绝 `//`、`javascript:` 等）时不启用头图，空值恢复无头图布局。署名（credit）暂不开放为选项。未声明 `banner` 选项的主题不显示，换主题时应用保留隐藏值。
 
@@ -73,6 +74,8 @@
 | `markdown.ts` + `markdown.css` | Admonitions / GitHub 卡片 / Spoiler / `::video` 插件与样式，以及共享复制按钮样式（支持 remark 与 Satteri） |
 | `CodeCopy.astro` | 隐藏本地化标记 + 无框架复制按钮脚本（给没有复制按钮的 `<pre>` 补充按钮，点击委托复制；`copyCode` / `copied` 文案在 `i18n.ts`） |
 | `images.ts` | Markdown 图片尺寸 + lazy（rehype 与 Satteri 两种形态） |
+| `notes.ts` | 小笺视图唯一数据实现：日期归一化、排序（date 倒序 / 同日 slug 倒序）、按年 / 月 / 日分组、日历矩阵、标签 slug 规范化与 URL 生成（带 base / 语言前缀）、本地化月份 / 日期标签 |
+| `notes.css` | 小笺日历与时间线基础结构样式（`data-*` 标记约定，主题按设计覆写） |
 | `build-multilingual.mjs` | 多语言构建脚本（根路径与子路径、base 幂等、pagefind 可选） |
 
 新增 / 修改共享实现后运行 `pnpm sync:kit`，它会把 `_shared/*` 逐字节同步到每套主题的 `src/_colophon/`。CI 用 `pnpm sync:kit:check` 断言零漂移。
@@ -103,7 +106,8 @@ pnpm check:theme all
 10. 临时设置 `site.json#shareImage` 为生成的 `/zz-colophon-share.png`，断言无封面文章与首页 `og:image` 在根路径、子路径与 `/en/` 外壳均指向该分享图的绝对地址（带 base/语言前缀）
 11. 临时设置 `postsPerPage: 1`，沿默认与 `/en/` 列表页分页链校验：第 1 页无 `prev` 且有 `next`；第 2 页 `prev` 指回第 1 页 canonical、`next` 指向真实存在的第 3 页；最后一页无 `next` 且页数正确；href 为带 `BASE_PATH` 与语言前缀且不重复的绝对地址。对带分页标签路由（如 Cactus `tags/[tag]/[...page].astro`）同样校验 `/tags/check/` 与 `/tags/check/2/` 的 `rel=prev/next`
 12. 若主题声明 `banner.src` 选项，临时生成有效 PNG 并设置 `banner.src` + `banner.position=top`（不会因找不到位图而静默跳过；生成失败则明确报错），断言根路径与子路径构建都输出带 `BASE_PATH` 的 banner `<img>` 与 `object-position`
-13. 校验微信 / Steam / 未知平台社交链接；所有临时 fixture、`site.json`、`profile.json`、生成 PNG 与文章/作品文件在 `finally` 中恢复或删除，不会污染主题源码
+13. 校验微信 / Steam / 未知平台社交链接；所有临时 fixture、`site.json`、`profile.json`、生成 PNG 与文章/作品/小笺文件在 `finally` 中恢复或删除，不会污染主题源码
+14. 小笺检查（0.4 起对**所有**主题无条件执行，template 同样）：`.site.json` 声明 `content.notes` / `capabilities.provides` 含 `notes` / `routes` 含 `/notes/`、页面文件存在；注入跨月、同日多条、共享标签、`A/B` 与 `A B` 合并的 fixture 小笺后，在根路径与 `/demo/` 每种声明语言构建并断言 `/notes/`、`/notes/tag/<slug>/` 存在且 `h1=1`、`</html>` 收尾、完整 head；日历标记、月 / 日聚合、排序、标签筛选、`A/B` 合并、导航「小笺」链接（带 base / 语言前缀、当前页 `aria-current`）、内容卡片 `data-count="notes"` 与链接、Markdown 扩展渲染；小笺不进入 `/archive/`、`/rss.xml`、`/tags/`；临时移走全部小笺验证空状态（无目录不报错、无 starter 注入），`finally` 恢复
 
 ## 从零开始新主题
 

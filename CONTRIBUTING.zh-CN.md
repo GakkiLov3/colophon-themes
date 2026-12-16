@@ -35,7 +35,7 @@ Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外
 ### 不允许差异（平台硬契约）
 
 - 内容目录路径与 frontmatter 契约字段
-- 10 条必需路由的路径与基本行为
+- 12 条必需路由的路径与基本行为（含小笺 `/notes/` 与 `/notes/tag/<slug>/`）
 - 站点级设置与已声明主题选项的实际生效逻辑
 - KaTeX 公式渲染（`features.katex` 默认 `true`）与共享代码高亮 / 复制按钮属于地板要求，不是可选项
 - `<head>` SEO / 分享元信息与 URL 安全白名单
@@ -54,6 +54,7 @@ Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外
 4. 必须自带可独立构建通过的 starter 内容，且**不得残留**上游作者姓名、演示站 `localhost` 链接或示例垃圾文章：
    - `src/content/posts/hello-world.md`
    - `src/content/projects/sample-project.md`
+   - `src/content/notes/*.md`（至少一条示例小笺）
    - `src/content/spec/about.md`
    - `src/data/profile.json`
    - `src/data/site.json`
@@ -64,12 +65,13 @@ Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外
 
 ## 3. 内容契约（不可变）
 
-Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content Collection schema 都必须兼容它们：
+Colophon 工作台只读写以下内容位置与字段。任何主题的 Content Collection schema 都必须兼容它们：
 
 | 路径 | 契约字段 / 格式 | Schema 与兼容要求 |
 |---|---|---|
 | `src/content/posts/*.md` | `title`、`published`、`description`、`tags`、`cover` | **只允许扁平 `*.md`**，禁止 `<slug>/index.md`。schema 必须接受空字符串、未加引号的 `YYYY-MM-DD` 日期、`tags` 自动 trim 并去空项。 |
 | `src/content/projects/*.md` | `title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present` 表示至今） | **只允许扁平 `*.md`**。schema 必须接受可选的 `start` / `end`，老作品没有这两个字段仍可构建。**禁止**强制要求 `published`、`tags`、`repoUrl` 等非契约字段。 |
+| `src/content/notes/*.md` | `date`（`YYYY-MM-DD`）、`tags`、正文 Markdown | **只允许扁平 `*.md`**；`date` 接受引号 / 未引号 / YAML Date；`tags` trim 去空去重、默认空数组；**不要**要求标题、摘要、封面字段。slug 为 `YYYYMMDD-HHmm`（冲突加 `-2`），编辑日期不改文件名；排序 `date` 倒序，同日 slug 倒序。 |
 | `src/content/spec/about.md` | 关于页 Markdown 正文 | 允许空 frontmatter（`---\n---`）；文件缺失或为空时回退显示 `profile.bio \|\| profile.tagline`，**绝不能**导致构建报错。 |
 | `src/data/profile.json` | `name`、`tagline`、`avatar`、`bio`、`email`、`social[{name,url}]` | 首页、关于回退、页脚、RSS、JSON-LD 全部读它，禁止写死上游作者信息。 |
 | `src/data/site.json` | 站点级设置 + 主题选项 | 主题必须自带完整默认文件；代码读取任意嵌套键时仍须防缺省（老站点切换过来时可能缺字段）。 |
@@ -103,7 +105,8 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
   "content": {
     "posts": "src/content/posts",
     "projects": "src/content/projects",
-    "profile": "src/data/profile.json"
+    "profile": "src/data/profile.json",
+    "notes": "src/content/notes"
   },
   "postFields": ["title", "published", "description", "tags", "cover"],
   "projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
@@ -180,7 +183,7 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 
 ## 5. 必需路由与 Astro 构建配置
 
-### 5.1 必需路由（10 条）
+### 5.1 必需路由（12 条）
 
 | 路由 | 要求 |
 |---|---|
@@ -189,7 +192,9 @@ Colophon 工作台只读写以下 5 个位置与字段。任何主题的 Content
 | `/projects/` | 作品列表页，恰好 1 个 `<h1>`，按 `order` 升序排列，**必须在 SSR HTML 中直接输出真实作品**（不能仅靠客户端 JS 渲染空壳）；带 `start`/`end` 的作品显示本地化时段。 |
 | `/about/` | 关于页，恰好 1 个 `<h1>`，渲染 `src/content/spec/about.md`（缺失时回退 `profile.bio \|\| profile.tagline`）。 |
 | `/archive/` | 内容时间线，恰好 1 个 `<h1>`，文章部分按年份倒序聚合；SSR 同时输出文章（`data-timeline="posts"`、锚点 `#posts`、`published` 倒序）与作品（`data-timeline="projects"`、锚点 `#projects`、`start` 倒序、`end: present` 本地化标注 至今/迄今/Present、无 `start` 作品按 `order` 升序排在末尾、带日期作品显示 `2024.09 — 至今` / `Sep 2024 — Present` 等本地化时段，项目项带 `data-project-period` / `data-project-order`）。 |
-| `/tags/` | 标签索引与标签聚合页，恰好 1 个 `<h1>`；标签 slug 必须规范化为安全单段（例如 `A/B` 与 `A B` 合并，绝不产生多级斜杠路径）。带分页的标签页与文章列表一样输出带 base / 语言前缀的 `rel="prev"` / `rel="next"`。 |
+| `/tags/` | 标签索引与标签聚合页，恰好 1 个 `<h1>`；只收文章标签（小笺标签不混入）。标签 slug 必须规范化为安全单段（例如 `A/B` 与 `A B` 合并，绝不产生多级斜杠路径）。带分页的标签页与文章列表一样输出带 base / 语言前缀的 `rel="prev"` / `rel="next"`。 |
+| `/notes/` | 小笺日历页（0.4 起地板要求），恰好 1 个 `<h1>`；SSR 输出月份日历网格（`data-notes-calendar`、月份 `data-notes-month`、有内容的日期 `data-notes-day="YYYY-MM-DD"` 带条数）与按「月 → 日」聚合时间线（`data-note-month-group` / `data-note-day` / `data-note-slug` / `data-note-tag`）；空状态本地化；默认导航含本地化「小笺」入口并高亮当前页；内容卡片 `data-count="notes"` 与 `/notes/` 链接（带 base / 语言前缀）。小笺不进 `/archive/`、`/rss.xml`、`/tags/`、站内搜索。 |
+| `/notes/tag/<slug>/` | 小笺标签筛选页（0.4 起地板要求），恰好 1 个 `<h1>`，只含带该标签的小笺；标签 slug 与文章同规则（`A/B` 与 `A B` 合并），每种声明语言与子路径都有产物。 |
 | `/404` | 生成 `dist/404.html`，恰好 1 个 `<h1>`，带返回首页链接与完整 `<head>`。 |
 | `/rss.xml` | 有效 RSS XML，过滤草稿，链接正确包含 `BASE_URL`，站点信息读 `profile.json`；受 `features.rss` 控制。 |
 | `/robots.txt` | 动态生成，包含带 `BASE_URL` 的 `Sitemap:` 声明；受 `features.robots` 控制。若使用 `astro-robots-txt` 集成，必须直接给集成传 `policy` 和 `sitemap`，不要另写会被遮蔽的 `src/pages/robots.txt.ts`。 |
@@ -385,4 +390,5 @@ done
 - **作品时段与时间线（0.3.7）**：`src/content/projects/*.md` 接受可选 `start` / `end`（`YYYY-MM`，`end: present`）；`.site.json#projectFields` 包含 `start`、`end`。共享 `_shared/i18n.ts` 提供 `formatProjectPeriod(start, end, lang)`（`zh_CN`/`zh_*`：`YYYY.MM — 至今`，`zh_TW` 用 `迄今`；非中文：`Mon YYYY — Present`）。`/archive/` 保留锚点 `#posts` / `#projects` 与 `data-timeline`，作品按 `start` 倒序、无日期按 `order` 排在末尾，项目项标记 `data-project-period` / `data-project-order`；`/projects/` 仍按 `order` 并在有时段时显示本地化时段。
 - **内容入口（0.3.7）**：Fuwari 侧栏把原 Categories 卡片位置改为「内容 / Content」卡片（`data-content-card`），SSR 输出文章 / 作品计数（`data-count="posts"` / `"projects"`），链接到 `/archive/#posts`、`/archive/#projects`（经 `url()` / `BASE_URL` 带 base 与语言前缀）；Tags 卡片（`id="tags"`）保持独立。Cactus / Sphere / template 提供等价可见入口（如页脚）并使用相同标记与 SSR 计数。
 - **站点分享图与头部（0.3.7）**：主题布局读取经白名单净化的 `site.json#shareImage`，把 `siteShareImage` 传给共享 `Head`；`og:image` 优先级为文章 `cover` → 站点分享图 → 主题默认（非文章页用站点分享图 → 主题默认）。共享 `Head` 新增 `prevUrl`/`nextUrl`，输出带 base 与语言前缀的绝对 `rel="prev"` / `rel="next"`。JSON-LD 在文章页为 `BlogPosting`，其余页面为 `WebSite`，每页恰好 1 条。
+- **小笺（0.4 地板能力）**：`capabilities.provides` 含 `notes`、`content.notes` 必填、`routes` 含 `/notes/`；所有主题实现 `/notes/` 与 `/notes/tag/<slug>/`（导航 / 内容卡片 / 空状态 / 标签筛选），分组、排序、日历矩阵与 URL 统一由 `_shared/notes.ts` 提供，基础样式 `_shared/notes.css`；视觉细节属于主题差异。检查器对每套主题无条件注入跨月 / 同日多条 / 标签合并 fixture 并校验，且验证无小笺空状态与缺目录构建。
 - **模板与检查命令**：最小合规主题见 `themes/template`（独立模板仓库 `colophon-theme-template`）。契约总表与检查器说明见 [THEMES.md](./THEMES.md)。新主题合入前必须 `pnpm check:theme <id>` 通过并完成真站验收。检查器现注入 2 篇 fixture 文章（加 starter 共 3 篇以验证分页）与 2 个 fixture 作品（加示例作品共 3 个；present + 结束月份）、生成的 PNG 分享图 / 头图、fixture 标签（两篇 fixture 文章都带 `check`）、`$E = mc^2$`、`js` 代码块与原始 `<iframe>`，校验 JSON-LD 类型、必查的 `.katex` 标记与 KaTeX 样式、高亮与复制按钮钩子、视频 iframe、作品时间线排序与多语言时段、`/projects/` 的 `order`、内容卡片计数与链接、根路径 / 子路径 / `/en/` 的分享图 `og:image`、分页 `rel=prev/next`（含最后一页无 `next` 与 Cactus `/tags/check/2/` 等标签分页）、以及声明了 banner 时的头图输出。
