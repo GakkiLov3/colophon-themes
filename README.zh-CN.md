@@ -65,10 +65,11 @@
 - **固定内容路径**：
   - `src/content/posts/*.md`（文章，扁平文件）
   - `src/content/projects/*.md`（作品，扁平文件）
+  - `src/content/notes/*.md`（小笺，扁平文件：`date`、`tags`、正文）
   - `src/content/spec/about.md`（关于页正文，缺失回退 `profile.bio || profile.tagline`）
   - `src/data/profile.json`（个人资料）
   - `src/data/site.json`（站点级设置与主题选项）
-- **10 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。
+- **12 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/notes/tag/<slug>/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。自 0.4 起小笺是所有主题的地板能力：日历页、月 / 日聚合时间线、标签筛选、空状态、导航入口与内容卡片计数。
 - **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与学生自接 GoatCounter 统计。
 - **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。学生正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus 与 Sphere 在 0.3.5 补齐。
 - **演示站分工**：`colophon-demo` 是 Colophon 产品演示 / 前期测试站；每套主题的演示站命名为 `colophon-<id>`（如 `colophon-cactus`、`colophon-sphere`），基本是上游主题的原样 fork，只做最小修改、不需要填充内容。

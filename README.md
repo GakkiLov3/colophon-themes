@@ -65,10 +65,11 @@ Since Colophon v0.3.4, every theme in this repository follows one shared contrac
 - **Fixed content paths**:
   - `src/content/posts/*.md` (flat Markdown posts)
   - `src/content/projects/*.md` (flat Markdown projects)
+  - `src/content/notes/*.md` (flat Markdown notes: `date`, `tags`, body)
   - `src/content/spec/about.md` (About page body; falls back to `profile.bio || profile.tagline` when missing)
   - `src/data/profile.json` (author profile)
   - `src/data/site.json` (site-level settings & theme options)
-- **10 required routes**: `/`, `/posts/<slug>/`, `/projects/`, `/about/`, `/archive/`, `/tags/`, `/404`, `/rss.xml`, `/robots.txt`, and `/sitemap-index.xml` (legacy routes such as `/blog/` redirect via static `noindex` pages).
+- **12 required routes**: `/`, `/posts/<slug>/`, `/projects/`, `/about/`, `/archive/`, `/tags/`, `/notes/`, `/notes/tag/<slug>/`, `/404`, `/rss.xml`, `/robots.txt`, and `/sitemap-index.xml` (legacy routes such as `/blog/` redirect via static `noindex` pages). Notes are a floor capability for every theme since 0.4: calendar page, month/day timeline, tag filtering, empty state, nav entry, and content-card counts.
 - **Consistent settings**: accent hue, pagination size, RSS toggle, site language, `robots` switch, site identity (`logo` / `favicon` / `footer`), custom navigation menu, search-engine verification metas, and self-hosted/personal GoatCounter analytics.
 - **Multilingual shells**: every language in `.site.json#languages` is built as its own shell (default language at the root, others under `/<code>/`); visitors are routed by browser language before first paint and can switch manually in the footer. Student content stays in one language. Required from Colophon v0.3.5; Cactus and Sphere are being updated in 0.3.5.
 - **Demo sites**: `colophon-demo` is the Colophon product demo / early testing site. Each theme's demo site is named `colophon-<id>` (for example `colophon-cactus`, `colophon-sphere`): essentially a fork of the upstream theme with minimal changes and no required filler content.

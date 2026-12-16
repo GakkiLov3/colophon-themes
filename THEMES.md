@@ -1,4 +1,4 @@
-# Colophon 主题契约（0.3.7）
+# Colophon 主题契约（0.4）
 
 本文件是主题作者的最短路径：**能做什么、必须做什么、怎么自检**。
 完整字段说明见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) / [CONTRIBUTING.md](./CONTRIBUTING.md)。

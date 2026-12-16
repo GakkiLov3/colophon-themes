@@ -147,8 +147,10 @@ Every theme root must include a `.site.json` manifest consumed by Colophon Studi
     { "path": "/archive/", "label": "归档", "labelEn": "Archive" },
     { "path": "/tags/", "label": "标签", "labelEn": "Tags" },
     { "path": "/projects/", "label": "作品", "labelEn": "Projects" },
+    { "path": "/notes/", "label": "小笺", "labelEn": "Notes" },
     { "path": "/about/", "label": "关于", "labelEn": "About" }
-  ]
+  ],
+  "capabilities": { "catalog": 1, "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "notes"] }
 }
 ```
 
@@ -314,7 +316,7 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 Verify the built `dist/` output:
 
-- [ ] All required outputs exist: `index.html`, `posts/hello-world/index.html`, `projects/index.html`, `about/index.html`, `archive/index.html`, `tags/index.html`, `notes/index.html`, `notes/tag/<tag>/index.html`, `404.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`
+- [ ] All 12 required route outputs exist: `index.html`, `posts/hello-world/index.html`, `projects/index.html`, `about/index.html`, `archive/index.html`, `tags/index.html`, `notes/index.html`, `notes/tag/<tag>/index.html`, `404.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`
 - [ ] Every public HTML page has `h1 = 1`, absolute `canonical`, `application/ld+json`, `og:image`, and `theme-color`
 - [ ] No `localhost` links or upstream author placeholder copy remain in `dist/`
 - [ ] `robots.txt` references the subpath-correct `sitemap-index.xml`; setting `features.robots: false` produces `Disallow: /` and page `noindex`
@@ -347,7 +349,7 @@ A passing local build is not sufficient on its own. Create a test site (or switc
 
 ```bash
 BASE="https://<your-user>.github.io/<test-repo>"
-for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
+for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "notes/" "notes/tag/check/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/$seg")
   echo "$code  $BASE/$seg"
 done
@@ -356,10 +358,10 @@ done
 
 Inspect in a real browser:
 
-- [ ] Home, post, projects, about, archive, tags, and 404 render cleanly in light and dark modes
+- [ ] Home, post, projects, about, archive, tags, notes calendar, notes tag page, and 404 render cleanly in light and dark modes; default Notes nav link and content-card count are correct
 - [ ] Changing `themeColorHue`, `postsPerPage`, and `lang` (`zh_CN` ↔ `en`) and republishing takes effect live
 - [ ] Switching languages from every language page (including via the footer switcher, and on a nonexistent path) lands on the right page without doubling the base or redirect-looping
-- [ ] Switching from the new theme to `fuwari` and back preserves all posts, projects, `about.md`, and settings
+- [ ] Switching from the new theme to `fuwari` and back preserves all posts, projects, notes, `about.md`, and settings
 
 ---
 
@@ -378,9 +380,9 @@ Inspect in a real browser:
 
 ---
 
-## 10. v0.3.5–0.3.7 theme architecture addendum
+## 10. v0.3.5–0.4 theme architecture addendum
 
-- **Shared kit**: `_shared/` is the single source of truth; `pnpm sync:kit` copies it byte-for-byte into each theme's `src/_colophon/`. Themes must not duplicate head / i18n / robots / analytics / social / multilingual / markdown / images / code-copy implementations. After editing shared files run sync; CI runs `pnpm sync:kit:check`.
+- **Shared kit**: `_shared/` is the single source of truth; `pnpm sync:kit` copies it byte-for-byte into each theme's `src/_colophon/`. Themes must not duplicate head / i18n / robots / analytics / social / multilingual / markdown / images / notes / code-copy implementations. After editing shared files run sync; CI runs `pnpm sync:kit:check`.
 - **Capability catalog**: `.site.json` must declare `capabilities: { catalog: 1, provides: [...] }`; options use `requires` (e.g. `postsPerPage -> pagination`, `themeColorHue -> themeColor`, `features.katex -> katex`, `banner.src` / `banner.position -> banner`). The app only renders options whose required capability is provided (not greyed out).
 - **Multilingual shells are mandatory**: every theme must support every language declared in `.site.json#languages` (at least `zh_CN` + `en`). `pnpm check:theme <id>` builds temporary fixture content at both `/` and `/demo/`, and verifies head tags, language output directories, footer switcher links without duplicated base, and no language redirect on 404.
 - **Universal Markdown**: every theme must render Admonitions, GitHub cards `::github{...}`, Spoiler `:spoiler[...]` and `::video{src="..."}`. Plugins and base styles live in `_shared/markdown.ts` / `_shared/markdown.css` and support both remark/rehype (Astro 4/5) and Satteri (Astro 7).
@@ -391,6 +393,6 @@ Inspect in a real browser:
 - **Social & WeChat**: when `profile.social` is non-empty it must render on home / about / footer. Use the shared inline SVG icons from `_shared/social.ts`. WeChat entries never become `<a>`: show the icon plus the WeChat ID as plain text. Unknown platforms fall back to the generic link icon.
 - **Project periods & timelines (0.3.7)**: `src/content/projects/*.md` accepts optional `start` / `end` (`YYYY-MM`, `end: present`); `.site.json#projectFields` includes `start` and `end`. `formatProjectPeriod(start, end, lang)` lives in `_shared/i18n.ts` (`zh_CN/zh_*`: `YYYY.MM — 至今` or `zh_TW` `迄今`; non-zh: `Mon YYYY — Present`). `/archive/` keeps anchors `#posts` / `#projects` and `data-timeline` attributes, sorts projects by `start` desc with undated projects by `order` at the end, and marks items with `data-project-period` / `data-project-order`. `/projects/` remains sorted by `order` and shows the localized period when present.
 - **Notes (0.4 floor capability)**: `capabilities.provides` includes `notes`, `content.notes` is required, and `routes` includes `/notes/`. Every theme implements `/notes/` and `/notes/tag/<slug>/` (navigation, content card entry, empty state, tag filtering); grouping, sorting, calendar matrix, and URLs come from `_shared/notes.ts`; base styles from `_shared/notes.css`; visual details are theme-specific. The checker unconditionally injects cross-month / same-day / tag-merge fixtures, checks them, and verifies the empty state and missing-directory builds for every theme.
-- **Content entry (0.3.7)**: Fuwari's Categories card slot becomes a Content card (`data-content-card`) showing SSR post/project counts (`data-count="posts"` / `"projects"`) linking to `/archive/#posts` and `/archive/#projects` (base/language aware via `url()` / `BASE_URL`); its Tags card (`id="tags"`) stays independent. Cactus, Sphere and template expose an equivalent visible entry (e.g. footer) with the same markers and SSR counts.
+- **Content entry (0.3.7)**: Fuwari's Categories card slot becomes a Content card (`data-content-card`) showing SSR post/project/notes counts (`data-count="posts"` / `"projects"` / `"notes"`) linking to `/archive/#posts`, `/archive/#projects`, and `/notes/` (base/language aware via `url()` / `BASE_URL`); its Tags card (`id="tags"`) stays independent. Cactus, Sphere, and template expose an equivalent visible entry (footer) with the same markers and SSR counts.
 - **Site share image & head (0.3.7)**: layouts read sanitized `site.json#shareImage` and pass `siteShareImage` to shared `Head`; og:image priority is article cover → site shareImage → theme default (non-article pages use site shareImage → theme default). Shared `Head` accepts `prevUrl`/`nextUrl` and emits absolute `rel="prev"`/`rel="next"` links, base and language aware. JSON-LD must be `BlogPosting` on post pages and `WebSite` everywhere else, exactly one per page.
 - **Template & checker**: minimal compliant theme is `themes/template` (standalone repo `colophon-theme-template`), kept as a developer template/CI sample and intentionally not listed in the user-facing `themes.json`. Contract table and checker guide: [THEMES.md](./THEMES.md). New themes must pass `pnpm check:theme <id>` and real-site verification before merge. The checker injects 2 fixture posts (plus the starter post = 3 total to exercise pagination) and 2 fixture projects (plus the starter = 3 total; present + finished periods), a generated PNG share image/banner, a fixture tag (`check` on both injected posts), `$E = mc^2$`, a `js` code block and a raw `<iframe>`; it checks JSON-LD types, mandatory `.katex` markup/CSS, highlight/copy hooks, video iframes, project timeline ordering/localized periods, `/projects/` order, content card counts/links, share-image og:image at `/`, `/demo/` and `/en/`, pagination `rel=prev/next` (including last page without `next` and paginated tag routes such as Cactus `/tags/check/2/`), and banner output when declared.

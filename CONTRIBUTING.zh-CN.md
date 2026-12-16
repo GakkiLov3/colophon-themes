@@ -147,8 +147,10 @@ Colophon 工作台只读写以下内容位置与字段。任何主题的 Content
     { "path": "/archive/", "label": "归档", "labelEn": "Archive" },
     { "path": "/tags/", "label": "标签", "labelEn": "Tags" },
     { "path": "/projects/", "label": "作品", "labelEn": "Projects" },
+    { "path": "/notes/", "label": "小笺", "labelEn": "Notes" },
     { "path": "/about/", "label": "关于", "labelEn": "About" }
-  ]
+  ],
+  "capabilities": { "catalog": 1, "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "notes"] }
 }
 ```
 
@@ -314,7 +316,7 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 对构建产物 `dist/` 逐项核对：
 
-- [ ] 10 条必需路径产物全部存在：`index.html`、`posts/hello-world/index.html`、`projects/index.html`、`about/index.html`、`archive/index.html`、`tags/index.html`、`404.html`、`rss.xml`、`robots.txt`、`sitemap-index.xml`
+- [ ] 12 条必需路径产物全部存在：`index.html`、`posts/hello-world/index.html`、`projects/index.html`、`about/index.html`、`archive/index.html`、`tags/index.html`、`notes/index.html`、`notes/tag/<tag>/index.html`、`404.html`、`rss.xml`、`robots.txt`、`sitemap-index.xml`
 - [ ] 上述每张 HTML 页面均满足：`<h1>` 数量 = 1、存在绝对 `canonical`、存在 `application/ld+json`、存在 `og:image`、存在 `theme-color`
 - [ ] `dist/` 中无 `localhost` 链接、无上游作者姓名残留
 - [ ] `robots.txt` 中 `Sitemap:` 指向带正确 `BASE_PATH` 的 `sitemap-index.xml`；`features.robots: false` 时输出 `Disallow: /` 且页面带 `noindex`
@@ -345,7 +347,7 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 ```bash
 BASE="https://<your-user>.github.io/<test-repo>"
-for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
+for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "notes/" "notes/tag/check/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/$seg")
   echo "$code  $BASE/$seg"
 done
@@ -354,10 +356,10 @@ done
 
 同时在真实浏览器中检查：
 
-- [ ] 首页、文章、作品、关于、归档、标签、404 视觉正常、明暗切换正常
+- [ ] 首页、文章、作品、关于、归档、标签、小笺日历、小笺标签页、404 视觉正常、明暗切换正常；默认导航「小笺」与内容卡片计数正确
 - [ ] 修改主题色（`themeColorHue`）、每页文章数（`postsPerPage`）、站点语言（`zh_CN` ↔ `en`）并发布后生效
 - [ ] 从每种语言页面切换语言（含页脚切换器，以及访问不存在的路径时）都落到正确页面，不重复 base、不循环重定向
-- [ ] 从该主题切到 `fuwari` 再切回来，文章、作品、关于页与设置均未丢失
+- [ ] 从该主题切到 `fuwari` 再切回来，文章、作品、小笺、关于页与设置均未丢失
 
 ---
 
@@ -376,9 +378,9 @@ done
 
 ---
 
-## 10. 0.3.5–0.3.7 主题架构补充
+## 10. 0.3.5–0.4 主题架构补充
 
-- **共享实现**：`_shared/` 为唯一来源，`pnpm sync:kit` 同步到每套主题 `src/_colophon/`；主题不得复制 head / i18n / robots / analytics / social / multilingual / markdown / images / 复制按钮的实现。修改共享文件后必须同步，CI 用 `pnpm sync:kit:check` 检查零漂移。
+- **共享实现**：`_shared/` 为唯一来源，`pnpm sync:kit` 同步到每套主题 `src/_colophon/`；主题不得复制 head / i18n / robots / analytics / social / multilingual / markdown / images / notes / 复制按钮的实现。修改共享文件后必须同步，CI 用 `pnpm sync:kit:check` 检查零漂移。
 - **能力目录**：`.site.json` 必须包含 `capabilities: { catalog: 1, provides: [...] }`；选项用 `requires` 声明依赖能力（如 `postsPerPage -> pagination`、`themeColorHue -> themeColor`、`features.katex -> katex`、`banner.src` / `banner.position -> banner`）。应用只显示主题声明支持的能力对应的选项；未声明不显示。
 - **多语言外壳是硬要求**：所有主题（包括新主题）必须支持 `.site.json#languages` 声明的全部语言（至少 `zh_CN` + `en`）。先跑 `pnpm sync:kit` 再 `pnpm check:theme <id>`，检查器会以小号临时内容做根路径 `/` 与子路径 `/demo/` 两次构建，验证 head、语言目录、页脚切换链接不重复 base、404 无语言重定向。
 - **通用 Markdown**：所有主题必须渲染 Admonitions、GitHub 卡片 `::github{...}`、Spoiler `:spoiler[...]`、`::video{src="..."}`；插件与基础样式在 `_shared/markdown.ts` / `_shared/markdown.css`。共享插件同时支持 remark/rehype（Astro 4/5）与 Satteri（Astro 7）。
@@ -388,7 +390,7 @@ done
 - **归档时间线**：`/archive/` 同时包含文章时间线与作品时间线，分别输出 `data-timeline="posts"` / `data-timeline="projects"`。
 - **社交与微信**：`profile.social` 非空时在首页 / 关于 / 页脚至少一处渲染；使用 `_shared/social.ts` 的统一内联 SVG 图标；微信条目不生成 `<a>`，显示图标 + 微信号纯文本；未知平台回退通用链接图标。
 - **作品时段与时间线（0.3.7）**：`src/content/projects/*.md` 接受可选 `start` / `end`（`YYYY-MM`，`end: present`）；`.site.json#projectFields` 包含 `start`、`end`。共享 `_shared/i18n.ts` 提供 `formatProjectPeriod(start, end, lang)`（`zh_CN`/`zh_*`：`YYYY.MM — 至今`，`zh_TW` 用 `迄今`；非中文：`Mon YYYY — Present`）。`/archive/` 保留锚点 `#posts` / `#projects` 与 `data-timeline`，作品按 `start` 倒序、无日期按 `order` 排在末尾，项目项标记 `data-project-period` / `data-project-order`；`/projects/` 仍按 `order` 并在有时段时显示本地化时段。
-- **内容入口（0.3.7）**：Fuwari 侧栏把原 Categories 卡片位置改为「内容 / Content」卡片（`data-content-card`），SSR 输出文章 / 作品计数（`data-count="posts"` / `"projects"`），链接到 `/archive/#posts`、`/archive/#projects`（经 `url()` / `BASE_URL` 带 base 与语言前缀）；Tags 卡片（`id="tags"`）保持独立。Cactus / Sphere / template 提供等价可见入口（如页脚）并使用相同标记与 SSR 计数。
+- **内容入口（0.3.7）**：Fuwari 侧栏把原 Categories 卡片位置改为「内容 / Content」卡片（`data-content-card`），SSR 输出文章 / 作品 / 小笺计数（`data-count="posts"` / `"projects"` / `"notes"`），链接到 `/archive/#posts`、`/archive/#projects`、`/notes/`（经 `url()` / `BASE_URL` 带 base 与语言前缀）；Tags 卡片（`id="tags"`）保持独立。Cactus / Sphere / template 在页脚提供等价可见入口并使用相同标记与 SSR 计数。
 - **站点分享图与头部（0.3.7）**：主题布局读取经白名单净化的 `site.json#shareImage`，把 `siteShareImage` 传给共享 `Head`；`og:image` 优先级为文章 `cover` → 站点分享图 → 主题默认（非文章页用站点分享图 → 主题默认）。共享 `Head` 新增 `prevUrl`/`nextUrl`，输出带 base 与语言前缀的绝对 `rel="prev"` / `rel="next"`。JSON-LD 在文章页为 `BlogPosting`，其余页面为 `WebSite`，每页恰好 1 条。
 - **小笺（0.4 地板能力）**：`capabilities.provides` 含 `notes`、`content.notes` 必填、`routes` 含 `/notes/`；所有主题实现 `/notes/` 与 `/notes/tag/<slug>/`（导航 / 内容卡片 / 空状态 / 标签筛选），分组、排序、日历矩阵与 URL 统一由 `_shared/notes.ts` 提供，基础样式 `_shared/notes.css`；视觉细节属于主题差异。检查器对每套主题无条件注入跨月 / 同日多条 / 标签合并 fixture 并校验，且验证无小笺空状态与缺目录构建。
 - **模板与检查命令**：最小合规主题见 `themes/template`（独立模板仓库 `colophon-theme-template`）。契约总表与检查器说明见 [THEMES.md](./THEMES.md)。新主题合入前必须 `pnpm check:theme <id>` 通过并完成真站验收。检查器现注入 2 篇 fixture 文章（加 starter 共 3 篇以验证分页）与 2 个 fixture 作品（加示例作品共 3 个；present + 结束月份）、生成的 PNG 分享图 / 头图、fixture 标签（两篇 fixture 文章都带 `check`）、`$E = mc^2$`、`js` 代码块与原始 `<iframe>`，校验 JSON-LD 类型、必查的 `.katex` 标记与 KaTeX 样式、高亮与复制按钮钩子、视频 iframe、作品时间线排序与多语言时段、`/projects/` 的 `order`、内容卡片计数与链接、根路径 / 子路径 / `/en/` 的分享图 `og:image`、分页 `rel=prev/next`（含最后一页无 `next` 与 Cactus `/tags/check/2/` 等标签分页）、以及声明了 banner 时的头图输出。
