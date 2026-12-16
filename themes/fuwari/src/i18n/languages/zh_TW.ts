@@ -50,9 +50,10 @@ export const zh_TW: Translation = {
 	[Key.content]: "內容",
 	[Key.notes]: "小箋",
 	[Key.noNotes]: "還沒有小箋。",
-	[Key.notesCalendar]: "小箋日曆",
+	[Key.notesHeatmap]: "小箋熱力圖",
 	[Key.notesTimeline]: "小箋時間線",
-	[Key.notesTagged]: "這個標籤下的小箋",
-	[Key.filterByTag]: "按標籤篩選",
-	[Key.backToNotes]: "返回小箋",
+	[Key.notesHeatmapHint]: "過去一年的小箋 · 點擊方塊跳到當天",
+	[Key.notesFew]: "少",
+	[Key.notesMany]: "多",
+
 };

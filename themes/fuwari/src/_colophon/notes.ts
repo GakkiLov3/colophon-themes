@@ -1,9 +1,10 @@
 /**
- * 小笺（notes）共享实现：唯一的数据规范化、排序、分组、日历矩阵、
- * 标签 slug 与 URL / 导航判断。主题只负责布局与视觉，不要各自复制这些规则。
+ * 小笺（notes）共享实现：唯一的数据规范化、排序、分组、热力图矩阵、
+ * 月份 / 日期格式化与 URL / 导航判断。主题只负责布局与视觉，不要各自复制这些规则。
  *
- * 内容契约：src/content/notes/*.md 扁平文件，frontmatter 只有 date / tags，
- * 正文是 Markdown；没有 title / description / cover。
+ * 内容契约：src/content/notes/*.md 扁平文件，frontmatter 只有 date（YYYY-MM-DD），
+ * 正文是 Markdown；没有 title / description / cover / tags。
+ * 旧文件里残留的 tags 字段会被自然忽略，不参与展示或筛选。
  */
 
 export interface NoteEntryLike {
@@ -12,7 +13,7 @@ export interface NoteEntryLike {
   body?: string | null;
   data?: {
     date?: unknown;
-    tags?: unknown;
+    [key: string]: unknown;
   } | null;
 }
 
@@ -20,25 +21,12 @@ export interface SiteNote {
   slug: string;
   /** YYYY-MM-DD */
   date: string;
-  tags: string[];
   body: string;
-}
-
-export interface NoteTagSummary {
-  slug: string;
-  label: string;
-  count: number;
-}
-
-export interface NoteTagRef {
-  tag: string;
-  slug: string;
 }
 
 export interface NoteDisplay {
   slug: string;
   date: string;
-  tags: NoteTagRef[];
   body: string;
 }
 
@@ -54,21 +42,57 @@ export interface NoteMonthGroup {
   days: NoteDayGroup[];
 }
 
-export interface NoteCalendarCell {
+export interface NoteHeatmapDay {
   date: string;
-  day: number;
   count: number;
+  level: NoteHeatmapLevel;
 }
 
-export interface NoteCalendarMonth {
+export type NoteHeatmapLevel = 0 | 1 | 2 | 3 | 4;
+
+export interface NoteHeatmapMonth {
+  /** YYYY-MM */
   month: string;
+  /** 短月份标签：zh → 12月；其他 → Dec */
   label: string;
-  weekdays: string[];
-  /** 每行 7 格，空位为 null；周一开始 */
-  weeks: (NoteCalendarCell | null)[][];
+  /** 列索引 0–52 */
+  week: number;
+  /** 最后一个月靠右对齐，避免标签溢出热力图 */
+  align?: "end";
 }
+
+export interface NoteHeatmap {
+  /** 53 列（周，周日到周六）；窗口外的格子为 null */
+  weeks: (NoteHeatmapDay | null)[][];
+  months: NoteHeatmapMonth[];
+  /** 周日到周六；页面只显示周一 / 周三 / 周五 */
+  weekdays: string[];
+  /** 热力图窗口（最近 365 天）内的小笺总数 */
+  total: number;
+  startDate: string;
+  endDate: string;
+  today: string;
+}
+
+export const NOTE_HEATMAP_WEEKS = 53;
+const NOTE_HEATMAP_DAYS = 365;
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const EN_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
@@ -88,6 +112,10 @@ function dateFromParts(year: number, month: number, day: number): string | null 
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
+function isZhLang(lang: string): boolean {
+  return String(lang || "").toLowerCase().startsWith("zh");
+}
+
 /**
  * 把 frontmatter 的 date 归一为 YYYY-MM-DD。
  * 接受带引号 / 未加引号的字符串，也接受 YAML 解析出的 Date（按 UTC 取日期）。
@@ -105,21 +133,6 @@ export function normalizeNoteDate(value: unknown): string {
   return dateFromParts(Number(match[1]), Number(match[2]), Number(match[3])) ?? "";
 }
 
-/** 标签 trim、去空、去重，保持原顺序；非数组或缺失返回 [] */
-export function cleanNoteTags(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const out: string[] = [];
-  const seen = new Set<string>();
-  for (const item of value) {
-    if (typeof item !== "string") continue;
-    const tag = item.trim();
-    if (!tag || seen.has(tag)) continue;
-    seen.add(tag);
-    out.push(tag);
-  }
-  return out;
-}
-
 /** 从 Astro collection entry（或任意形状）生成规范小笺；日期非法返回 null */
 export function normalizeNote(entry: NoteEntryLike | null | undefined): SiteNote | null {
   if (!entry) return null;
@@ -130,7 +143,6 @@ export function normalizeNote(entry: NoteEntryLike | null | undefined): SiteNote
   return {
     slug,
     date,
-    tags: cleanNoteTags(entry.data?.tags),
     body: typeof entry.body === "string" ? entry.body : "",
   };
 }
@@ -147,87 +159,6 @@ export function normalizeNotes(entries: readonly (NoteEntryLike | null | undefin
     if (note) notes.push(note);
   }
   return sortNotes(notes);
-}
-
-/** 安全单段标签 slug；`A/B` 与 `A B` 都规范化为 `a-b` 并合并 */
-export function noteTagSlug(tag: string): string {
-  const cleaned = String(tag ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/#/g, "-sharp-")
-    .replace(/\+/g, "-plus-")
-    .replace(/[/\\?%?#\s]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return !cleaned || cleaned === "." || cleaned === ".." ? "tag" : cleaned;
-}
-
-export function noteTagRefs(tags: readonly string[]): NoteTagRef[] {
-  const seen = new Set<string>();
-  const refs: NoteTagRef[] = [];
-  for (const tag of tags) {
-    const clean = tag.trim();
-    if (!clean) continue;
-    const slug = noteTagSlug(clean);
-    // 同一标签 slug 只保留一个条目（例如 A/B 与 A B）
-    if (seen.has(slug)) continue;
-    seen.add(slug);
-    refs.push({ tag: clean, slug });
-  }
-  return refs;
-}
-
-/** 全部标签索引（按 slug 合并计数；显示文案取排序后第一个原始写法） */
-export function listNoteTags(notes: readonly SiteNote[]): NoteTagSummary[] {
-  const bySlug = new Map<string, { labels: Set<string>; count: number }>();
-  for (const note of sortNotes(notes)) {
-    for (const ref of noteTagRefs(note.tags)) {
-      const entry = bySlug.get(ref.slug) ?? { labels: new Set<string>(), count: 0 };
-      entry.labels.add(ref.tag);
-      entry.count += 1;
-      bySlug.set(ref.slug, entry);
-    }
-  }
-  return [...bySlug.entries()]
-    .map(([slug, entry]) => ({
-      slug,
-      label: [...entry.labels].sort((a, b) => a.localeCompare(b))[0] ?? slug,
-      count: entry.count,
-    }))
-    .sort((a, b) => a.slug.localeCompare(b.slug));
-}
-
-export function notesWithTagSlug(notes: readonly SiteNote[], slug: string): SiteNote[] {
-  const target = slug.trim().toLowerCase();
-  return sortNotes(notes).filter((note) => note.tags.some((tag) => noteTagSlug(tag) === target));
-}
-
-export function notesWithTag(notes: readonly SiteNote[], tag: string): SiteNote[] {
-  const target = tag.trim().toLowerCase();
-  return sortNotes(notes).filter((note) =>
-    note.tags.some((item) => item.trim().toLowerCase() === target),
-  );
-}
-
-const EN_MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const ZH_WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
-
-function isZhLang(lang: string): boolean {
-  return String(lang || "").toLowerCase().startsWith("zh");
 }
 
 function parseMonth(month: string): { year: number; month: number } | null {
@@ -257,8 +188,10 @@ export function formatNoteDay(date: string, lang = "zh_CN"): string {
   return isZhLang(lang) ? `${month}月${day}日` : `${EN_MONTHS_SHORT[month - 1]} ${day}`;
 }
 
-export function noteWeekdays(lang = "zh_CN"): string[] {
-  return isZhLang(lang) ? [...ZH_WEEKDAYS] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function formatHeatmapMonth(monthKey: string, lang: string): string {
+  const parsed = parseMonth(monthKey);
+  if (!parsed) return monthKey;
+  return isZhLang(lang) ? `${parsed.month}月` : EN_MONTHS_SHORT[parsed.month - 1] ?? monthKey;
 }
 
 /** 按「月 → 日」聚合，排序与 sortNotes 一致 */
@@ -280,38 +213,114 @@ export function groupNotesByMonth(notes: readonly SiteNote[], lang = "zh_CN"): N
     dayGroup.notes.push({
       slug: note.slug,
       date: note.date,
-      tags: noteTagRefs(note.tags),
       body: note.body,
     });
   }
   return months;
 }
 
-/** 为有内容的月份生成周日历（周一开始，每行 7 格）；无小笺时返回 [] */
-export function buildNoteCalendar(notes: readonly SiteNote[], lang = "zh_CN"): NoteCalendarMonth[] {
+/** 热力图强度：0 / 1 / 2 / 3–4 / ≥5 条小笺 */
+export function noteHeatmapLevel(count: number): NoteHeatmapLevel {
+  if (!Number.isFinite(count) || count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count === 2) return 2;
+  if (count <= 4) return 3;
+  return 4;
+}
+
+/** 周日起始的星期缩写；页面只显示周一 / 周三 / 周五 */
+export function noteHeatmapWeekdays(lang = "zh_CN"): string[] {
+  return isZhLang(lang)
+    ? ["日", "一", "二", "三", "四", "五", "六"]
+    : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+}
+
+function localDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function addLocalDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/**
+ * 最近 365 个本地日历日（含今天）的小笺活动热力图，GitHub / flomo 风格：
+ * - 53 列（周）× 7 行（周日到周六），窗口外的格子为 null；
+ * - 没有小笺的日期也输出格子（level 0），有内容的日期按条数 0–4 级着色；
+ * - 按 date 字段（YYYY-MM-DD，已是日历日）归桶，不受时区影响。
+ */
+export function buildNoteHeatmap(
+  notes: readonly SiteNote[],
+  now: Date = new Date(),
+  lang = "zh_CN",
+): NoteHeatmap {
   const counts = new Map<string, number>();
-  for (const note of notes) counts.set(note.date, (counts.get(note.date) ?? 0) + 1);
-  const months = [...new Set(notes.map((note) => note.date.slice(0, 7)))].sort((a, b) => b.localeCompare(a));
-  const weekdays = noteWeekdays(lang);
-  return months.map((month) => {
-    const parsed = parseMonth(month);
-    if (!parsed) {
-      return { month, label: month, weekdays, weeks: [] };
+  for (const note of notes) {
+    if (!note || typeof note.date !== "string" || !DATE_RE.test(note.date)) continue;
+    counts.set(note.date, (counts.get(note.date) ?? 0) + 1);
+  }
+  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endKey = localDateKey(todayDate);
+  const startDate = addLocalDays(todayDate, -(NOTE_HEATMAP_DAYS - 1));
+  const startKey = localDateKey(startDate);
+  const firstWeekStart = addLocalDays(startDate, -startDate.getDay());
+
+  const weeks: (NoteHeatmapDay | null)[][] = [];
+  let total = 0;
+  for (let week = 0; week < NOTE_HEATMAP_WEEKS; week += 1) {
+    const column: (NoteHeatmapDay | null)[] = [];
+    for (let weekday = 0; weekday < 7; weekday += 1) {
+      const date = addLocalDays(firstWeekStart, week * 7 + weekday);
+      const key = localDateKey(date);
+      if (key < startKey || key > endKey) {
+        column.push(null);
+        continue;
+      }
+      const count = counts.get(key) ?? 0;
+      total += count;
+      column.push({ date: key, count, level: noteHeatmapLevel(count) });
     }
-    const first = new Date(Date.UTC(parsed.year, parsed.month - 1, 1));
-    const daysInMonth = new Date(Date.UTC(parsed.year, parsed.month, 0)).getUTCDate();
-    // getUTCDay(): 0=周日; 转成周一起始偏移 0=周一
-    const leading = (first.getUTCDay() + 6) % 7;
-    const cells: (NoteCalendarCell | null)[] = Array.from({ length: leading }, () => null);
-    for (let day = 1; day <= daysInMonth; day += 1) {
-      const date = `${parsed.year}-${pad2(parsed.month)}-${pad2(day)}`;
-      cells.push({ date, day, count: counts.get(date) ?? 0 });
+    weeks.push(column);
+  }
+
+  const months: NoteHeatmapMonth[] = [];
+  let lastMonth = "";
+  for (let week = 0; week < weeks.length; week += 1) {
+    const firstDay = weeks[week]?.find((day): day is NoteHeatmapDay => day !== null);
+    if (!firstDay) continue;
+    const monthKey = firstDay.date.slice(0, 7);
+    if (monthKey === lastMonth) continue;
+    lastMonth = monthKey;
+    months.push({
+      month: monthKey,
+      label: formatHeatmapMonth(monthKey, lang),
+      week,
+      ...(week >= NOTE_HEATMAP_WEEKS - 2 ? { align: "end" as const } : {}),
+    });
+  }
+  // 当前月若从周中开始，所在周的第一个有效日期可能仍是上月；
+  // 最后一周之后没有下一周可补标签，因此显式补上末尾这个不满的月份。
+  const endMonth = endKey.slice(0, 7);
+  if (lastMonth !== endMonth) {
+    let lastWeek = weeks.length - 1;
+    for (let week = weeks.length - 1; week >= 0; week -= 1) {
+      if (weeks[week]?.some((item) => item !== null)) {
+        lastWeek = week;
+        break;
+      }
     }
-    while (cells.length % 7 !== 0) cells.push(null);
-    const weeks: (NoteCalendarCell | null)[][] = [];
-    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-    return { month, label: formatNoteMonth(month, lang), weekdays, weeks };
-  });
+    months.push({ month: endMonth, label: formatHeatmapMonth(endMonth, lang), week: lastWeek, align: "end" });
+  }
+
+  return {
+    weeks,
+    months,
+    weekdays: noteHeatmapWeekdays(lang),
+    total,
+    startDate: startKey,
+    endDate: endKey,
+    today: endKey,
+  };
 }
 
 /** 规范化 base（保留结尾斜杠），用于拼接站内路径 */
@@ -329,10 +338,6 @@ export function noteHref(baseUrl: string, subpath = ""): string {
 
 export function notesIndexHref(baseUrl: string): string {
   return noteHref(baseUrl, "notes/");
-}
-
-export function noteTagHref(baseUrl: string, slug: string): string {
-  return noteHref(baseUrl, `notes/tag/${encodeURIComponent(noteTagSlug(slug))}/`);
 }
 
 /** 导航高亮：仅在当前路径就是该链接或其子页时返回 true */

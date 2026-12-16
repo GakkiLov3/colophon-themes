@@ -45,42 +45,8 @@ const fixtureNotePhrase = "COLOPHON_CHECK_NOTE";
 const fixtureNoteNameA = "zz-colophon-check-note-a";
 const fixtureNoteNameB = "zz-colophon-check-note-b";
 const fixtureNoteNameC = "zz-colophon-check-note-c";
-const fixtureNoteTagSlug = "a-b";
-const fixtureNoteMarkdownA = `---
-date: 2025-06-15
-tags:
-  - check
-  - A/B
----
-# ${fixtureNotePhrase}_HEADING
+const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-${fixtureNotePhrase}_A
-
-:::note
-${fixtureNotePhrase}_ADMONITION
-:::
-
-:spoiler[${fixtureNotePhrase}_SPOILER]
-
-Inline $E = mc^2$.
-`;
-const fixtureNoteMarkdownB = `---
-date: "2025-06-15"
-tags:
-  - check
-  - A B
----
-${fixtureNotePhrase}_B
-`;
-const fixtureNoteMarkdownC = `---
-date: 2025-05-02
-tags:
-  - check
----
-${fixtureNotePhrase}_C
-`;
-const fixtureNoteSameDay = "2025-06-15";
-const fixtureNoteCrossMonth = "2025-05-02";
 const fixtureProjectMarkdown = `---
 title: ${fixtureProjectTitle}
 cover: ""
@@ -270,27 +236,31 @@ function hasLocalizedNoteNav(html, href, label, { requireCurrent = false } = {})
   );
 }
 
-function noteTagAnchors(html) {
-  return anchorAttrs(html).filter(
-    (item) =>
-      /\bdata-note-tag=/.test(item.tag) ||
-      /\bclass="[^"]*\bnotes-tag-link\b/.test(item.tag),
-  );
+function noteHeatmapCellTag(html, date) {
+  return html.match(new RegExp(`<a\\b[^>]*\\bdata-notes-day="${date}"[^>]*>`, "i"))?.[0] ?? "";
 }
 
-function isSafeTagSlug(slug) {
-  return (
-    typeof slug === "string" &&
-    slug.length > 0 &&
-    slug !== "." &&
-    slug !== ".." &&
-    !/[\/\\?#%\s]/.test(slug)
-  );
+function noteHeatmapLegendLevels(html) {
+  const levels = [];
+  for (const match of html.matchAll(/<span\b[^>]*\bclass="[^"]*\bnotes-heatmap__legend-cell\b[^"]*"[^>]*>/gi)) {
+    const level = match[0].match(/\bdata-note-level="([^"]*)"/i)?.[1];
+    if (level !== undefined) levels.push(level);
+  }
+  return levels;
 }
 
-function dayCountAttr(html, date) {
-  const tag = html.match(new RegExp(`<[^>]*\\bdata-notes-day="${date}"[^>]*>`, "i"))?.[0] ?? "";
-  return tag.match(/\bdata-note-count="([^"]*)"/i)?.[1] ?? null;
+function expectedHeatmapMonthLabel(monthKey, lang) {
+  const month = Number(monthKey.slice(5, 7));
+  return String(lang || "").toLowerCase().startsWith("zh") ? `${month}月` : EN_MONTHS_SHORT[month - 1];
+}
+
+function addLocalDays(date, days) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function localDateKey(date) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function countSourceEntries(dir, skipDrafts = true) {
@@ -432,8 +402,9 @@ function staticChecks(theme, themeDir) {
   );
   warnOrFail(
     theme,
-    notesSourceFiles.some((rel) => /^notes\/tag\/.*\.astro$/.test(rel)),
-    "缺少小笺标签页文件 src/pages/notes/tag/[tag].astro",
+    !notesSourceFiles.some((rel) => /^notes\/tag\//.test(rel)) &&
+      !fs.existsSync(path.join(themeDir, "src/pages/notes/tag")),
+    "小笺不支持标签，不应存在 src/pages/notes/tag/ 页面",
   );
   const declaredNotesDir = path.join(themeDir, String(notesDirDeclared ?? "src/content/notes").replace(/^\/+/, ""));
   warnOrFail(
@@ -820,8 +791,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     ["about/index.html", "关于页"],
     ["archive/index.html", "归档页"],
     ["tags/index.html", "标签索引"],
-    ["notes/index.html", "小笺日历页"],
-    [`notes/tag/${fixtureNoteTagSlug}/index.html`, "小笺标签筛选页"],
+    ["notes/index.html", "小笺热力图页"],
     ["404.html", "404 页面"],
   ];
 
@@ -1002,68 +972,6 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   // Banner fixture: when a theme declares banner.src, the checker temporarily enables it.
   const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
 
-  const checkNoteTagLinks = (html, label, expectedBase, prefix, { requireCard = false, requireIndex = false } = {}) => {
-    const anchors = noteTagAnchors(html);
-    const expectedTagPrefix = `${expectedBase}notes/tag/`;
-    let sawFixtureCard = false;
-    let sawFixtureIndex = false;
-    for (const anchor of anchors) {
-      const slugMatch = anchor.tag.match(/\bdata-note-tag="([^"]*)"/i);
-      if (slugMatch) {
-        const slug = slugMatch[1] ?? "";
-        warnOrFail(theme, isSafeTagSlug(slug), `${label}: data-note-tag="${slug}" 不是安全单段 slug`);
-        const expectedHref = `${expectedBase}notes/tag/${encodeURIComponent(slug)}/`;
-        warnOrFail(
-          theme,
-          anchor.href === expectedHref,
-          `${label}: data-note-tag="${slug}" 的链接应为 ${expectedHref}，实际 ${anchor.href || "(缺失)"}`,
-        );
-        if (slug === fixtureNoteTagSlug) sawFixtureCard = true;
-      } else {
-        warnOrFail(
-          theme,
-          anchor.href.startsWith(expectedTagPrefix) && anchor.href.endsWith("/"),
-          `${label}: 标签索引链接 ${anchor.href || "(缺失)"} 必须形如 ${expectedTagPrefix}<slug>/`,
-        );
-        const rawSegment =
-          anchor.href.startsWith(expectedTagPrefix) && anchor.href.endsWith("/")
-            ? anchor.href.slice(expectedTagPrefix.length, -1)
-            : "";
-        let decoded = "";
-        try {
-          decoded = decodeURIComponent(rawSegment);
-        } catch {
-          decoded = "";
-        }
-        const expectedHref = decoded ? `${expectedTagPrefix}${encodeURIComponent(decoded)}/` : "";
-        warnOrFail(
-          theme,
-          isSafeTagSlug(decoded) && anchor.href === expectedHref,
-          `${label}: 标签索引链接 ${anchor.href || "(缺失)"} 的 slug 不是安全单段或未规范编码`,
-        );
-        if (decoded === fixtureNoteTagSlug) {
-          sawFixtureIndex = true;
-          const target = path.join(outDir, `${prefix}notes/tag/${decoded}/index.html`);
-          warnOrFail(
-            theme,
-            fs.existsSync(target),
-            `${label}: 标签索引链接 ${anchor.href} 指向不存在的小笺标签页 ${prefix}notes/tag/${decoded}/index.html`,
-          );
-        }
-      }
-    }
-    if (requireCard) {
-      warnOrFail(theme, sawFixtureCard, `${label}: 缺少 data-note-tag="${fixtureNoteTagSlug}" 的有效标签链接`);
-    }
-    if (requireIndex) {
-      warnOrFail(
-        theme,
-        sawFixtureIndex,
-        `${label}: 标签索引缺少指向 ${expectedTagPrefix}${fixtureNoteTagSlug}/ 的有效链接`,
-      );
-    }
-  };
-
   if (bannerAsset) {
     const expectedSrc = `${rootBase}${bannerAsset.replace(/^\/+/, "")}`;
     const escapedSrc = expectedSrc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1229,7 +1137,11 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     assertContentCard(`[${lang}] 归档页内容卡片`, shellArchiveHtml, expectedBase);
   }
 
-  // Notes (0.4 floor): calendar, month → day timeline, ordering, tag merge, markdown, nav, isolation, sitemap.
+  // Notes (0.4 floor): heatmap-style year activity, click-to-jump, month → day timeline, markdown, nav, isolation, sitemap.
+  const fixtureSameDay = expectedCounts.notesSameDayDate;
+  const fixtureCrossMonth = expectedCounts.notesCrossMonthDate;
+  const fixtureSameMonth = fixtureSameDay.slice(0, 7);
+  const fixtureCrossMonthKey = fixtureCrossMonth.slice(0, 7);
   for (const prefix of topics) {
     const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
     const expectedBase = `${rootBase}${prefix}`;
@@ -1255,10 +1167,6 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       basePath,
       rest: "notes/",
     });
-    checkNoteTagLinks(notesHtml, `[${lang}] /notes/`, expectedBase, prefix, {
-      requireCard: true,
-      requireIndex: true,
-    });
     if (usesPagefind) {
       warnOrFail(
         theme,
@@ -1267,38 +1175,79 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       );
       warnOrFail(theme, !/\bdata-pagefind-body\b/.test(notesHtml), `[${lang}] /notes/ 不应包含 data-pagefind-body`);
     }
-    if (fs.existsSync(path.join(outDir, `${prefix}notes/tag`))) {
-      for (const rel of relList(path.join(outDir, `${prefix}notes/tag`))) {
-        const parts = rel.split("/");
-        warnOrFail(
-          theme,
-          parts.length === 2 && parts[1] === "index.html" && isSafeTagSlug(parts[0]),
-          `[${lang}] notes/tag 生成了非法路径 notes/tag/${rel}（只允许安全单段 slug/index.html）`,
-        );
-      }
+
+    // Heatmap floor: 53 × 7 cells, 365 in-window days, localized month labels, 5-level legend.
+    warnOrFail(theme, /\bdata-notes-heatmap\b/.test(notesHtml), `[${lang}] /notes/ 缺少 data-notes-heatmap 热力图`);
+    warnOrFail(theme, !/\bdata-notes-calendar\b|notes-cal-month/.test(notesHtml), `[${lang}] /notes/ 不应再输出旧月历标记`);
+    const heatmapCells = [...notesHtml.matchAll(/\bdata-notes-heatmap-cell="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
+    warnOrFail(
+      theme,
+      heatmapCells.length === 365 && new Set(heatmapCells).size === 365,
+      `[${lang}] /notes/ 热力图应输出 365 个不重复的窗口内日期格，实际 ${heatmapCells.length} / 去重 ${new Set(heatmapCells).size}`,
+    );
+    for (const monthKey of [fixtureSameMonth, fixtureCrossMonthKey]) {
+      const monthTag = notesHtml.match(new RegExp(`<span\\b[^>]*\\bdata-notes-heatmap-month="${monthKey}"[^>]*>([^<]*)</span>`, "i"))?.[0] ?? "";
+      const monthText = stripTags(monthTag).trim();
+      const expectedLabel = expectedHeatmapMonthLabel(monthKey, lang);
+      warnOrFail(
+        theme,
+        !!monthTag && monthText === expectedLabel,
+        `[${lang}] /notes/ 热力图缺少月份标签「${expectedLabel}」（data-notes-heatmap-month="${monthKey}"），实际 ${monthText || "(缺失)"}`,
+      );
     }
-    warnOrFail(theme, /\bdata-notes-calendar\b/.test(notesHtml), `[${lang}] /notes/ 缺少 data-notes-calendar 日历网格`);
-    warnOrFail(theme, /data-notes-month="2025-06"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-06"`);
-    warnOrFail(theme, /data-notes-month="2025-05"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-05"`);
+    const heatmapLegendLevels = noteHeatmapLegendLevels(notesHtml);
     warnOrFail(
       theme,
-      notesHtml.indexOf('data-notes-month="2025-06"') < notesHtml.indexOf('data-notes-month="2025-05"'),
-      `[${lang}] /notes/ 日历月份应按倒序输出（2025-06 在 2025-05 之前）`,
+      heatmapLegendLevels.join(",") === "0,1,2,3,4",
+      `[${lang}] /notes/ 热力图图例应包含 level 0–4 五个色块，实际 ${heatmapLegendLevels.join(",") || "(缺失)"}`,
+    );
+    const sameDayCell = noteHeatmapCellTag(notesHtml, fixtureSameDay);
+    warnOrFail(
+      theme,
+      sameDayCell.includes(`data-note-count="${expectedCounts.notesSameDay}"`),
+      `[${lang}] /notes/ 热力图 ${fixtureSameDay} 格应标记 ${expectedCounts.notesSameDay} 条（data-note-count）`,
     );
     warnOrFail(
       theme,
-      dayCountAttr(notesHtml, fixtureNoteSameDay) === String(expectedCounts.notesSameDay),
-      `[${lang}] /notes/ ${fixtureNoteSameDay} 日历格应标记 ${expectedCounts.notesSameDay} 条（data-note-count）`,
+      sameDayCell.includes('data-note-level="2"'),
+      `[${lang}] /notes/ 热力图 ${fixtureSameDay} 格（${expectedCounts.notesSameDay} 条）强度应为 level 2`,
     );
     warnOrFail(
       theme,
-      dayCountAttr(notesHtml, fixtureNoteCrossMonth) === String(expectedCounts.notesCrossMonth),
-      `[${lang}] /notes/ ${fixtureNoteCrossMonth} 日历格应标记 ${expectedCounts.notesCrossMonth} 条`,
+      new RegExp(`\\bhref="#note-${fixtureSameDay}"`).test(sameDayCell),
+      `[${lang}] /notes/ 热力图 ${fixtureSameDay} 格应链接到 #note-${fixtureSameDay}，实际 ${sameDayCell || "(缺失)"}`,
     );
-    warnOrFail(theme, /\bdata-note-month-group="2025-06"/.test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="2025-06"`);
-    warnOrFail(theme, /\bdata-note-month-group="2025-05"/.test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="2025-05"`);
-    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureNoteSameDay}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureNoteSameDay}"`);
-    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureNoteCrossMonth}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureNoteCrossMonth}"`);
+    warnOrFail(
+      theme,
+      new RegExp(`\\bid="note-${fixtureSameDay}"`).test(notesHtml),
+      `[${lang}] /notes/ 热力图跳转目标缺少 id="note-${fixtureSameDay}"`,
+    );
+    const crossMonthCell = noteHeatmapCellTag(notesHtml, fixtureCrossMonth);
+    warnOrFail(
+      theme,
+      crossMonthCell.includes(`data-note-count="${expectedCounts.notesCrossMonth}"`),
+      `[${lang}] /notes/ 热力图 ${fixtureCrossMonth} 格应标记 ${expectedCounts.notesCrossMonth} 条`,
+    );
+    warnOrFail(
+      theme,
+      crossMonthCell.includes('data-note-level="1"'),
+      `[${lang}] /notes/ 热力图 ${fixtureCrossMonth} 格（1 条）强度应为 level 1`,
+    );
+    warnOrFail(
+      theme,
+      new RegExp(`\\bhref="#note-${fixtureCrossMonth}"`).test(crossMonthCell) &&
+        new RegExp(`\\bid="note-${fixtureCrossMonth}"`).test(notesHtml),
+      `[${lang}] /notes/ 热力图 ${fixtureCrossMonth} 格应链接到存在的时间线锚点 #note-${fixtureCrossMonth}`,
+    );
+
+    // Timeline still groups month → day; same-day notes sort by slug desc.
+    warnOrFail(theme, new RegExp(`\\bdata-note-month-group="${fixtureSameMonth}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="${fixtureSameMonth}"`);
+    warnOrFail(theme, new RegExp(`\\bdata-note-month-group="${fixtureCrossMonthKey}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="${fixtureCrossMonthKey}"`);
+    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureSameDay}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureSameDay}"`);
+    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureCrossMonth}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureCrossMonth}"`);
+    const posMonthNew = notesHtml.indexOf(`data-note-month-group="${fixtureSameMonth}"`);
+    const posMonthOld = notesHtml.indexOf(`data-note-month-group="${fixtureCrossMonthKey}"`);
+    warnOrFail(theme, posMonthNew > 0 && posMonthOld > posMonthNew, `[${lang}] /notes/ 时间线月份应按倒序输出（${fixtureSameMonth} 在 ${fixtureCrossMonthKey} 之前）`);
     const posB = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameB}"`);
     const posA = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameA}"`);
     const posC = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameC}"`);
@@ -1307,17 +1256,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       posB > 0 && posA > posB,
       `[${lang}] /notes/ 同一天应输出 fixture B 与 A，且 slug 倒序（B 在 A 前）`,
     );
-    warnOrFail(
-      theme,
-      posC > posA,
-      `[${lang}] /notes/ 时间线跨月倒序错误（2025-06 的小笺应排在 2025-05 之前）`,
-    );
-    const tagMatches = notesHtml.match(new RegExp(`data-note-tag="${fixtureNoteTagSlug}"`, "g")) ?? [];
-    warnOrFail(
-      theme,
-      tagMatches.length >= 2,
-      `[${lang}] /notes/ 的 A/B 与 A B 标签应合并为 data-note-tag="${fixtureNoteTagSlug}"（至少 2 条小笺）`,
-    );
+    warnOrFail(theme, posC > posA, `[${lang}] /notes/ 时间线跨月倒序错误（${fixtureSameMonth} 的小笺应排在 ${fixtureCrossMonthKey} 之前）`);
     warnOrFail(
       theme,
       new RegExp(`<h2[^>]*>[\\s\\S]{0,200}?${fixtureNotePhrase}_HEADING`).test(notesHtml),
@@ -1350,50 +1289,21 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       `[${lang}] /notes/ 导航中的小笺入口文案应本地化为「${langLabel}」`,
     );
 
-    // tag filter page: only notes carrying both merged tags; h1/head already checked by pageChecks.
-    const tagHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/tag/${fixtureNoteTagSlug}/index.html`), "utf8");
-    checkAlternates(theme, tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, {
-      languages: manifest.languages,
-      defaultLang,
-      basePath,
-      rest: `notes/tag/${fixtureNoteTagSlug}/`,
-    });
-    checkSwitcher(theme, tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, {
-      languages: manifest.languages,
-      defaultLang,
-      currentLang: lang,
-      basePath,
-      rest: `notes/tag/${fixtureNoteTagSlug}/`,
-    });
-    checkNoteTagLinks(tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, expectedBase, prefix, {
-      requireCard: true,
-    });
-    if (usesPagefind) {
+    // Notes have no tags: no tag markers, links, or generated tag routes.
+    warnOrFail(theme, !/\bdata-note-tag=|\bnotes-tag-link\b/.test(notesHtml), `[${lang}] /notes/ 不应渲染小笺标签或标签链接`);
+    warnOrFail(theme, !/href="[^"]*notes\/tag\//.test(notesHtml), `[${lang}] /notes/ 不应包含 notes/tag/ 链接`);
+    warnOrFail(
+      theme,
+      !fs.existsSync(path.join(outDir, `${prefix}notes/tag`)),
+      `[${lang}] 小笺不支持标签，不应生成 notes/tag/ 目录`,
+    );
+    if (prefix === "") {
       warnOrFail(
         theme,
-        /\bdata-pagefind-ignore\b/.test(tagHtml),
-        `[${lang}] /notes/tag/ 使用 Pagefind 时必须标记 data-pagefind-ignore，避免小笺进入站内搜索`,
+        hasLocalizedNoteNav(rootIndexHtml, notesHref, langLabel),
+        `[${lang}] 默认导航缺少本地化小笺入口「${langLabel}」${notesHref}`,
       );
-      warnOrFail(theme, !/\bdata-pagefind-body\b/.test(tagHtml), `[${lang}] /notes/tag/ 不应包含 data-pagefind-body`);
     }
-    warnOrFail(
-      theme,
-      new RegExp(`<h2[^>]*>[\\s\\S]{0,200}?${fixtureNotePhrase}_HEADING`).test(tagHtml),
-      `[${lang}] /notes/tag/ 小笺正文的一级 Markdown 标题应降级为 h2`,
-    );
-    warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameA}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A/B 小笺`);
-    warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameB}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A B 小笺（应与 A/B 合并）`);
-    warnOrFail(theme, !tagHtml.includes(`data-note-slug="${fixtureNoteNameC}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 不应包含不带该标签的小笺`);
-    warnOrFail(
-      theme,
-      hasLocalizedNoteNav(tagHtml, notesHref, langLabel, { requireCurrent: true }),
-      `[${lang}] /notes/tag/ 页面默认导航的小笺入口应高亮（aria-current="page"）且文案为「${langLabel}」`,
-    );
-    warnOrFail(
-      theme,
-      !fs.existsSync(path.join(outDir, `${prefix}notes/tag/a/b/index.html`)),
-      `[${lang}] A/B 标签不应生成多级路径 notes/tag/a/b/`,
-    );
 
     // Notes must not leak into archive, rss, tags, or other non-note HTML.
     const langArchive = fs.readFileSync(path.join(outDir, `${prefix}archive/index.html`), "utf8");
@@ -1409,19 +1319,11 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       warnOrFail(theme, !html.includes(fixtureNotePhrase), `${label} 不应包含小笺内容（小笺不进归档 / 标签 / RSS）`);
       warnOrFail(theme, !/\bdata-note-slug=/.test(html), `${label} 不应渲染小笺条目`);
     }
-    warnOrFail(theme, !langTags.includes("A/B") && !langTags.includes("A B"), `[${lang}] /tags/ 不应收录小笺标签（A/B 或 A B）`);
-    if (prefix === "") {
-      warnOrFail(
-        theme,
-        hasLocalizedNoteNav(rootIndexHtml, notesHref, langLabel),
-        `[${lang}] 默认导航缺少本地化小笺入口「${langLabel}」${notesHref}`,
-      );
-    }
   }
   for (const rel of walkHtml(outDir)) {
     if (/(^|\/)notes\//.test(rel)) continue;
     const html = fs.readFileSync(path.join(outDir, rel), "utf8");
-    warnOrFail(theme, !html.includes(fixtureNotePhrase), `${rel} 不应包含小笺正文（小笺只出现在 /notes/ 与 /notes/tag/）`);
+    warnOrFail(theme, !html.includes(fixtureNotePhrase), `${rel} 不应包含小笺正文（小笺只出现在 /notes/）`);
     warnOrFail(theme, !/\bdata-note-slug=/.test(html), `${rel} 不应渲染小笺条目`);
   }
   // Search data / assets must not embed note bodies either (covers client-side search indices).
@@ -1439,16 +1341,12 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       warnOrFail(theme, !buffer.includes(Buffer.from(fixtureNotePhrase)), `pagefind/${rel} 不应索引小笺正文`);
     }
   }
-  // Sitemap must include notes index + tag page.
+  // Sitemap must include the notes heatmap page; no tag pages exist.
   const sitemapFile = path.join(outDir, "sitemap-0.xml");
   if (fs.existsSync(sitemapFile)) {
     const sitemap = fs.readFileSync(sitemapFile, "utf8");
     warnOrFail(theme, sitemap.includes(`${rootBase}notes/`), `sitemap 缺少 ${rootBase}notes/`);
-    warnOrFail(
-      theme,
-      sitemap.includes(`${rootBase}notes/tag/${fixtureNoteTagSlug}/`),
-      `sitemap 缺少 ${rootBase}notes/tag/${fixtureNoteTagSlug}/`,
-    );
+    warnOrFail(theme, !sitemap.includes(`${rootBase}notes/tag/`), `sitemap 不应包含 notes/tag/（小笺不支持标签）`);
   }
   if (theme === "fuwari") {
     warnOrFail(theme, /id="tags"/.test(rootIndexHtml), 'Fuwari 首页缺少独立的 Tags 卡片（id="tags"）');
@@ -1509,6 +1407,7 @@ function checkNotesEmpty(theme, themeDir, manifest) {
       );
       warnOrFail(theme, !/\bdata-note-slug=/.test(html), `[${lang}] /notes/ 空状态不应包含小笺条目（无 starter 注入）`);
       warnOrFail(theme, !html.includes(fixtureNotePhrase), `[${lang}] /notes/ 空状态不应包含 fixture 内容`);
+      warnOrFail(theme, !/\bdata-notes-heatmap\b/.test(html), `[${lang}] /notes/ 无小笺时不应输出空热力图`);
       warnOrFail(
         theme,
         !fs.existsSync(path.join(outDir, `${prefix}notes/tag`)),
@@ -1553,6 +1452,50 @@ async function checkTheme(theme) {
     const noteFileA = path.join(notesDirPath, `${fixtureNoteNameA}.md`);
     const noteFileB = path.join(notesDirPath, `${fixtureNoteNameB}.md`);
     const noteFileC = path.join(notesDirPath, `${fixtureNoteNameC}.md`);
+    const checkerNow = new Date();
+    const pickFixtureDate = (daysAgo) => {
+      let d = addLocalDays(checkerNow, -daysAgo);
+      while ((baselineNoteDates.get(localDateKey(d)) ?? 0) > 0) d = addLocalDays(d, -1);
+      return localDateKey(d);
+    };
+    const fixtureNoteSameDay = pickFixtureDate(3);
+    let crossMonthCursor = addLocalDays(checkerNow, -40);
+    let fixtureNoteCrossMonth = localDateKey(crossMonthCursor);
+    let crossMonthGuard = 0;
+    while (
+      (baselineNoteDates.get(fixtureNoteCrossMonth) ?? 0) > 0 ||
+      fixtureNoteCrossMonth === fixtureNoteSameDay ||
+      fixtureNoteCrossMonth.slice(0, 7) === fixtureNoteSameDay.slice(0, 7)
+    ) {
+      crossMonthCursor = addLocalDays(crossMonthCursor, -1);
+      fixtureNoteCrossMonth = localDateKey(crossMonthCursor);
+      if (++crossMonthGuard > 400) throw new Error("无法选择跨月 fixture 日期");
+    }
+    const fixtureNoteMarkdownA = `---
+date: ${fixtureNoteSameDay}
+---
+# ${fixtureNotePhrase}_HEADING
+
+${fixtureNotePhrase}_A
+
+:::note
+${fixtureNotePhrase}_ADMONITION
+:::
+
+:spoiler[${fixtureNotePhrase}_SPOILER]
+
+Inline $E = mc^2$.
+`;
+    const fixtureNoteMarkdownB = `---
+date: "${fixtureNoteSameDay}"
+---
+${fixtureNotePhrase}_B
+`;
+    const fixtureNoteMarkdownC = `---
+date: ${fixtureNoteCrossMonth}
+---
+${fixtureNotePhrase}_C
+`;
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
@@ -1606,8 +1549,10 @@ async function checkTheme(theme) {
       posts: countSourceEntries(path.join(themeDir, "src/content/posts"), true),
       projects: countSourceEntries(path.join(themeDir, "src/content/projects"), true),
       notes: countSourceEntries(notesDirPath, false),
-      notesSameDay: 2 + (baselineNoteDates.get(fixtureNoteSameDay) ?? 0),
-      notesCrossMonth: 1 + (baselineNoteDates.get(fixtureNoteCrossMonth) ?? 0),
+      notesSameDay: 2,
+      notesCrossMonth: 1,
+      notesSameDayDate: fixtureNoteSameDay,
+      notesCrossMonthDate: fixtureNoteCrossMonth,
     };
 
     const builds = rootOnly

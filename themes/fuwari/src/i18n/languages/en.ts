@@ -50,9 +50,10 @@ export const en: Translation = {
 	[Key.content]: "Content",
 	[Key.notes]: "Notes",
 	[Key.noNotes]: "No notes yet.",
-	[Key.notesCalendar]: "Notes calendar",
+	[Key.notesHeatmap]: "Notes heatmap",
 	[Key.notesTimeline]: "Notes timeline",
-	[Key.notesTagged]: "Notes with this tag",
-	[Key.filterByTag]: "Filter by tag",
-	[Key.backToNotes]: "Back to notes",
+	[Key.notesHeatmapHint]: "Notes in the past year · Click a square to jump to that day",
+	[Key.notesFew]: "Less",
+	[Key.notesMany]: "More",
+
 };

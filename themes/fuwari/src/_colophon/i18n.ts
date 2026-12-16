@@ -66,11 +66,14 @@ export const CORE_DICT: Record<string, DictionaryEntry> = {
   content: ["内容", "Content"],
   notes: ["小笺", "Notes"],
   noNotes: ["还没有小笺。", "No notes yet."],
-  notesCalendar: ["小笺日历", "Notes calendar"],
+  notesHeatmap: ["小笺热力图", "Notes heatmap"],
+  notesHeatmapHint: [
+    "过去一年的小笺 · 点击方块跳到当天",
+    "Notes in the past year · Click a square to jump to that day",
+  ],
+  notesFew: ["少", "Less"],
+  notesMany: ["多", "More"],
   notesTimeline: ["小笺时间线", "Notes timeline"],
-  notesTagged: ["这个标签下的小笺", "Notes with this tag"],
-  filterByTag: ["按标签筛选", "Filter by tag"],
-  backToNotes: ["返回小笺", "Back to notes"],
 };
 
 export interface I18nOptions<K extends string = string> {

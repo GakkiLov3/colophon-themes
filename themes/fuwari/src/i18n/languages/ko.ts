@@ -50,9 +50,10 @@ export const ko: Translation = {
 	[Key.content]: "콘텐츠",
 	[Key.notes]: "노트",
 	[Key.noNotes]: "아직 노트가 없습니다.",
-	[Key.notesCalendar]: "노트 달력",
+	[Key.notesHeatmap]: "노트 히트맵",
 	[Key.notesTimeline]: "노트 타임라인",
-	[Key.notesTagged]: "이 태그가 붙은 노트",
-	[Key.filterByTag]: "태그로 필터",
-	[Key.backToNotes]: "노트로 돌아가기",
+	[Key.notesHeatmapHint]: "지난 1년의 노트 · 사각형을 클릭하면 해당 날짜로 이동합니다",
+	[Key.notesFew]: "적음",
+	[Key.notesMany]: "많음",
+
 };

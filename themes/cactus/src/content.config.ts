@@ -68,17 +68,13 @@ const spec = defineCollection({
 	}),
 });
 
-/** 小笺：扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，字符串或 YAML Date）与 tags */
+/** 小笺：扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，字符串或 YAML Date），没有 tags */
 const notes = defineCollection({
 	loader: glob({ base: "./src/content/notes", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		date: z
 			.union([z.string(), z.date()])
 			.transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
-		tags: z
-			.array(z.string())
-			.default([])
-			.transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
 	}),
 });
 

@@ -3,19 +3,16 @@ import { getCollection, render } from "astro:content";
 import PageLayout from "@/layouts/Base.astro";
 import "../../_colophon/notes.css";
 import {
-	buildNoteCalendar,
+	buildNoteHeatmap,
 	formatNoteDay,
 	groupNotesByMonth,
-	listNoteTags,
 	normalizeNote,
 	normalizeNotes,
-	noteTagHref,
 } from "../../_colophon/notes";
 import { siteBuildLang } from "../../site.config";
 import { t } from "../../i18n";
 
 const lang = siteBuildLang || "zh_CN";
-const base = import.meta.env.BASE_URL;
 const entries = await getCollection("notes");
 const notes = normalizeNotes(entries);
 const entryBySlug = new Map<string, (typeof entries)[number]>();
@@ -31,12 +28,15 @@ for (const note of notes) {
 		rendered.set(note.slug, Content);
 	}
 }
-const calendar = buildNoteCalendar(notes, lang);
+const heatmap = buildNoteHeatmap(notes, new Date(), lang);
 const groups = groupNotesByMonth(notes, lang);
-const labels = listNoteTags(notes);
-const zh = lang.toLowerCase().startsWith("zh");
+const langKey = lang.toLowerCase();
 const countLabel = (count: number) =>
-	zh ? `${count} 条小笺` : `${count} ${count === 1 ? "note" : "notes"}`;
+	langKey === "zh_tw" || langKey === "zh_hk"
+		? `${count} 則小箋`
+		: langKey.startsWith("zh")
+			? `${count} 条小笺`
+			: `${count} ${count === 1 ? "note" : "notes"}`;
 const meta = { title: t("notes"), description: t("notes") };
 ---
 
@@ -51,55 +51,61 @@ const meta = { title: t("notes"), description: t("notes") };
 			<p class="text-muted">{t("noNotes")}</p>
 		) : (
 			<div class="colophon-notes">
-				<section class="mb-10" data-notes-calendar aria-label={t("notesCalendar")}>
-					<div class="notes-calendar">
-						{calendar.map((month) => (
-							<div class="notes-cal-month" data-notes-month={month.month}>
-								<h2 class="notes-cal-heading">{month.label}</h2>
-								<div class="notes-cal-weekdays" aria-hidden="true">
-									{month.weekdays.map((weekday) => (
-										<span>{weekday}</span>
-									))}
-								</div>
-								{month.weeks.map((week) => (
-									<div class="notes-cal-week">
-										{week.map((cell) => {
-											if (!cell) return <span class="notes-cal-blank" aria-hidden="true"></span>;
-											if (cell.count === 0) return <span class="notes-cal-day">{cell.day}</span>;
-											const dayLabel = formatNoteDay(cell.date, lang);
-											return (
-												<a
-													class="notes-cal-day has-notes"
-													href={`#note-${cell.date}`}
-													data-notes-day={cell.date}
-													data-note-count={String(cell.count)}
-													title={`${dayLabel} · ${countLabel(cell.count)}`}
-													aria-label={`${dayLabel} · ${countLabel(cell.count)}`}
-												>
-													<span>{cell.day}</span>
-													<span class="notes-cal-count">{cell.count}</span>
-												</a>
-											);
-										})}
-									</div>
+				<section class="notes-heatmap-card mb-10" data-notes-heatmap aria-label={t("notesHeatmap")}>
+					<div class="notes-heatmap-scroll">
+						<div class="notes-heatmap">
+							<div class="notes-heatmap__months" aria-hidden="true">
+								{heatmap.months.map((month) => (
+									<span
+										class={`notes-heatmap__month${month.align === "end" ? " is-end" : ""}`}
+										data-notes-heatmap-month={month.month}
+										style={month.align === "end" ? `grid-column: ${month.week + 1} / -1;` : `grid-column: ${month.week + 1} / span 2;`}
+									>
+										{month.label}
+									</span>
 								))}
 							</div>
-						))}
+							<div class="notes-heatmap__weekdays" aria-hidden="true">
+								{heatmap.weekdays.map((weekday, index) => (
+									<span class={`notes-heatmap__weekday${index === 1 || index === 3 || index === 5 ? "" : " is-hidden"}`}>{weekday}</span>
+								))}
+							</div>
+							<div class="notes-heatmap__grid">
+								{heatmap.weeks.map((week) =>
+									week.map((cell) => {
+										if (!cell) return <span class="notes-heatmap__cell is-outside" aria-hidden="true"></span>;
+										if (cell.count === 0) {
+											return <span class="notes-heatmap__cell level-0" data-notes-heatmap-cell={cell.date}></span>;
+										}
+										const label = `${formatNoteDay(cell.date, lang)} · ${countLabel(cell.count)}`;
+										return (
+											<a
+												class={`notes-heatmap__cell has-notes level-${cell.level}`}
+												href={`#note-${cell.date}`}
+												data-notes-heatmap-cell={cell.date}
+												data-notes-day={cell.date}
+												data-note-count={String(cell.count)}
+												data-note-level={String(cell.level)}
+												title={label}
+												aria-label={label}
+											></a>
+										);
+									}),
+								)}
+							</div>
+						</div>
+					</div>
+					<div class="notes-heatmap__foot">
+						<span class="notes-heatmap__hint">{t("notesHeatmapHint")}</span>
+						<span class="notes-heatmap__legend" aria-hidden="true">
+							<span>{t("notesFew")}</span>
+							{[0, 1, 2, 3, 4].map((level) => (
+								<span class={`notes-heatmap__legend-cell level-${level}`} data-note-level={String(level)}></span>
+							))}
+							<span>{t("notesMany")}</span>
+						</span>
 					</div>
 				</section>
-
-				{labels.length > 0 && (
-					<nav class="mb-10" aria-label={t("filterByTag")}>
-						<div class="notes-tag-row">
-							{labels.map((tag) => (
-								<a class="notes-tag-link" href={noteTagHref(base, tag.slug)}>
-									<span>#{tag.label}</span>
-									<span>{tag.count}</span>
-								</a>
-							))}
-						</div>
-					</nav>
-				)}
 
 				<section data-notes-timeline aria-label={t("notesTimeline")}>
 					<div class="notes-timeline">
@@ -121,19 +127,6 @@ const meta = { title: t("notes"), description: t("notes") };
 																<Content />
 															</div>
 														)}
-														{note.tags.length > 0 && (
-															<div class="notes-entry-tags">
-																{note.tags.map((tag) => (
-																	<a
-																		class="notes-tag-link"
-																		data-note-tag={tag.slug}
-																		href={noteTagHref(base, tag.slug)}
-																	>
-																		#{tag.tag}
-																	</a>
-																))}
-															</div>
-														)}
 													</article>
 												);
 											})}
@@ -150,29 +143,11 @@ const meta = { title: t("notes"), description: t("notes") };
 </PageLayout>
 
 <style is:global>
-	.notes-page-shell .notes-cal-month,
-	.notes-page-shell .notes-entry {
-		border-color: color-mix(in oklab, var(--color-global-text) 14%, transparent);
-		background: color-mix(in oklab, var(--color-global-bg) 94%, var(--color-global-text) 3%);
-	}
-	.notes-page-shell .notes-cal-day.has-notes {
-		color: var(--color-accent);
-		background: color-mix(in oklab, var(--color-accent) 16%, transparent);
-	}
-	.notes-page-shell .notes-cal-day.has-notes:hover,
-	.notes-page-shell .notes-cal-day.has-notes:focus-visible {
-		background: color-mix(in oklab, var(--color-accent) 26%, transparent);
-	}
-	.notes-page-shell .notes-tag-link {
-		color: var(--color-accent);
-		background: color-mix(in oklab, var(--color-accent) 12%, transparent);
-	}
-	.notes-page-shell .notes-tag-link:hover,
-	.notes-page-shell .notes-tag-link:focus-visible {
-		background: color-mix(in oklab, var(--color-accent) 20%, transparent);
-	}
-	.notes-page-shell .notes-month-title {
-		border-color: color-mix(in oklab, var(--color-global-text) 14%, transparent);
+	.notes-page-shell .colophon-notes {
+		--notes-accent: var(--color-accent);
+		--notes-muted: var(--color-muted);
+		--notes-border: color-mix(in oklab, var(--color-global-text) 14%, transparent);
+		--notes-surface: color-mix(in oklab, var(--color-global-bg) 94%, var(--color-global-text) 3%);
 	}
 	.notes-page-shell .note-body {
 		margin: 0;

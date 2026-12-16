@@ -47,11 +47,11 @@ enum I18nKey {
 	content = "content",
 	notes = "notes",
 	noNotes = "noNotes",
-	notesCalendar = "notesCalendar",
+	notesHeatmap = "notesHeatmap",
 	notesTimeline = "notesTimeline",
-	notesTagged = "notesTagged",
-	filterByTag = "filterByTag",
-	backToNotes = "backToNotes",
+	notesHeatmapHint = "notesHeatmapHint",
+	notesFew = "notesFew",
+	notesMany = "notesMany",
 }
 
 export default I18nKey;

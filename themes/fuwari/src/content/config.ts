@@ -53,16 +53,12 @@ const specCollection = defineCollection({
 	schema: z.object({}),
 });
 
-/** 小笺：只允许扁平 *.md，frontmatter 为 date（YYYY-MM-DD，支持字符串或 YAML Date）与 tags */
+/** 小笺：只允许扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，支持字符串或 YAML Date），没有 tags */
 const notesCollection = defineCollection({
 	schema: z.object({
 		date: z
 			.union([z.string(), z.date()])
 			.transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
-		tags: z
-			.array(z.string())
-			.default([])
-			.transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
 	}),
 });
 

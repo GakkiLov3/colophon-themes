@@ -50,9 +50,10 @@ export const zh_CN: Translation = {
 	[Key.content]: "内容",
 	[Key.notes]: "小笺",
 	[Key.noNotes]: "还没有小笺。",
-	[Key.notesCalendar]: "小笺日历",
+	[Key.notesHeatmap]: "小笺热力图",
 	[Key.notesTimeline]: "小笺时间线",
-	[Key.notesTagged]: "这个标签下的小笺",
-	[Key.filterByTag]: "按标签筛选",
-	[Key.backToNotes]: "返回小笺",
+	[Key.notesHeatmapHint]: "过去一年的小笺 · 点击方块跳到当天",
+	[Key.notesFew]: "少",
+	[Key.notesMany]: "多",
+
 };
