@@ -58,9 +58,18 @@ const run = (command, args, env) =>
 /** Make root-absolute content URLs (/uploads/x.png, /posts/y/) respect the current base. */
 const rewriteRootUrls = async (dir, basePathForLanguage) => {
   const base = basePathForLanguage.replace(/\/+$/, "");
-  if (!base) return;
+  const siteRootBase = basePath.replace(/\/+$/, "");
+  if (!base && !siteRootBase) return;
   const prefix = `${base}/`;
-  const addBase = (value) => (value === base || value.startsWith(prefix) ? value : `${base}${value}`);
+  const siteRootPrefix = siteRootBase ? `${siteRootBase}/` : "";
+  // 学生/主题写出的根相对地址先看是否已经带站点根 base（/demo/...）或完整含语言前缀，
+  // 避免子路径站点在非默认语言壳里被拼成 /demo/en/demo/...。
+  const addBase = (value) => {
+    if (!value.startsWith("/") || value.startsWith("//")) return value;
+    if (siteRootBase && (value === siteRootBase || value.startsWith(siteRootPrefix))) return value;
+    if (value === base || value.startsWith(prefix)) return value;
+    return `${base}${value}`;
+  };
   const exts = new Set([".html", ".css"]);
 
   const patch = async (file) => {

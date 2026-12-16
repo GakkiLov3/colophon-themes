@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 
 function removeDupsAndLowerCase(array: string[]) {
 	return [...new Set(array.map((str) => str.trim().toLowerCase()).filter(Boolean))];
@@ -17,9 +18,9 @@ const post = defineCollection({
 	loader: glob({ base: "./src/content/posts", pattern: "**/*.{md,mdx}" }),
 	schema: baseSchema.extend({
 		description: z.string().default(""),
-		cover: z.string().optional().default(""),
+		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
 		draft: z.boolean().default(false),
-		ogImage: z.string().optional(),
+		ogImage: z.string().optional().transform((value) => (value && isSafeAssetUrl(value) ? value.trim() : undefined)),
 		tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
 		published: z
 			.string()
@@ -44,8 +45,8 @@ const projects = defineCollection({
 	loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: titleSchema,
-		cover: z.string().optional().default(""),
-		link: z.string().optional().default(""),
+		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+		link: z.string().optional().default("").transform((value) => (isSafeLink(value) ? value.trim() : "")),
 		description: z.string().optional().default(""),
 		order: z.number().default(0),
 		start: projectMonth,

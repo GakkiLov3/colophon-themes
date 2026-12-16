@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content"
+import { isSafeAssetUrl, isSafeLink } from "../_colophon/social"
 
 const cleanTags = (tags: string[]) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))]
 
@@ -9,7 +10,7 @@ const posts = defineCollection({
     description: z.string().default(""),
     published: z.coerce.date(),
     tags: z.array(z.string()).default([]).transform(cleanTags),
-    cover: z.string().default(""),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
     draft: z.boolean().optional(),
   }),
 })
@@ -27,8 +28,8 @@ const projects = defineCollection({
     description: z.string().default(""),
     published: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]).transform(cleanTags),
-    cover: z.string().default(""),
-    link: z.string().optional(),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+    link: z.string().optional().transform((value) => (value && isSafeLink(value) ? value.trim() : undefined)),
     order: z.number().default(0),
     start: projectMonth,
     end: projectMonth,

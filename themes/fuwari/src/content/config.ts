@@ -1,4 +1,5 @@
 import { defineCollection, z } from "astro:content";
+import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
 
 /**
  * 内容约定（Colophon 全系统唯一不可变契约）：
@@ -14,7 +15,7 @@ const postsCollection = defineCollection({
 		updated: z.date().optional(),
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
-		cover: z.string().optional().default(""),
+		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
 		tags: z
 			.array(z.string())
 			.optional()
@@ -40,8 +41,8 @@ const projectMonth = z
 const projectsCollection = defineCollection({
 	schema: z.object({
 		title: z.string(),
-		cover: z.string().optional().default(""),
-		link: z.string().optional().default(""),
+		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+		link: z.string().optional().default("").transform((value) => (isSafeLink(value) ? value.trim() : "")),
 		description: z.string().optional().default(""),
 		order: z.number().optional().default(0),
 		start: projectMonth,

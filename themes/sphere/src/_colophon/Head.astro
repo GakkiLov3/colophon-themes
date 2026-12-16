@@ -1,6 +1,6 @@
 ---
 import { buildHead } from "./head";
-import { initialLanguageScript, languagePath } from "./multilingual";
+import { initialLanguageScript, languagePath, siteRootBase } from "./multilingual";
 
 interface Props {
   title: string;
@@ -60,9 +60,15 @@ const {
 
 const siteOrigin = Astro.site ?? Astro.url;
 const baseUrl = import.meta.env.BASE_URL || "/";
+const rawPath = Astro.url.pathname;
+const isNotFound = /\/404(?:\.html)?\/?$/.test(rawPath);
+const pagePath = isNotFound ? `${rawPath.replace(/\/404(?:\.html)?\/?$/, "")}/404.html` : rawPath;
+const defaultLang = defaultLanguage || languages[0] || lang;
+const siteRoot = siteRootBase(baseUrl, lang, defaultLang);
+const sitemapHref = new URL(`${siteRoot.replace(/\/+$/, "")}/sitemap-index.xml`, siteOrigin).href;
 const head = buildHead({
   siteOrigin,
-  pathname: Astro.url.pathname,
+  pathname: pagePath,
   baseUrl,
   siteTitle: siteName,
   siteDescription,
@@ -100,7 +106,7 @@ const alternates = multilang
   ? languages.map((code) => ({
       code,
       href: new URL(
-        languagePath(code, lang, defaultLanguage || languages[0] || lang, baseUrl, Astro.url.pathname),
+        languagePath(code, lang, defaultLanguage || languages[0] || lang, baseUrl, pagePath),
         siteOrigin,
       ).href,
     }))
@@ -138,7 +144,7 @@ const alternates = multilang
 {verification?.google && <meta name="google-site-verification" content={verification.google} />}
 {verification?.bing && <meta name="msvalidate.01" content={verification.bing} />}
 {rss && <link rel="alternate" type="application/rss+xml" title={siteName} href={head.rssUrl} />}
-<link rel="sitemap" href={new URL(`${baseUrl.replace(/\/+$/, "")}/sitemap-index.xml`, siteOrigin).href} />
+<link rel="sitemap" href={sitemapHref} />
 
 {alternates.map((alt) => (
   <link rel="alternate" hreflang={alt.code.replace("_", "-")} href={alt.href} />

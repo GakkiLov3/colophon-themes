@@ -1,24 +1,11 @@
 import { isZh, t } from "./i18n"
 import { resolveBuildLang } from "./_colophon/i18n"
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social"
 import { resolveSiteLanguages } from "./_colophon/multilingual"
 import profile from "./data/profile.json"
 import siteOptions from "./data/site.json"
 
 import type { Site, Page, Links } from "@types"
-
-const isSafeLink = (href: string): boolean => {
-  const clean = href.trim()
-  return (
-    (clean.startsWith("/") && !clean.startsWith("//")) ||
-    /^https?:\/\//i.test(clean) ||
-    /^mailto:/i.test(clean)
-  )
-}
-
-const isSafeAssetUrl = (href: string): boolean => {
-  const clean = href.trim()
-  return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean)
-}
 
 const rawOptions = siteOptions as Record<string, unknown>
 

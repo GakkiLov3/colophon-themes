@@ -6,15 +6,12 @@ import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { formatProjectPeriod } from "../_colophon/i18n";
 import { siteConfig } from "../config";
+import { isSafeLink } from "../_colophon/social";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
 );
 const pageTitle = i18n(I18nKey.projects);
-const isSafeLink = (href: string): boolean => {
-	const clean = href.trim();
-	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
-};
 ---
 
 <MainGridLayout title={pageTitle} description={pageTitle}>

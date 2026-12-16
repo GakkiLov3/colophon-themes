@@ -91,18 +91,40 @@ const ICONS: Record<SocialKind, { w: number; h: number; body: string }> = {
   }
 };
 
-export function isSafeLink(href: string): boolean {
-  const clean = String(href || "").trim();
-  return (
-    (clean.startsWith("/") && !clean.startsWith("//")) ||
-    /^https?:\/\//i.test(clean) ||
-    /^mailto:/i.test(clean)
-  );
+const UNSAFE_URL_CHARS = /[\u0000-\u001f\u007f\\]/;
+
+function cleanUrlInput(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text || UNSAFE_URL_CHARS.test(text) || /\s/.test(text)) return null;
+  return text;
+}
+
+/** 资源/链接统一白名单：根相对路径（不得以 // 开头）、合法 http(s) URL（hostname 非空）。 */
+export function isSafeHttpUrl(value: string): boolean {
+  const text = cleanUrlInput(value);
+  if (!text || !/^https?:\/\/[^/\s]/i.test(text)) return false;
+  try {
+    const url = new URL(text);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export function isSafeAssetUrl(href: string): boolean {
-  const clean = String(href || "").trim();
-  return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
+  const clean = cleanUrlInput(href);
+  if (!clean) return false;
+  if (clean.startsWith("/") && !clean.startsWith("//")) return true;
+  return isSafeHttpUrl(clean);
+}
+
+export function isSafeLink(href: string): boolean {
+  const clean = cleanUrlInput(href);
+  if (!clean) return false;
+  if (clean.startsWith("/") && !clean.startsWith("//")) return true;
+  if (isSafeHttpUrl(clean)) return true;
+  return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+(?:\?[^\s]*)?$/i.test(clean);
 }
 
 export function isWechatName(name: string): boolean {

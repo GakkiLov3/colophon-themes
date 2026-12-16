@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/Base.astro";
 import { readImageSize } from "@/_colophon/images";
 import { t } from "../i18n";
+import { isSafeAssetUrl, isSafeLink } from "@/_colophon/social";
 import { formatProjectPeriod } from "../_colophon/i18n";
 import { siteBuildLang } from "@/site.config";
 
@@ -11,10 +12,7 @@ const projects = (await getCollection("projects")).sort(
 	(a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
 
-const isSafeLink = (href: string): boolean => {
-	const clean = href.trim();
-	return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean);
-};
+
 
 const publicDir = path.resolve(process.cwd(), "public");
 const meta = { title: t("projects"), description: t("projectsDesc") };
@@ -29,7 +27,7 @@ const meta = { title: t("projects"), description: t("projectsDesc") };
 			<ul class="space-y-6" role="list">
 				{projects.map((project) => {
 					const cover = (project.data.cover || "").trim();
-					const coverSafe = cover && isSafeLink(cover);
+					const coverSafe = cover && isSafeAssetUrl(cover);
 					const coverSize = coverSafe && cover.startsWith("/") ? readImageSize(publicDir, cover) : null;
 					const safeLink = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
 					const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);

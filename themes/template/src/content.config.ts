@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 
 const posts = defineCollection({
   loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
@@ -11,7 +12,7 @@ const posts = defineCollection({
       .array(z.string())
       .default([])
       .transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
-    cover: z.string().default(""),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
     draft: z.boolean().optional(),
   }),
 });
@@ -26,8 +27,8 @@ const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string(),
-    cover: z.string().default(""),
-    link: z.string().default(""),
+    cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+    link: z.string().default("").transform((value) => (isSafeLink(value) ? value.trim() : "")),
     description: z.string().default(""),
     order: z.number().default(0),
     start: projectMonth,

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content"
 import { formatDate, readingTime, tagHref } from "@lib/utils"
 import { t } from "../i18n"
+import { isSafeLink as isAllowedLink } from "../_colophon/social"
 
 type Props = {
   entry: CollectionEntry<"projects"> | CollectionEntry<"posts">
@@ -9,10 +10,7 @@ type Props = {
 
 const isSafeLink = (href: string | null | undefined): string | null => {
   if (!href) return null
-  const clean = href.trim()
-  return (clean.startsWith("/") && !clean.startsWith("//")) || /^https?:\/\//i.test(clean)
-    ? clean
-    : null
+  return isAllowedLink(href) ? href.trim() : null
 }
 
 const { entry } = Astro.props

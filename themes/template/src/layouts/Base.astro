@@ -8,6 +8,7 @@ import Analytics from "../_colophon/analytics.astro";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
 import SocialLinks from "../_colophon/SocialLinks.astro";
 import { toHtmlLang } from "../_colophon/head";
+import { siteRootBase } from "../_colophon/multilingual";
 import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
 import { t } from "../i18n";
 import {
@@ -58,6 +59,7 @@ const navHref = (path: string) => {
   const sub = normalized.replace(/^\/+|\/+$/g, "");
   return `${noteHref(base, sub)}${suffix}`;
 };
+const sitemapHref = new URL(`${siteRootBase(base, siteBuildLang, siteDefaultLanguage).replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
 const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
 const labels: Record<string, string> = {
   "/": t("home"),
@@ -143,7 +145,7 @@ const labels: Record<string, string> = {
         class="colophon-language-switcher"
       />
       {siteRss && <a href="/rss.xml">RSS</a>}
-      <a href="/sitemap-index.xml">{t("sitemap")}</a>
+      <a href={sitemapHref}>{t("sitemap")}</a>
       <nav data-content-card aria-label={t("content")} class="content-card">
         <span class="content-card-title">{t("content")}</span>
         <a data-content-link="posts" href={`${base}archive/#posts`}>

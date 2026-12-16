@@ -1,3 +1,5 @@
+import { isSafeAssetUrl, isSafeHttpUrl } from "./social";
+
 /**
  * Shared <head> data builder for every Colophon theme.
  *
@@ -78,12 +80,7 @@ export function toOgLocale(lang: string): string {
  * their own safe-URL whitelist before passing values in.
  */
 export function isSafeResourceUrl(input: string): boolean {
-  const trimmed = String(input || "").trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith("//")) return false;
-  if (/^https?:\/\//i.test(trimmed)) return true;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return false;
-  return trimmed.startsWith("/");
+  return isSafeAssetUrl(input);
 }
 
 export function resolveAbsoluteUrl(input: string, siteOrigin: string | URL, baseUrl: string): string {
@@ -92,9 +89,10 @@ export function resolveAbsoluteUrl(input: string, siteOrigin: string | URL, base
   const baseNoSlash = base.replace(/\/+$/, "");
   const fallback = new URL(base, siteOrigin).href;
   if (!trimmed) return fallback;
-  if (trimmed.startsWith("//")) return fallback;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/[\u0000-\u001f\u007f\\]/.test(trimmed) || trimmed.startsWith("//")) return fallback;
+  if (/^https?:\/\//i.test(trimmed)) return isSafeHttpUrl(trimmed) ? trimmed : fallback;
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return fallback;
+  if (!isSafeAssetUrl(trimmed)) return fallback;
   const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   let fullPath: string;
   if (base !== "/" && (cleanPath === baseNoSlash || cleanPath === base)) fullPath = base;
@@ -153,8 +151,7 @@ export function buildHead(input: HeadInput): HeadResult {
   const rssUrl = resolveAbsoluteUrl(input.rssPath || "/rss.xml", siteOrigin, base);
   const resolveNavLink = (value: string | undefined): string | undefined => {
     const trimmed = String(value ?? "").trim();
-    if (!trimmed || trimmed.startsWith("//")) return undefined;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return undefined;
+    if (!trimmed || !isSafeAssetUrl(trimmed)) return undefined;
     return resolveAbsoluteUrl(trimmed, siteOrigin, base);
   };
   const prevUrl = resolveNavLink(input.prevUrl);

@@ -49,8 +49,8 @@ const EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
 
 const fixtureProjectMarkdown = `---
 title: ${fixtureProjectTitle}
-cover: ""
-link: ""
+cover: "//evil.example/cover.png"
+link: '/\\evil.example/'
 description: ${fixturePhrase} project present
 order: 99
 start: "2025-03"
@@ -73,8 +73,10 @@ published: 2026-01-01
 description: ${fixturePhrase} description
 tags:
   - check
-cover: ""
+cover: '/\\evil.example/cover.png'
 ---
+![${fixturePhrase}_BASE](/demo/uploads/colophon-base-check.png)
+
 :::note
 ${fixturePhrase}_ADMONITION
 :::
@@ -113,6 +115,89 @@ const ids =
         .map((e) => e.name)
         .sort()
     : requested.flatMap((a) => a.split(",")).filter(Boolean);
+
+const activeWorkRoots = new Set();
+const activeLocks = new Set();
+
+function cleanupCheckerWork() {
+  for (const dir of activeWorkRoots) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // ignore
+    }
+  }
+  activeWorkRoots.clear();
+  for (const lock of activeLocks) {
+    try {
+      fs.rmSync(lock, { force: true });
+    } catch {
+      // ignore
+    }
+  }
+  activeLocks.clear();
+}
+
+process.on("exit", cleanupCheckerWork);
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    cleanupCheckerWork();
+    process.exit(signal === "SIGINT" ? 130 : 143);
+  });
+}
+
+function pidIsAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && error.code === "EPERM");
+  }
+}
+
+function acquireThemeLock(theme) {
+  const lockFile = path.join(os.tmpdir(), `colophon-check-${theme}.lock`);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      fs.writeFileSync(lockFile, `${process.pid}\n`, { flag: "wx" });
+      activeLocks.add(lockFile);
+      return lockFile;
+    } catch {
+      let owner = 0;
+      try {
+        owner = Number(fs.readFileSync(lockFile, "utf8").trim());
+      } catch {
+        owner = 0;
+      }
+      if (owner > 0 && owner !== process.pid && !pidIsAlive(owner)) {
+        try {
+          fs.rmSync(lockFile, { force: true });
+        } catch {
+          // ignore
+        }
+        continue;
+      }
+      fail(theme, `已有另一个 check-theme 进程在检查 ${theme}；请等待它结束（锁：${lockFile}）`);
+    }
+  }
+  fail(theme, `无法取得 check-theme 锁：${lockFile}`);
+}
+
+function copyThemeForCheck(theme, sourceDir) {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), `colophon-check-${theme}-${process.pid}-`));
+  activeWorkRoots.add(tmpRoot);
+  const targetDir = path.join(tmpRoot, theme);
+  const skipped = new Set(["node_modules", ".astro", "dist", ".git"]);
+  fs.cpSync(sourceDir, targetDir, {
+    recursive: true,
+    filter: (src) => !skipped.has(path.basename(src)),
+  });
+  const nodeModules = path.join(sourceDir, "node_modules");
+  if (fs.existsSync(nodeModules)) {
+    fs.symlinkSync(nodeModules, path.join(targetDir, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  }
+  return { tmpRoot, targetDir };
+}
 
 function fail(theme, message) {
   console.error(`✗ [${theme}] ${message}`);
@@ -784,6 +869,31 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
 
   const defaultLang = manifest.languages[0] || "zh_CN";
   const topics = ["", ...manifest.languages.filter((l) => l !== defaultLang).map((l) => `${l}/`)];
+  const rootBasePath = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
+  const checkInternalTarget = (label, kind, href) => {
+    if (!href) {
+      warnOrFail(theme, false, `${label}: 缺少 ${kind} 链接`);
+      return;
+    }
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      warnOrFail(theme, false, `${label}: ${kind} 不是合法绝对 URL：${href}`);
+      return;
+    }
+    if (url.origin !== "https://example.github.io") return;
+    const pathname = url.pathname;
+    warnOrFail(
+      theme,
+      pathname.startsWith(rootBasePath),
+      `${label}: ${kind} 链接不在站点根 base ${rootBasePath} 下：${href}`,
+    );
+    if (!pathname.startsWith(rootBasePath)) return;
+    const relPath = pathname.slice(rootBasePath.length);
+    const target = relPath === "" ? "index.html" : relPath.endsWith("/") ? `${relPath}index.html` : relPath;
+    warnOrFail(theme, fs.existsSync(path.join(outDir, target)), `${label}: ${kind} 目标产物不存在：${href}（应为 ${target}）`);
+  };
   const pageChecks = [
     ["index.html", "首页"],
     ["posts/" + fixtureName + "/index.html", "示例文章"],
@@ -804,6 +914,27 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       const is404 = rel === "404.html";
       const expectedJsonLdType = rel === `posts/${fixtureName}/index.html` ? "BlogPosting" : "WebSite";
       const html = checkHead(theme, file, `[${lang}] ${prefix}${rel}`, { is404, basePath, expectedJsonLdType });
+      const restForPage = rel === "index.html" ? "" : rel === "404.html" ? "404.html" : rel.replace(/index\.html$/, "");
+      checkAlternates(theme, html, `[${lang}] ${prefix}${rel}`, {
+        languages: manifest.languages,
+        defaultLang,
+        basePath,
+        rest: restForPage,
+      });
+      const canonicalHref = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] ?? "";
+      checkInternalTarget(`[${lang}] ${prefix}${rel}`, "canonical", canonicalHref);
+      for (const altTag of html.matchAll(/<link\b[^>]*\brel="alternate"[^>]*\bhreflang="[^"]+"[^>]*>/gi)) {
+        const altHref = altTag[0].match(/\bhref="([^"]+)"/i)?.[1] ?? "";
+        checkInternalTarget(`[${lang}] ${prefix}${rel}`, "hreflang", altHref);
+      }
+      const sitemapLink = html.match(/<link[^>]+rel="sitemap"[^>]+href="([^"]+)"/i)?.[1] ?? "";
+      const expectedSitemap = `https://example.github.io${rootBasePath}sitemap-index.xml`;
+      warnOrFail(
+        theme,
+        sitemapLink === expectedSitemap,
+        `[${lang}] ${prefix}${rel}: link rel=sitemap 应指向站点根 ${expectedSitemap}，实际 ${sitemapLink || "(缺失)"}`,
+      );
+      if (sitemapLink) checkInternalTarget(`[${lang}] ${prefix}${rel}`, "sitemap", sitemapLink);
       if (rel === "index.html" && !prefix) rootIndexHtml = html;
       if (rel === "about/index.html" && !prefix) {
         const aboutSrc = fs.readFileSync(path.join(themeDir, "src/content/spec/about.md"), "utf8");
@@ -868,6 +999,28 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     warnOrFail(theme, fixtureHtml.includes(needle), `通用 Markdown 渲染缺失：${needle}`);
   }
   warnOrFail(theme, !fixtureHtml.includes(":::note"), "带标题且紧跟在 ::video 后的 Admonition 指令未被转换");
+  for (const rel of walkHtml(outDir)) {
+    const html = fs.readFileSync(path.join(outDir, rel), "utf8");
+    warnOrFail(theme, !html.includes("evil.example"), `${rel}: 不安全 URL fixture（// 或 /\\）未被白名单拦截`);
+  }
+  for (const prefix of topics) {
+    const fixturePage = path.join(outDir, `${prefix}posts/${fixtureName}/index.html`);
+    if (!fs.existsSync(fixturePage)) continue;
+    const html = fs.readFileSync(fixturePage, "utf8");
+    warnOrFail(theme, !html.includes("/demo/demo/") && !html.includes("/demo/en/demo/"), `[${prefix || defaultLang}] 站点根 base 被重复拼接（/demo/demo/ 或 /demo/en/demo/）`);
+    if (basePath !== "/") {
+      warnOrFail(
+        theme,
+        html.includes('src="/demo/uploads/colophon-base-check.png"'),
+        `[${prefix || defaultLang}] 已带站点根 base 的图片链接被改写（期望 /demo/uploads/colophon-base-check.png）`,
+      );
+      const enPage = path.join(outDir, `en/posts/${fixtureName}/index.html`);
+      if (fs.existsSync(enPage)) {
+        const enHtml = fs.readFileSync(enPage, "utf8");
+        warnOrFail(theme, enHtml.includes('src="/demo/uploads/colophon-base-check.png"'), "en 壳中已带站点根 base 的图片链接被重复拼接");
+      }
+    }
+  }
   const cssFiles = relList(outDir).filter((f) => f.endsWith(".css") && !f.includes("pagefind/"));
   const cssBlob = cssFiles.map((f) => fs.readFileSync(path.join(outDir, f), "utf8")).join("\n");
   for (const needle of [".colophon-admonition", ".colophon-video", ".colophon-spoiler", ".colophon-github-card"]) {
@@ -1424,16 +1577,15 @@ function checkNotesEmpty(theme, themeDir, manifest) {
 }
 
 async function checkTheme(theme) {
-  const themeDir = path.join(THEMES, theme);
-  if (!fs.existsSync(themeDir)) fail(theme, `主题目录不存在：themes/${theme}`);
+  const sourceDir = path.join(THEMES, theme);
+  if (!fs.existsSync(sourceDir)) fail(theme, `主题目录不存在：themes/${theme}`);
   console.log(`\n=== check:theme ${theme} ===`);
-  const lockFile = path.join(os.tmpdir(), `colophon-check-${theme}.lock`);
+  const lockFile = acquireThemeLock(theme);
+  let tmpRoot = null;
   try {
-    fs.writeFileSync(lockFile, String(process.pid), { flag: "wx" });
-  } catch {
-    fail(theme, `已有另一个 check-theme 进程在检查 ${theme}；请等待它结束（锁：${lockFile}）`);
-  }
-  try {
+    const copied = copyThemeForCheck(theme, sourceDir);
+    tmpRoot = copied.tmpRoot;
+    const themeDir = copied.targetDir;
     const manifest = staticChecks(theme, themeDir);
     console.log(`✓ [${theme}] static contract + shared kit sync + i18n coverage`);
 
@@ -1499,6 +1651,9 @@ ${fixtureNotePhrase}_C
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
+    for (const file of [postFile, postFileB, projectFile, projectFileB, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
+      if (fs.existsSync(file)) fail(theme, `fixture 文件名与主题已有文件冲突：${path.relative(themeDir, file)}`);
+    }
     try {
     fs.writeFileSync(postFile, fixtureMarkdown);
     fs.writeFileSync(postFileB, fixtureMarkdownB);
@@ -1518,6 +1673,7 @@ ${fixtureNotePhrase}_C
         { name: "微信", url: "colophon_check_wechat" },
         { name: "Steam", url: "https://steamcommunity.com/id/colophon-check" },
         { name: "Unknown", url: "https://example.com/colophon-check" },
+        { name: "BadLink", url: "/\\evil.example/bad" },
       );
       fs.writeFileSync(profileFile, JSON.stringify(profile, null, 2) + "\n");
     }
@@ -1583,7 +1739,12 @@ ${fixtureNotePhrase}_C
     }
     console.log(`✓ [${theme}] PASS`);
   } finally {
+    if (tmpRoot) {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+      activeWorkRoots.delete(tmpRoot);
+    }
     fs.rmSync(lockFile, { force: true });
+    activeLocks.delete(lockFile);
   }
 }
 
