@@ -1,6 +1,15 @@
 ---
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
-import { siteBuildLang, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages, siteShareImage, siteVerification } from "@/site.config";
+import {
+	siteBuildLang,
+	siteConfig,
+	siteDefaultLanguage,
+	siteFeatures,
+	siteIdentity,
+	siteLanguages,
+	siteShareImage,
+	siteVerification,
+} from "@/site.config";
 import type { SiteMeta } from "@/types";
 import Head from "../_colophon/Head.astro";
 import "@/styles/global.css";
@@ -11,10 +20,24 @@ interface Props extends SiteMeta {
 	nextUrl?: string | undefined;
 }
 
-const { articleDate, updatedDate, tags, isArticle, description, ogImage, title, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
+const {
+	articleDate,
+	updatedDate,
+	tags,
+	isArticle,
+	description,
+	ogImage,
+	title,
+	noLanguageRedirect,
+	prevUrl,
+	nextUrl,
+} = Astro.props;
 
 const titleSeparator = "•";
-const siteTitle = title && title !== siteConfig.title ? `${title} ${titleSeparator} ${siteConfig.title}` : siteConfig.title;
+const siteTitle =
+	title && title !== siteConfig.title
+		? `${title} ${titleSeparator} ${siteConfig.title}`
+		: siteConfig.title;
 const pageDescription = description || siteConfig.description || siteTitle;
 const isPost = Boolean(isArticle || articleDate);
 ---

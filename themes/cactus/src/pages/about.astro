@@ -6,7 +6,8 @@ import { t } from "../i18n";
 
 const aboutEntry = await getEntry("spec", "about");
 const rendered = aboutEntry ? await render(aboutEntry) : null;
-const Content = rendered?.Content;
+const Content =
+	aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
 
 const meta = {
 	description: profile.bio || profile.tagline || t("aboutDesc"),

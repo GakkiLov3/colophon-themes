@@ -8,8 +8,8 @@ import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
-import { satteriColophonMdastPlugins } from "./src/_colophon/markdown";
 import { satteriImgMetaPlugin } from "./src/_colophon/images";
+import { satteriColophonMdastPlugins } from "./src/_colophon/markdown";
 import { robotsPolicy } from "./src/_colophon/robots";
 import {
 	satteriAutolinkHeadingsPlugin,
@@ -17,9 +17,10 @@ import {
 	satteriFootnoteLabelPlugin,
 	satteriKatexPlugin,
 	satteriReadingTimePlugin,
+	satteriTaskCheckboxPlugin,
 	satteriUnwrapImagesPlugin,
 } from "./src/plugins/satteri";
-import { expressiveCodeOptions, siteConfig, siteFeatures } from "./src/site.config";
+import { expressiveCodeOptions, siteBuildLang, siteConfig, siteFeatures } from "./src/site.config";
 
 // https://astro.build/config
 export default defineConfig({
@@ -88,6 +89,11 @@ export default defineConfig({
 				satteriFootnoteLabelPlugin(),
 				satteriExternalLinksPlugin(),
 				satteriImgMetaPlugin(),
+				satteriTaskCheckboxPlugin(
+					/^zh/i.test(siteBuildLang)
+						? { done: "已完成任务", todo: "未完成任务" }
+						: { done: "Completed task", todo: "Incomplete task" },
+				),
 			],
 		}),
 	},

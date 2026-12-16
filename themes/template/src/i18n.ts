@@ -17,8 +17,13 @@ export function tagSlug(tag: string): string {
     .toLowerCase()
     .replace(/#/g, "-sharp-")
     .replace(/\+/g, "-plus-")
-    .replace(/[/\\?%\s]+/g, "-")
+    .replace(/[\\/:*?"<>|%\s]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
   return !cleaned || cleaned === "." || cleaned === ".." ? "tag" : cleaned;
+}
+
+export function formatDate(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return new Intl.DateTimeFormat(raw.replace("_", "-"), { year: "numeric", month: "short", day: "numeric" }).format(date);
 }

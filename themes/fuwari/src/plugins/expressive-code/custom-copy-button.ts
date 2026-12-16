@@ -1,7 +1,7 @@
 import { definePlugin } from "@expressive-code/core";
 import type { Element } from "hast";
 
-export function pluginCustomCopyButton() {
+export function pluginCustomCopyButton(copyLabel = "Copy code") {
 	return definePlugin({
 		name: "Custom Copy Button",
 		hooks: {
@@ -24,7 +24,7 @@ export function pluginCustomCopyButton() {
 						tagName: "button",
 						properties: {
 							className: ["copy-btn"],
-							"aria-label": "Copy code",
+							"aria-label": copyLabel,
 						},
 						children: [
 							{

@@ -1,7 +1,14 @@
 ---
 import { getCollection } from "astro:content";
-import { menuLinks, siteBuildLang, siteConfig, siteDefaultLanguage, siteIdentity, siteLanguages } from "@/site.config";
 import { getAllPosts } from "@/data/post";
+import {
+	menuLinks,
+	siteBuildLang,
+	siteConfig,
+	siteDefaultLanguage,
+	siteIdentity,
+	siteLanguages,
+} from "@/site.config";
 import LanguageSwitcher from "../../_colophon/LanguageSwitcher.astro";
 import { normalizeNotes, noteHref } from "../../_colophon/notes";
 import { t } from "../../i18n";
@@ -12,11 +19,13 @@ const contentCounts = {
 	projects: (await getCollection("projects")).length,
 	notes: normalizeNotes(await getCollection("notes")).length,
 };
-const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const base = import.meta.env.BASE_URL.endsWith("/")
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
 ---
 
 <footer
-	class="text-muted mt-auto flex w-full flex-col items-center justify-center gap-y-2 pt-20 pb-4 text-center align-top font-semibold sm:flex-row sm:justify-between sm:text-xs"
+	class="text-muted mt-auto flex w-full flex-wrap flex-col items-center justify-center gap-x-4 gap-y-2 pt-20 pb-4 text-center align-top font-semibold sm:flex-row sm:justify-between sm:text-xs"
 >
 	<div class="me-0 sm:me-4">
 		{siteIdentity.footer ? (
@@ -47,10 +56,10 @@ const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL :
 			{t("notes")} <span data-count="notes" class="font-mono tabular-nums">{contentCounts.notes}</span>
 		</a>
 	</div>
-	<nav aria-label={t("footerNav")} class="sm:divide-muted flex gap-x-2 sm:gap-x-0 sm:divide-x">
+	<nav aria-label={t("footerNav")} class="sm:divide-muted flex flex-wrap justify-center gap-x-1 gap-y-1 sm:gap-x-0 sm:divide-x">
 		{
 			menuLinks.map((link) => (
-				<a class="hover:text-global-text px-4 py-2 hover:underline sm:py-0" href={link.path}>
+				<a class="hover:text-global-text whitespace-nowrap px-2 py-1 hover:underline sm:px-3 sm:py-0" href={link.path}>
 					{link.title}
 				</a>
 			))

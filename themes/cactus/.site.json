@@ -15,26 +15,9 @@
 		"profile": "src/data/profile.json",
 		"notes": "src/content/notes"
 	},
-	"postFields": [
-		"title",
-		"published",
-		"description",
-		"tags",
-		"cover"
-	],
-	"projectFields": [
-		"title",
-		"cover",
-		"link",
-		"description",
-		"order",
-		"start",
-		"end"
-	],
-	"languages": [
-		"zh_CN",
-		"en"
-	],
+	"postFields": ["title", "published", "description", "tags", "cover"],
+	"projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
+	"languages": ["zh_CN", "en"],
 	"options": [
 		{
 			"key": "themeColorHue",

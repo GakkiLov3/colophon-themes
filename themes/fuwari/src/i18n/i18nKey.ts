@@ -52,6 +52,19 @@ enum I18nKey {
 	notesHeatmapHint = "notesHeatmapHint",
 	notesFew = "notesFew",
 	notesMany = "notesMany",
+
+	displaySettings = "displaySettings",
+	openMenu = "openMenu",
+	backToTop = "backToTop",
+	previousPage = "previousPage",
+	nextPage = "nextPage",
+	pageLabel = "pageLabel",
+	themeMode = "themeMode",
+	skipToContent = "skipToContent",
+	pagination = "pagination",
+	searchPanel = "searchPanel",
+	resetToDefault = "resetToDefault",
+	viewSource = "viewSource",
 }
 
 export default I18nKey;

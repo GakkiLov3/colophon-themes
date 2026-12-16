@@ -1,67 +1,41 @@
 function changeTheme() {
   const element = document.documentElement
   const theme = element.classList.contains("dark") ? "light" : "dark"
-
-  const css = document.createElement("style")
-
-  css.appendChild(
-    document.createTextNode(
-      `* {
-           -webkit-transition: none !important;
-           -moz-transition: none !important;
-           -o-transition: none !important;
-           -ms-transition: none !important;
-           transition: none !important;
-        }`,
-    ),
-  )
-  document.head.appendChild(css)
-
-  if (theme === "dark") {
-    element.classList.add("dark")
-  } else {
-    element.classList.remove("dark")
-  }
-
-  window.getComputedStyle(css).opacity
-  document.head.removeChild(css)
-  localStorage.theme = theme
+  if (theme === "dark") element.classList.add("dark")
+  else element.classList.remove("dark")
+  element.style.colorScheme = theme
+  try { localStorage.theme = theme } catch (e) {}
 }
 
 function preloadTheme() {
-  const theme = (() => {
-    const userTheme = localStorage.theme
-
-    if (userTheme === "light" || userTheme === "dark") {
-      return userTheme
-    } else {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-    }
-  })()
-
+  let stored = null
+  try { stored = localStorage.theme } catch (e) {}
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+  const theme = stored === "light" || stored === "dark" ? stored : (systemDark ? "dark" : "light")
   const element = document.documentElement
-
-  if (theme === "dark") {
-    element.classList.add("dark")
-  } else {
-    element.classList.remove("dark")
-  }
-
-  localStorage.theme = theme
+  element.classList.toggle("dark", theme === "dark")
+  element.style.colorScheme = theme
+  return stored
 }
 
-window.onload = () => {
-  function initializeThemeButtons() {
-    const headerThemeButton = document.getElementById("header-theme-button")
-    const drawerThemeButton = document.getElementById("drawer-theme-button")
-    headerThemeButton?.addEventListener("click", changeTheme)
-    drawerThemeButton?.addEventListener("click", changeTheme)
-  } 
-  
-  document.addEventListener("astro:after-swap", initializeThemeButtons)
-  initializeThemeButtons()
+function initializeThemeButtons() {
+  const headerThemeButton = document.getElementById("header-theme-button")
+  const drawerThemeButton = document.getElementById("drawer-theme-button")
+  headerThemeButton?.addEventListener("click", changeTheme)
+  drawerThemeButton?.addEventListener("click", changeTheme)
 }
 
+function handleSystemThemeChange(event) {
+  let stored = null
+  try { stored = localStorage.theme } catch (e) {}
+  if (stored === "light" || stored === "dark") return
+  const element = document.documentElement
+  element.classList.toggle("dark", event.matches)
+  element.style.colorScheme = event.matches ? "dark" : "light"
+}
+
+document.addEventListener("DOMContentLoaded", initializeThemeButtons)
+document.addEventListener("astro:after-swap", initializeThemeButtons)
 document.addEventListener("astro:after-swap", preloadTheme)
-
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", handleSystemThemeChange)
 preloadTheme()

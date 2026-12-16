@@ -20,7 +20,7 @@ const style = Astro.props.style;
 ---
 
 <WidgetLayout name={i18n(I18nKey.content)} id="content" class={className} style={style}>
-    <div data-content-card class="flex flex-col gap-2 pb-2">
+    <div data-content-card class="flex flex-col gap-2 pb-2 text-black/90 dark:text-white/90">
         <a data-content-link="posts" href={postsUrl}
            class="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
             <span>{i18n(I18nKey.posts)}</span>

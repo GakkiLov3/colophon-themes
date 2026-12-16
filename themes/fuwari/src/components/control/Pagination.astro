@@ -2,6 +2,8 @@
 import type { Page } from "astro";
 import { Icon } from "astro-icon/components";
 import { url } from "../../utils/url-utils";
+import I18nKey from "../../i18n/i18nKey";
+import { i18n } from "../../i18n/translation";
 
 interface Props {
 	page: Page;
@@ -51,34 +53,40 @@ const getPageUrl = (p: number) => {
 };
 ---
 
-<div class:list={[className, "flex flex-row gap-3 justify-center"]} style={style}>
-    <a href={page.url.prev || ""} aria-label={page.url.prev ? "Previous Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.prev == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]"></Icon>
-    </a>
+<nav aria-label={i18n(I18nKey.pagination)} class:list={[className, "flex flex-row gap-3 justify-center"]} style={style}>
+    {page.url.prev ? (
+      <a href={page.url.prev} aria-label={i18n(I18nKey.previousPage)}
+         class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11">
+          <Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]" aria-hidden="true"></Icon>
+      </a>
+    ) : (
+      <span aria-disabled="true" class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 opacity-30 pointer-events-none">
+          <Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]" aria-hidden="true"></Icon>
+      </span>
+    )}
     <div class="bg-[var(--card-bg)] flex flex-row rounded-lg items-center text-neutral-700 dark:text-neutral-300 font-bold">
         {pages.map((p) => {
             if (p == HIDDEN)
                 return <Icon name="material-symbols:more-horiz" class="mx-1"/>;
             if (p == page.currentPage)
-                return <div class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center
+                return <div aria-current="page" aria-label={`${i18n(I18nKey.pageLabel)} ${p}`} class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center
                     font-bold text-white dark:text-black/70"
                 >
                     {p}
                 </div>
-            return <a href={url(getPageUrl(p))} aria-label={`Page ${p}`}
+            return <a href={url(getPageUrl(p))} aria-label={`${i18n(I18nKey.pageLabel)} ${p}`}
                 class="btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]"
             >{p}</a>
         })}
     </div>
-    <a href={page.url.next || ""} aria-label={page.url.next ? "Next Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.next == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]"></Icon>
-    </a>
-</div>
+    {page.url.next ? (
+      <a href={page.url.next} aria-label={i18n(I18nKey.nextPage)}
+         class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11">
+          <Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]" aria-hidden="true"></Icon>
+      </a>
+    ) : (
+      <span aria-disabled="true" class="btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11 opacity-30 pointer-events-none">
+          <Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]" aria-hidden="true"></Icon>
+      </span>
+    )}
+</nav>

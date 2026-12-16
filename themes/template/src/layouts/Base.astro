@@ -1,5 +1,4 @@
 ---
-import "katex/dist/katex.css";
 import { getCollection } from "astro:content";
 import "../_colophon/markdown.css";
 import Head from "../_colophon/Head.astro";
@@ -9,6 +8,7 @@ import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
 import SocialLinks from "../_colophon/SocialLinks.astro";
 import { toHtmlLang } from "../_colophon/head";
 import { siteRootBase } from "../_colophon/multilingual";
+import katexHref from "katex/dist/katex.css?url";
 import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
 import { t } from "../i18n";
 import {
@@ -22,6 +22,7 @@ import {
   siteLanguages,
   siteRss,
   siteRobots,
+  siteKatex,
   siteShareImage,
   siteThemeHue,
   siteTitle,
@@ -75,6 +76,18 @@ const labels: Record<string, string> = {
 <!doctype html>
 <html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
   <head>
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("colophon.theme");
+          var dark = stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    {siteKatex && <link rel="stylesheet" href={katexHref} />}
     <Head
       title={documentTitle}
       headline={title}
@@ -85,7 +98,7 @@ const labels: Record<string, string> = {
       authorName={profileData.name || siteTitle}
       shareImage={shareImage}
       siteShareImage={siteShareImage}
-      defaultShareImage="/og-default.svg"
+      defaultShareImage="/og-default.png"
       prevUrl={prevUrl}
       nextUrl={nextUrl}
       isArticle={isArticle}
@@ -109,6 +122,7 @@ const labels: Record<string, string> = {
     </Head>
   </head>
   <body>
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
     <header class="site-header">
       <a class="brand" href="/">
         {siteIdentity.logo && <img src={siteIdentity.logo} alt="" width="28" height="28" />}
@@ -125,8 +139,9 @@ const labels: Record<string, string> = {
           );
         })}
       </nav>
+      <button type="button" id="template-theme-toggle" class="theme-toggle" aria-label={t("toggleTheme")}>◐</button>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
@@ -159,8 +174,27 @@ const labels: Record<string, string> = {
         </a>
       </nav>
     </footer>
-    <Analytics id={siteAnalytics.id} variant="script" />
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
     <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
+    <script is:inline>
+      (function () {
+        var button = document.getElementById("template-theme-toggle");
+        function applyTheme(dark) {
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (button) button.setAttribute("aria-pressed", String(dark));
+        }
+        applyTheme(document.documentElement.dataset.theme === "dark");
+        button?.addEventListener("click", function () {
+          var dark = document.documentElement.dataset.theme !== "dark";
+          applyTheme(dark);
+          try { localStorage.setItem("colophon.theme", dark ? "dark" : "light"); } catch (e) {}
+        });
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (event) {
+          try { if (localStorage.getItem("colophon.theme")) return; } catch (e) {}
+          applyTheme(event.matches);
+        });
+      })();
+    </script>
   </body>
 </html>
 
@@ -172,7 +206,10 @@ const labels: Record<string, string> = {
     --line: #d9d4c8;
     --accent: hsl(var(--theme-hue, 160) 55% 38%);
   }
-  html[data-theme="dark"] { --bg: #17191c; --fg: #f1f1ef; --muted: #9aa0a8; --line: #30343a; }
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; --bg: #17191c; --fg: #f1f1ef; --muted: #9aa0a8; --line: #30343a; }
+  .theme-toggle { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; min-width: 2.5rem; min-height: 2.5rem; cursor: pointer; font-size: 1.15rem; }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   * { box-sizing: border-box; }
   body {
     margin: 0 auto;

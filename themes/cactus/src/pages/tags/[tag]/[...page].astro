@@ -1,5 +1,4 @@
 ---
-import { formatPostsAbout, t } from "../../../i18n";
 import { render } from "astro:content";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { Icon } from "astro-icon/components";
@@ -9,6 +8,7 @@ import { getAllPosts, getTagMeta, getUniqueTags, tagToSlug } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
 import { sitePostsPerPage } from "@/site.config";
 import { collectionDateSort } from "@/utils/date";
+import { formatPostsAbout, t } from "../../../i18n";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allPosts = await getAllPosts();
@@ -19,7 +19,9 @@ export const getStaticPaths = (async ({ paginate }) => {
 	for (const tag of uniqueTags) {
 		const slug = tagToSlug(tag);
 		const existing = bySlug.get(slug);
-		const matching = sortedPosts.filter((post) => post.data.tags.some((item) => tagToSlug(item) === slug));
+		const matching = sortedPosts.filter((post) =>
+			post.data.tags.some((item) => tagToSlug(item) === slug),
+		);
 		if (!existing) {
 			bySlug.set(slug, { label: tag, posts: matching });
 		}

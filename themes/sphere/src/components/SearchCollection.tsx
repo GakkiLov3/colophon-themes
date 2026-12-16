@@ -1,5 +1,5 @@
 import type { CollectionEntry } from "astro:content"
-import { createMemo, createSignal, For, onMount } from "solid-js"
+import { createEffect, createMemo, createSignal, For, onMount } from "solid-js"
 import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
 import { cn } from "@lib/utils"
@@ -58,6 +58,20 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
     setFilter(new Set<string>())
   }
 
+  function syncUrl() {
+    if (typeof window === "undefined") return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const q = query().trim()
+      if (q) params.set("q", q); else params.delete("q")
+      params.delete("tag")
+      for (const tag of filter()) params.append("tag", tag)
+      if (descending()) params.set("sort", "oldest"); else params.delete("sort")
+      const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
+      window.history.replaceState(null, "", next)
+    } catch {}
+  }
+
   const onSearchInput = (e: Event) => {
     const target = e.target as HTMLInputElement
     setQuery(target.value)
@@ -65,9 +79,19 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
 
   onMount(() => {
     const wrapper = document.getElementById("search-collection-wrapper")
-    if (wrapper) {
-      wrapper.style.minHeight = "unset"
-    }
+    if (wrapper) wrapper.style.minHeight = "unset"
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const q = params.get("q")
+      if (q) setQuery(q)
+      const selected = params.getAll("tag").filter((tag) => tags.includes(tag))
+      if (selected.length > 0) setFilter(new Set(selected))
+      if (params.get("sort") === "oldest") setDescending(true)
+    } catch {}
+  })
+
+  createEffect(() => {
+    query(); filter(); descending(); syncUrl()
   })
 
   const placeholder = entry_name === "posts" ? t("searchPostsPlaceholder") : t("searchProjectsPlaceholder")
@@ -81,6 +105,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
             <p class="text-sm font-semibold uppercase my-4 text-black dark:text-white">{t("tags")}</p>
             {filter().size > 0 && (
               <button
+                type="button"
                 onClick={clearFilters}
                 aria-label={t("clearFilters")}
                 class="absolute flex justify-center items-center h-full w-10 right-0 top-0 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300"
@@ -96,6 +121,8 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
               {(tag) => (
                 <li class="sm:w-full">
                   <button
+                    type="button"
+                    aria-pressed={filter().has(tag)}
                     onClick={() => toggleTag(tag)}
                     class={cn(
                       "w-full px-2 py-1 rounded",
@@ -139,7 +166,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
             <div class="text-sm">
               {formatShowingCount(collection().length, data.length, entry_name)}
             </div>
-            <button onClick={toggleDescending} class="flex flex-row gap-1 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 hover:dark:text-neutral-300">
+            <button type="button" aria-label={`${t("ascending")} / ${t("descending")}`} aria-pressed={descending()} onClick={toggleDescending} class="flex flex-row gap-1 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 hover:dark:text-neutral-300">
               <div class="text-sm">
                 {descending() ? t("descending") : t("ascending")}
               </div>

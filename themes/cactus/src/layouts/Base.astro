@@ -5,7 +5,7 @@ import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
 import "katex/dist/katex.css";
-import { t } from "@/i18n";
+import { isZh, t } from "@/i18n";
 import { siteAnalytics, siteBuildLang, siteConfig, siteThemeHue } from "@/site.config";
 import type { SiteMeta } from "@/types";
 import Analytics from "../_colophon/analytics.astro";
@@ -21,7 +21,15 @@ interface Props {
 }
 
 const {
-	meta: { articleDate, updatedDate, tags, isArticle, description = siteConfig.description, ogImage, title },
+	meta: {
+		articleDate,
+		updatedDate,
+		tags,
+		isArticle,
+		description = siteConfig.description,
+		ogImage,
+		title,
+	},
 	noLanguageRedirect,
 	prevUrl,
 	nextUrl,
@@ -62,7 +70,7 @@ const {
 				]
 			}
 		</script>
-			<Analytics id={siteAnalytics.id} variant="script" />
+			<Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={isZh ? " 次阅读" : " views"} />
 			<CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
 </body>
 </html>

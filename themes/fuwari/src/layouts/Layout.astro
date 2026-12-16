@@ -128,7 +128,7 @@ const bannerOffset =
 			))}
 			<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
-			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
+			let theme = DEFAULT_THEME; try { theme = localStorage.getItem('theme') || DEFAULT_THEME; } catch {}
 			switch (theme) {
 				case LIGHT_MODE:
 					document.documentElement.classList.remove('dark');
@@ -145,8 +145,9 @@ const bannerOffset =
 			}
 
 			// Load the hue from local storage
-			const hue = localStorage.getItem('hue') || configHue;
-			document.documentElement.style.setProperty('--hue', hue);
+			let hue = configHue; try { const storedHue = localStorage.getItem('hue'); if (storedHue !== null) hue = Number.parseInt(storedHue, 10); } catch {}
+			if (!Number.isFinite(hue) || hue < 0 || hue > 360) hue = configHue;
+			document.documentElement.style.setProperty('--hue', String(hue));
 
 			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
@@ -160,6 +161,7 @@ const bannerOffset =
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
 	>
+		<a class="skip-link" href="#swup-container">{i18n(I18nKey.skipToContent)}</a>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
 
@@ -213,7 +215,7 @@ import {
 	// SizeObserverPlugin,
 	// ClickScrollPlugin
 } from 'overlayscrollbars';
-import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
+import {applyThemeToDocument, getHue, getStoredTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
@@ -290,11 +292,12 @@ setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-sw
 
 function loadTheme() {
 	const theme = getStoredTheme()
-	setTheme(theme)
+	applyThemeToDocument(theme)
 }
 
 function loadHue() {
-	setHue(getHue())
+	const r = document.querySelector(":root") as HTMLElement
+	if (r) r.style.setProperty("--hue", String(getHue()))
 }
 
 function initCustomScrollbar() {

@@ -1,9 +1,11 @@
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 import type { SiteConfig } from "@/types";
-import { isZh, t } from "./i18n";
 import { resolveBuildLang } from "./_colophon/i18n";
 import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
+import { isZh, t } from "./i18n";
+
 export { isSafeAssetUrl };
+
 import { resolveSiteLanguages } from "./_colophon/multilingual";
 import profile from "./data/profile.json";
 import siteOptions from "./data/site.json";
@@ -12,21 +14,36 @@ const rawOptions = siteOptions as Record<string, unknown>;
 const rawShareImage = rawOptions.shareImage;
 export const siteShareImage =
 	typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : "";
-const rawIdentity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
+const rawIdentity = (rawOptions.identity ?? {}) as {
+	logo?: string;
+	favicon?: string;
+	footer?: string;
+};
 export const siteIdentity = {
-	logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
-	favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
+	logo:
+		typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo)
+			? rawIdentity.logo.trim()
+			: "",
+	favicon:
+		typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon)
+			? rawIdentity.favicon.trim()
+			: "",
 	footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
 };
 const rawAnalytics = (rawOptions.analytics ?? {}) as { id?: unknown; showOnSite?: unknown };
 export const siteAnalytics = {
-	id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
+	id:
+		typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim())
+			? rawAnalytics.id.trim()
+			: "",
 	showOnSite: rawAnalytics.showOnSite === true,
 };
 
-export const siteVerification = ((siteOptions as {
-	verification?: { google?: string; bing?: string };
-}).verification ?? {}) as { google?: string; bing?: string };
+export const siteVerification = ((
+	siteOptions as {
+		verification?: { google?: string; bing?: string };
+	}
+).verification ?? {}) as { google?: string; bing?: string };
 
 export const siteFeatures = {
 	robots: (siteOptions as { features?: { robots?: boolean } }).features?.robots !== false,

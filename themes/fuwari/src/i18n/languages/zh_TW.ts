@@ -56,4 +56,16 @@ export const zh_TW: Translation = {
 	[Key.notesFew]: "少",
 	[Key.notesMany]: "多",
 
+	[Key.displaySettings]: "顯示設定",
+	[Key.openMenu]: "開啟選單",
+	[Key.backToTop]: "回到頂部",
+	[Key.previousPage]: "上一頁",
+	[Key.nextPage]: "下一頁",
+	[Key.pageLabel]: "第",
+	[Key.themeMode]: "切換明暗主題",
+	[Key.skipToContent]: "跳到正文",
+	[Key.pagination]: "分頁",
+	[Key.searchPanel]: "搜尋面板",
+	[Key.resetToDefault]: "恢復預設",
+	[Key.viewSource]: "查看圖片出處",
 };

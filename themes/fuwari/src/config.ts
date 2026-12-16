@@ -176,7 +176,7 @@ const iconFor = (name: string): string => {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: profile.avatar || "assets/images/demo-avatar.png",
+	avatar: profile.avatar || "",
 	name: profile.name || (isZhBuild ? "你的名字" : "Author"),
 	bio: profile.bio || profile.tagline || "",
 	links: (profile.social ?? [])

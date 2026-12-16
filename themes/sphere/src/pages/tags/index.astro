@@ -4,19 +4,22 @@ import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
 import { TAGS } from "@consts"
-import { tagHref } from "@lib/utils"
+import { tagHref, tagToSlug } from "@lib/utils"
 import { formatPostCount, t } from "../../i18n"
 
 const posts = (await getCollection("posts")).filter((post) => !post.data.draft)
-const counts = new Map<string, number>()
+const counts = new Map<string, { label: string; count: number }>()
 for (const post of posts) {
   for (const rawTag of post.data.tags ?? []) {
-    const tag = rawTag.trim()
-    if (!tag) continue
-    counts.set(tag, (counts.get(tag) ?? 0) + 1)
+    const label = rawTag.trim()
+    if (!label) continue
+    const slug = tagToSlug(label)
+    const current = counts.get(slug)
+    if (current) current.count += 1
+    else counts.set(slug, { label, count: 1 })
   }
 }
-const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+const tags = [...counts.values()].map(({ label, count }) => [label, count] as [string, number]).sort((a, b) => b[1] - a[1] || a[0].toLowerCase().localeCompare(b[0].toLowerCase()))
 ---
 
 <PageLayout title={TAGS.TITLE} description={TAGS.DESCRIPTION}>

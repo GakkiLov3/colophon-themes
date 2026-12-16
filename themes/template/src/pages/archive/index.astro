@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { siteBuildLang } from "../../site";
-import { formatPostCount, t } from "../../i18n";
+import { formatDate, formatPostCount, t } from "../../i18n";
 
 const posts = (await getCollection("posts"))
   .filter((post) => !post.data.draft)
@@ -48,7 +48,7 @@ const projects = [...(await getCollection("projects"))].sort((a, b) => {
             {list.map((post) => (
               <li>
                 <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                <span class="muted">{post.data.published.toISOString().slice(0, 10)}</span>
+                <span class="muted"><time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time></span>
               </li>
             ))}
           </ul>

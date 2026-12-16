@@ -39,6 +39,7 @@
 <script is:inline>
   // Generate a twinkle star and append it to the galaxy, remove it after animation.
   function generateTwinkleStar() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden || !document.documentElement.classList.contains("dark")) return
     const twinkleStarTemplate = document.getElementById("twinkle-star")
     if (!twinkleStarTemplate) { return; }
     // Clone the twinkle star template and set its attributes.

@@ -2,8 +2,9 @@
  * 站点外壳文案（只翻译界面，不翻译文章内容）。
  * 通用地板键在 _colophon/i18n.ts，这里只补 Cactus 自己的界面文案。
  */
-import siteOptions from "./data/site.json";
+
 import { createI18n, resolveBuildLang } from "./_colophon/i18n";
+import siteOptions from "./data/site.json";
 
 const raw = resolveBuildLang(String((siteOptions as { lang?: string }).lang ?? "zh_CN"));
 
@@ -45,7 +46,10 @@ const dict = {
 	noTags: ["还没有标签。", "No tags yet."],
 	notFoundTitle: ["找不到这一页", "Page not found"],
 	notFoundDesc: ["这个地址没有对应的页面", "The page you are looking for could not be found."],
-	notFoundBody: ["这个地址没有对应的页面，可以用导航返回首页。", "Please use the navigation or return home to find your way back."],
+	notFoundBody: [
+		"这个地址没有对应的页面，可以用导航返回首页。",
+		"Please use the navigation or return home to find your way back.",
+	],
 	backToHome: ["返回首页", "Back to home"],
 	skipToContent: ["跳到正文", "Skip to content"],
 	breadcrumbs: ["面包屑导航", "Breadcrumbs"],

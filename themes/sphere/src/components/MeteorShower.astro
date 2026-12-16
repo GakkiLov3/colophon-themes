@@ -17,6 +17,7 @@
 
 <script>
   function createMeteor () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden || !document.documentElement.classList.contains("dark")) return
   // create a meteor
   let meteor = document.createElement("div");
   meteor.setAttribute("class", "meteor");

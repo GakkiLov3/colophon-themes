@@ -138,7 +138,7 @@ function githubCardNode(repoInput: string): AnyNode {
   }
   const uid = `cg${++cardSeq}-${repo.replace(/[^\w-]/g, "-")}`;
   const [owner, name] = repo.split("/");
-  const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||"No description").replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(root)root.classList.remove("cg-loading")})})();`;
+  const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||"No description").replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(root)root.classList.remove("cg-loading")})})();`;
 
   return element(
     "a",
@@ -290,6 +290,63 @@ function inlineAdmonitionFromRaw(raw: string): AnyNode | null {
   return admonitionNode(match[1]!.toLowerCase(), title, body);
 }
 
+
+function stripInlineChars(nodes: AnyNode[], count: number, fromEnd: boolean): number {
+  let remaining = count;
+  const visit = (node: AnyNode): boolean => {
+    if (!node || remaining <= 0) return true;
+    if (node.type === "text" && typeof node.value === "string") {
+      if (node.value.length <= remaining) {
+        remaining -= node.value.length;
+        node.value = "";
+      } else if (fromEnd) {
+        node.value = node.value.slice(0, node.value.length - remaining);
+        remaining = 0;
+      } else {
+        node.value = node.value.slice(remaining);
+        remaining = 0;
+      }
+      return node.value.length > 0;
+    }
+    if (Array.isArray(node.children)) {
+      if (fromEnd) {
+        for (let i = node.children.length - 1; i >= 0; i -= 1) {
+          if (!visit(node.children[i])) node.children.splice(i, 1);
+          if (remaining <= 0) break;
+        }
+      } else {
+        for (let i = 0; i < node.children.length; ) {
+          if (!visit(node.children[i])) node.children.splice(i, 1);
+          else i += 1;
+          if (remaining <= 0) break;
+        }
+      }
+    }
+    return !(Array.isArray(node.children) && node.children.length === 0 && node.type !== "text");
+  };
+  const wrapper = { children: nodes };
+  visit(wrapper as AnyNode);
+  return remaining;
+}
+
+/** 无 remark-directive 时，`:::note` 会被解析成含行内节点的普通段落；直接剥离分隔符保留 strong/link 等。 */
+function admonitionFromParagraphNode(node: AnyNode): AnyNode | null {
+  if (node.type !== "paragraph") return null;
+  const full = extractDirectiveText(node);
+  const trimmed = full.trim();
+  const match = trimmed.match(/^:::(note|tip|important|warning|caution)\b([^\n]*)\r?\n([\s\S]*?)\r?\n:::$/i);
+  if (!match) return null;
+  const firstNl = full.indexOf("\n");
+  const lastClose = full.lastIndexOf("\n:::");
+  if (firstNl < 0 || lastClose < 0) return null;
+  const children = JSON.parse(JSON.stringify(node.children ?? [])) as AnyNode[];
+  stripInlineChars(children, firstNl + 1, false);
+  stripInlineChars(children, full.length - lastClose, true);
+  const title = (match[2] ?? "").trim().replace(/^\[|\]$/g, "");
+  const contentChildren = children.length > 0 ? [{ type: "paragraph", children }] : [];
+  return admonitionNode(match[1]!.toLowerCase(), title, contentChildren);
+}
+
 function transformRemarkTree(tree: AnyNode): void {
   const processBlockChildren = (nodes: AnyNode[]): AnyNode[] => {
     const out: AnyNode[] = [];
@@ -321,6 +378,12 @@ function transformRemarkTree(tree: AnyNode): void {
         continue;
       }
       if (node.type === "paragraph") {
+        const admonitionFromInline = admonitionFromParagraphNode(node);
+        if (admonitionFromInline) {
+          out.push(admonitionFromInline);
+          i += 1;
+          continue;
+        }
         const raw = extractDirectiveText(node).trim();
         // Paragraph containing one or more leaf directives (possibly mixed with text/inline spoilers)
         if (/::(github|video)\{/.test(raw)) {
@@ -518,4 +581,27 @@ export function satteriColophonMdastPlugins(): Array<{ name: string; [key: strin
       },
     },
   ];
+}
+
+/* Rehype pass: label GFM task-list checkboxes so screen readers get task state. */
+function addTaskCheckboxLabels(node: AnyNode, done: string, todo: string): void {
+  if (!node || typeof node !== "object") return;
+  if (node.type === "element" && node.tagName === "input" && node.properties?.type === "checkbox") {
+    const classes = Array.isArray(node.properties.className) ? node.properties.className : [];
+    if (!classes.includes("colophon-task-checkbox")) classes.push("colophon-task-checkbox");
+    node.properties.className = classes;
+    const checked = node.properties.checked !== undefined && node.properties.checked !== false;
+    node.properties["aria-label"] = checked ? done : todo;
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) addTaskCheckboxLabels(child, done, todo);
+  }
+}
+
+export function colophonTaskCheckboxRehype(options: { done?: string; todo?: string } = {}) {
+  const done = options.done || "Completed task";
+  const todo = options.todo || "Incomplete task";
+  return (tree: AnyNode): void => {
+    addTaskCheckboxLabels(tree, done, todo);
+  };
 }

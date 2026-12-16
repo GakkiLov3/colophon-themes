@@ -18,9 +18,16 @@ const post = defineCollection({
 	loader: glob({ base: "./src/content/posts", pattern: "**/*.{md,mdx}" }),
 	schema: baseSchema.extend({
 		description: z.string().default(""),
-		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+		cover: z
+			.string()
+			.optional()
+			.default("")
+			.transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
 		draft: z.boolean().default(false),
-		ogImage: z.string().optional().transform((value) => (value && isSafeAssetUrl(value) ? value.trim() : undefined)),
+		ogImage: z
+			.string()
+			.optional()
+			.transform((value) => (value && isSafeAssetUrl(value) ? value.trim() : undefined)),
 		tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
 		published: z
 			.string()
@@ -45,8 +52,16 @@ const projects = defineCollection({
 	loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: titleSchema,
-		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
-		link: z.string().optional().default("").transform((value) => (isSafeLink(value) ? value.trim() : "")),
+		cover: z
+			.string()
+			.optional()
+			.default("")
+			.transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
+		link: z
+			.string()
+			.optional()
+			.default("")
+			.transform((value) => (isSafeLink(value) ? value.trim() : "")),
 		description: z.string().optional().default(""),
 		order: z.number().default(0),
 		start: projectMonth,
@@ -75,7 +90,9 @@ const notes = defineCollection({
 	schema: z.object({
 		date: z
 			.union([z.string(), z.date()])
-			.transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
+			.transform((value) =>
+				value instanceof Date ? value.toISOString().slice(0, 10) : value.trim(),
+			),
 	}),
 });
 

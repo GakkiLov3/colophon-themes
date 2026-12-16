@@ -20,6 +20,7 @@
   }
 
   function initBG() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
     const particlesSmall = generateParticles(1000);
     const particlesMedium = generateParticles(500);
     const particlesLarge = generateParticles(250);
@@ -93,4 +94,5 @@
   }
 
   document.addEventListener('astro:after-swap', initBG);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) initBG(); });
   initBG();

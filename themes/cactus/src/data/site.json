@@ -1,18 +1,18 @@
 {
-  "themeColorHue": 250,
-  "lang": "zh_CN",
-  "features": {
-    "rss": true,
-    "robots": true,
-    "katex": true
-  },
-  "shareImage": "",
-  "analytics": {
-    "id": "",
-    "showOnSite": false
-  },
-  "verification": {
-    "google": "",
-    "bing": ""
-  }
+	"themeColorHue": 250,
+	"lang": "zh_CN",
+	"features": {
+		"rss": true,
+		"robots": true,
+		"katex": true
+	},
+	"shareImage": "",
+	"analytics": {
+		"id": "",
+		"showOnSite": false
+	},
+	"verification": {
+		"google": "",
+		"bing": ""
+	}
 }

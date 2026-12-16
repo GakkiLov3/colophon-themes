@@ -121,6 +121,8 @@ const isActive = (href: string) => {
         <button
           id="header-drawer-button"
           aria-label={t("toggleDrawer")}
+          aria-controls="drawer"
+          aria-expanded="false"
           class={cn(
             "flex md:hidden",
             "size-9 rounded-full p-2 items-center justify-center",
@@ -164,8 +166,14 @@ const isActive = (href: string) => {
   function toggleDrawer() {
     const drawer = document.getElementById("drawer")
     const drawerButton = document.getElementById("header-drawer-button")
-    drawer?.classList.toggle("open")
-    drawerButton?.classList.toggle("open")
+    if (!drawer || !drawerButton) return
+    const open = !drawer.classList.contains("open")
+    drawer.classList.toggle("open", open)
+    drawerButton.classList.toggle("open", open)
+    drawerButton.setAttribute("aria-expanded", String(open))
+    drawer.toggleAttribute("inert", !open)
+    drawer.setAttribute("aria-hidden", String(!open))
+    if (open) drawer.querySelector("a, button")?.focus()
   }
 
   function initializeDrawerButton() {
@@ -174,5 +182,12 @@ const isActive = (href: string) => {
   }
 
   document.addEventListener("astro:after-swap", initializeDrawerButton)
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return
+    const drawer = document.getElementById("drawer")
+    if (!drawer?.classList.contains("open")) return
+    document.getElementById("header-drawer-button")?.click()
+    document.getElementById("header-drawer-button")?.focus()
+  })
   initializeDrawerButton()
 </script>

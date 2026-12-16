@@ -35,7 +35,7 @@ for (const post of posts) {
 	byYear.set(year, list);
 }
 const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-const dateFmt = new Intl.DateTimeFormat(i18n(I18nKey.home) === "Home" ? "en-US" : "zh-CN", {
+const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"), {
 	year: "numeric",
 	month: "2-digit",
 	day: "2-digit",

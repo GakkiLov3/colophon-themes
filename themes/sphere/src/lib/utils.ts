@@ -31,7 +31,7 @@ export function tagToSlug(tag: string): string {
     .toLowerCase()
     .replace(/#/g, "-sharp-")
     .replace(/\+/g, "-plus-")
-    .replace(/[/\\?%\s]+/g, "-")
+    .replace(/[\\/:*?"<>|%\s]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
   return !cleaned || cleaned === "." || cleaned === ".." ? "tag" : cleaned

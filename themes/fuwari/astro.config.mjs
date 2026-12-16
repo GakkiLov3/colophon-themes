@@ -13,12 +13,13 @@ import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig, siteFeatures } from "./src/config.ts";
+import { expressiveCodeConfig, siteConfig, siteFeatures } from "./src/config.ts";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { rehypeImgMeta } from "./src/_colophon/images.ts";
-import { colophonRemarkPlugin } from "./src/_colophon/markdown.ts";
+import { colophonRemarkPlugin, colophonTaskCheckboxRehype } from "./src/_colophon/markdown.ts";
+const taskLabels = /^zh/i.test(String(siteConfig.lang)) ? { done: "已完成任务", todo: "未完成任务" } : { done: "Completed task", todo: "Incomplete task" };
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
 // https://astro.build/config
@@ -59,7 +60,7 @@ export default defineConfig({
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),
 				pluginLanguageBadge(),
-				pluginCustomCopyButton()
+				pluginCustomCopyButton(({ zh_CN: "复制代码", zh_TW: "複製程式碼", en: "Copy code", ko: "코드 복사", ja: "コードをコピー" })[siteConfig.lang] ?? "Copy code")
 			],
 			defaultProps: {
 				wrap: true,
@@ -112,6 +113,7 @@ export default defineConfig({
 		rehypePlugins: [
 			...(siteFeatures.katex ? [rehypeKatex] : []),
 			rehypeSlug,
+			[colophonTaskCheckboxRehype, taskLabels],
 			rehypeImgMeta,
 			[
 				rehypeAutolinkHeadings,

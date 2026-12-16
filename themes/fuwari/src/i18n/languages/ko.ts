@@ -56,4 +56,16 @@ export const ko: Translation = {
 	[Key.notesFew]: "적음",
 	[Key.notesMany]: "많음",
 
+	[Key.displaySettings]: "표시 설정",
+	[Key.openMenu]: "메뉴 열기",
+	[Key.backToTop]: "맨 위로",
+	[Key.previousPage]: "이전 페이지",
+	[Key.nextPage]: "다음 페이지",
+	[Key.pageLabel]: "페이지",
+	[Key.themeMode]: "밝기 모드 전환",
+	[Key.skipToContent]: "본문으로 건너뛰기",
+	[Key.pagination]: "페이지 매김",
+	[Key.searchPanel]: "검색 패널",
+	[Key.resetToDefault]: "기본값으로 재설정",
+	[Key.viewSource]: "이미지 출처 보기",
 };

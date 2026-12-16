@@ -1,9 +1,9 @@
 ---
-import path from "node:path";
 import type { CollectionEntry } from "astro:content";
+import path from "node:path";
+import { readImageSize } from "@/_colophon/images";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { tagHref } from "@/data/post";
-import { readImageSize } from "@/_colophon/images";
 import { isSafeAssetUrl } from "@/site.config";
 import { formatReadingTime, t } from "../../i18n";
 
@@ -17,7 +17,10 @@ const {
 	readingTime,
 } = Astro.props;
 const safeCover = data.cover && isSafeAssetUrl(data.cover) ? data.cover.trim() : "";
-const coverSize = safeCover && safeCover.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), safeCover) : null;
+const coverSize =
+	safeCover && safeCover.startsWith("/")
+		? readImageSize(path.resolve(process.cwd(), "public"), safeCover)
+		: null;
 ---
 
 {

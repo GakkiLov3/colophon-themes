@@ -5,10 +5,18 @@ import type { Image, Nodes, Parents } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import type { HastPluginDefinition, MdastPluginDefinition } from "satteri";
 
-export function readImageSize(publicDir: string, src: unknown): { width: number; height: number } | null {
+export function readImageSize(
+	publicDir: string,
+	src: unknown,
+): { width: number; height: number } | null {
 	if (typeof src !== "string") return null;
 	const clean = src.split(/[?#]/)[0]?.trim() ?? "";
-	if (!clean || /^https?:\/\//i.test(clean) || clean.startsWith("//") || clean.startsWith("data:")) {
+	if (
+		!clean ||
+		/^https?:\/\//i.test(clean) ||
+		clean.startsWith("//") ||
+		clean.startsWith("data:")
+	) {
 		return null;
 	}
 	let rel = clean.replace(/^\/+/, "");
@@ -38,7 +46,13 @@ export function readImageSize(publicDir: string, src: unknown): { width: number;
 	if (buf.length < 10) return null;
 
 	// PNG
-	if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+	if (
+		buf.length >= 24 &&
+		buf[0] === 0x89 &&
+		buf[1] === 0x50 &&
+		buf[2] === 0x4e &&
+		buf[3] === 0x47
+	) {
 		const width = buf.readUInt32BE(16);
 		const height = buf.readUInt32BE(20);
 		if (width > 0 && height > 0) return { width, height };
@@ -52,7 +66,11 @@ export function readImageSize(publicDir: string, src: unknown): { width: number;
 	}
 
 	// WebP
-	if (buf.length >= 30 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") {
+	if (
+		buf.length >= 30 &&
+		buf.toString("ascii", 0, 4) === "RIFF" &&
+		buf.toString("ascii", 8, 12) === "WEBP"
+	) {
 		const chunk = buf.toString("ascii", 12, 16);
 		if (chunk === "VP8X") {
 			const width = 1 + ((buf[24] ?? 0) | ((buf[25] ?? 0) << 8) | ((buf[26] ?? 0) << 16));
@@ -90,7 +108,8 @@ export function readImageSize(publicDir: string, src: unknown): { width: number;
 			if (i + 2 > buf.length) break;
 			const segLen = buf.readUInt16BE(i);
 			if (segLen < 2 || i + segLen > buf.length) break;
-			const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+			const isSof =
+				marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
 			if (isSof && i + 7 < buf.length) {
 				const height = buf.readUInt16BE(i + 3);
 				const width = buf.readUInt16BE(i + 5);
@@ -110,7 +129,9 @@ export function readImageSize(publicDir: string, src: unknown): { width: number;
 			const height = Math.round(Number(hMatch[1]));
 			if (width > 0 && height > 0) return { width, height };
 		}
-		const vb = head.match(/\bviewBox\s*=\s*["']\s*[\d.\-]+\s+[\d.\-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*["']/i);
+		const vb = head.match(
+			/\bviewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*["']/i,
+		);
 		if (vb) {
 			const width = Math.round(Number(vb[1]));
 			const height = Math.round(Number(vb[2]));
@@ -125,7 +146,11 @@ export function satteriKatexPlugin(): HastPluginDefinition {
 	const render = (tex: string, displayMode: boolean): string | null => {
 		if (!tex) return null;
 		try {
-			return katex.renderToString(tex, { displayMode, throwOnError: false, output: "htmlAndMathml" });
+			return katex.renderToString(tex, {
+				displayMode,
+				throwOnError: false,
+				output: "htmlAndMathml",
+			});
 		} catch {
 			return null;
 		}
@@ -290,6 +315,29 @@ export function satteriExternalLinksPlugin(): HastPluginDefinition {
 
 				ctx.setProperty(node, "rel", ["noreferrer", "noopener"]);
 				ctx.setProperty(node, "target", "_blank");
+			},
+		},
+	};
+}
+
+export function satteriTaskCheckboxPlugin(
+	labels: { done?: string; todo?: string } = {},
+): HastPluginDefinition {
+	const done = labels.done || "Completed task";
+	const todo = labels.todo || "Incomplete task";
+	return {
+		name: "cactus-task-checkbox-labels",
+		element: {
+			filter: ["input"],
+			visit(node, ctx) {
+				if (node.properties?.type !== "checkbox") return;
+				const classes = Array.isArray(node.properties.className)
+					? [...node.properties.className]
+					: [];
+				if (!classes.includes("colophon-task-checkbox")) classes.push("colophon-task-checkbox");
+				ctx.setProperty(node, "className", classes);
+				const checked = node.properties.checked !== undefined && node.properties.checked !== false;
+				ctx.setProperty(node, "aria-label", checked ? done : todo);
 			},
 		},
 	};

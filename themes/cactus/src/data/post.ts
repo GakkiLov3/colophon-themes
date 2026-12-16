@@ -50,7 +50,13 @@ export function tagHref(tag: string): string {
  *  Note: This function doesn't filter draft posts, pass it the result of getAllPosts above to do so.
  *  */
 export function getUniqueTags(posts: CollectionEntry<"post">[]) {
-	return [...new Set(getAllTags(posts).map((item) => item.trim()).filter(Boolean))];
+	return [
+		...new Set(
+			getAllTags(posts)
+				.map((item) => item.trim())
+				.filter(Boolean),
+		),
+	];
 }
 
 /** returns a count of each unique tag - [[tagName, count], ...]

@@ -12,7 +12,13 @@ const rootBaseUrl =
 		? baseUrl.slice(0, -`${siteConfig.lang}/`.length)
 		: baseUrl;
 const sitemapHref = new URL(`${rootBaseUrl.replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
-const viewsSuffix = siteConfig.lang.toLowerCase().startsWith("zh") ? " 次阅读" : " views";
+const viewsSuffix = (() => {
+	const l = siteConfig.lang.toLowerCase();
+	if (l === "zh_tw" || l === "zh_hk") return " 次閱讀";
+	if (l.startsWith("zh")) return " 次阅读";
+	if (l === "ko") return " 회 조회";
+	return " views";
+})();
 ---
 
 <!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">-->
@@ -26,7 +32,7 @@ const viewsSuffix = siteConfig.lang.toLowerCase().startsWith("zh") ? " 次阅读
         baseUrl={baseUrl}
         pathname={Astro.url.pathname}
         ariaLabel={siteConfig.lang.toLowerCase().startsWith("zh") ? "语言" : "Language"}
-        class="colophon-language-switcher transition text-sm text-center mb-3"
+        class="colophon-language-switcher transition text-sm text-center mb-3 text-black/90 dark:text-white/90"
     />
     <div class="transition text-50 text-sm text-center">
         {siteIdentity.footer ? (

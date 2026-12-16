@@ -71,6 +71,7 @@ const dict = {
   notFoundBody: ["这个地址没有对应的页面，可能已被移动或删除。", "The page you are looking for does not exist or may have been moved."],
   backToHome: ["返回首页", "Back to home"],
   redirecting: ["正在跳转到新地址…", "Redirecting to new location…"],
+  noResults: ["没有找到相关结果。", "No results found."],
 } as const
 
 export type I18nKey = keyof typeof dict

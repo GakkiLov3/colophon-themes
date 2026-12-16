@@ -37,6 +37,9 @@ export default function Search({ data }: Props) {
     <div class="flex flex-col">
       <SearchBar onSearchInput={onSearchInput} query={query} setQuery={setQuery} placeholderText={t("searchPlaceholder")} />
 
+      {(query().trim().length >= 1 && results().length === 0) && (
+        <p class="mt-4 text-sm opacity-75">{t("noResults")}</p>
+      )}
       {(query().trim().length >= 1 && results().length >= 1) && (
         <div class="mt-12">
           <div class="text-sm mb-2">

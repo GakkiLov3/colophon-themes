@@ -1,18 +1,16 @@
 ---
-import path from "node:path";
 import { getCollection } from "astro:content";
-import PageLayout from "@/layouts/Base.astro";
+import path from "node:path";
 import { readImageSize } from "@/_colophon/images";
-import { t } from "../i18n";
 import { isSafeAssetUrl, isSafeLink } from "@/_colophon/social";
-import { formatProjectPeriod } from "../_colophon/i18n";
+import PageLayout from "@/layouts/Base.astro";
 import { siteBuildLang } from "@/site.config";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { t } from "../i18n";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
-
-
 
 const publicDir = path.resolve(process.cwd(), "public");
 const meta = { title: t("projects"), description: t("projectsDesc") };

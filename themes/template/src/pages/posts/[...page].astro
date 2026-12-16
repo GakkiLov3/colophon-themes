@@ -3,7 +3,7 @@ import type { GetStaticPaths, Page } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { sitePostsPerPage } from "../../site";
-import { formatPostCount, t } from "../../i18n";
+import { formatDate, formatPostCount, t } from "../../i18n";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await getCollection("posts"))
@@ -11,6 +11,8 @@ export const getStaticPaths = (async ({ paginate }) => {
     .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
   return paginate(posts, { pageSize: sitePostsPerPage });
 }) satisfies GetStaticPaths;
+
+const totalPosts = (await getCollection("posts")).filter((post) => !post.data.draft).length;
 
 interface Props {
   page: Page<CollectionEntry<"posts">>;
@@ -21,7 +23,7 @@ const { page } = Astro.props;
 
 <Base title={t("posts")} prevUrl={page.url.prev} nextUrl={page.url.next}>
   <h1>{t("posts")}</h1>
-  <p class="muted">{formatPostCount(page.data.length)}</p>
+  <p class="muted">{formatPostCount(totalPosts)}</p>
   {page.data.length === 0 ? (
     <p class="muted">{t("noPosts")}</p>
   ) : (
@@ -29,13 +31,13 @@ const { page } = Astro.props;
       {page.data.map((post) => (
         <li>
           <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-          <span class="muted">{post.data.published.toISOString().slice(0, 10)}</span>
+          <span class="muted"><time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time></span>
         </li>
       ))}
     </ul>
   )}
   {page.lastPage > 1 && (
-    <nav class="pagination" aria-label="Pagination">
+    <nav class="pagination" aria-label={t("pagination")}>
       <span>{page.url.prev ? <a href={page.url.prev}>{t("prevPage")}</a> : null}</span>
       <span class="muted">{page.currentPage} / {page.lastPage}</span>
       <span>{page.url.next ? <a href={page.url.next}>{t("nextPage")}</a> : null}</span>

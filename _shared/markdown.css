@@ -201,3 +201,57 @@
 .colophon-social-link svg,
 .colophon-social-wechat svg { width: 1.25em; height: 1.25em; flex: none; }
 .colophon-social-text { font-size: 0.78em; opacity: 0.78; }
+
+/* Shared global accessibility / robustness floor (loaded by every theme). */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+a, button, input, select, textarea, [role="button"] {
+  touch-action: manipulation;
+}
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 1000;
+  padding: 0.65rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.5rem;
+  background: var(--card-bg, var(--color-global-bg, var(--bg, #fff)));
+  color: inherit;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+.prose h2[id], .prose h3[id], .prose h4[id], .colophon-notes h2[id], .colophon-notes h3[id] {
+  scroll-margin-top: 5rem;
+}
+.prose table, .colophon-notes table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.colophon-task-checkbox {
+  min-width: 1.15em;
+  min-height: 1.15em;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate, .animate.show, .animated {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

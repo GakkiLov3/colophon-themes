@@ -9,15 +9,21 @@ import {
 	normalizeNote,
 	normalizeNotes,
 } from "../../_colophon/notes";
-import { siteBuildLang } from "../../site.config";
 import { t } from "../../i18n";
+import { siteBuildLang } from "../../site.config";
 
 const lang = siteBuildLang || "zh_CN";
 const entries = await getCollection("notes");
 const notes = normalizeNotes(entries);
 const entryBySlug = new Map<string, (typeof entries)[number]>();
 for (const entry of entries) {
-	const slug = normalizeNote(entry)?.slug ?? String(entry.id ?? "").replace(/\.md$/i, "").split("/").pop() ?? "";
+	const slug =
+		normalizeNote(entry)?.slug ??
+		String(entry.id ?? "")
+			.replace(/\.md$/i, "")
+			.split("/")
+			.pop() ??
+		"";
 	if (slug) entryBySlug.set(slug, entry);
 }
 const rendered = new Map<string, any>();

@@ -6,7 +6,7 @@ import Header from "@components/Header.astro"
 import Footer from "@components/Footer.astro"
 import Drawer from "@components/Drawer.astro"
 import { SITE, siteAnalytics, siteBuildLang, siteLang } from "@consts"
-import { t } from "../i18n"
+import { isZh, t } from "../i18n"
 import Analytics from "../_colophon/analytics.astro"
 import CodeCopy from "../_colophon/CodeCopy.astro"
 import "../_colophon/markdown.css"
@@ -46,13 +46,14 @@ const pageTitle = title && title !== SITE.TITLE ? `${title} | ${SITE.TITLE}` : S
     />
   </head>
   <body>
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
     <Header />
     <Drawer />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer />
-    <Analytics id={siteAnalytics.id} variant="script" />
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={isZh ? " 次阅读" : " views"} />
     <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
   </body>
 </html>

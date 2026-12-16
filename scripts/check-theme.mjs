@@ -94,6 +94,13 @@ ${fixturePhrase}_ADJACENT_ADMONITION
 ::video{src="https://example.com/not-a-video"}
 :spoiler[${fixturePhrase}_SPOILER]
 
+:::note
+**${fixturePhrase}_INLINE_BOLD** and [${fixturePhrase}_INLINE_LINK](https://example.com/${fixturePhrase}_INLINE_LINK)
+:::
+
+- [x] ${fixturePhrase}_TASK_DONE
+- [ ] ${fixturePhrase}_TASK_TODO
+
 Inline math: $E = mc^2$.
 
 \`\`\`js
@@ -935,6 +942,9 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
         `[${lang}] ${prefix}${rel}: link rel=sitemap 应指向站点根 ${expectedSitemap}，实际 ${sitemapLink || "(缺失)"}`,
       );
       if (sitemapLink) checkInternalTarget(`[${lang}] ${prefix}${rel}`, "sitemap", sitemapLink);
+      const skipAnchor = html.match(/<a\b[^>]*href="#([^"]+)"[^>]*>[\s\S]{0,120}?<\/a>/gi)?.find((tag) => /\b(skip|sr-only)\b/.test(tag) && !/data-colophon|data-content-link/.test(tag) && !/\bdata-.*code-copy/.test(tag));
+      const skipTarget = skipAnchor?.match(/href="#([^"]+)"/i)?.[1] ?? "";
+      warnOrFail(theme, !!skipTarget && new RegExp(`\\bid="${skipTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(html), `[${lang}] ${prefix}${rel}: 缺少跳到主内容 skip link 或目标 #id`);
       if (rel === "index.html" && !prefix) rootIndexHtml = html;
       if (rel === "about/index.html" && !prefix) {
         const aboutSrc = fs.readFileSync(path.join(themeDir, "src/content/spec/about.md"), "utf8");
@@ -999,6 +1009,22 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     warnOrFail(theme, fixtureHtml.includes(needle), `通用 Markdown 渲染缺失：${needle}`);
   }
   warnOrFail(theme, !fixtureHtml.includes(":::note"), "带标题且紧跟在 ::video 后的 Admonition 指令未被转换");
+  warnOrFail(
+    theme,
+    fixtureHtml.includes(`<strong>${fixturePhrase}_INLINE_BOLD</strong>`),
+    "单段 :::note 内的加粗格式丢失",
+  );
+  warnOrFail(
+    theme,
+    fixtureHtml.includes(`href="https://example.com/${fixturePhrase}_INLINE_LINK"`),
+    "单段 :::note 内的链接 URL 丢失",
+  );
+  const taskBoxes = [...fixtureHtml.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/gi)].map((match) => match[0]);
+  warnOrFail(
+    theme,
+    taskBoxes.some((tag) => /\bcolophon-task-checkbox\b/.test(tag) && /\baria-label="[^"]+"/.test(tag)),
+    "GFM 任务列表复选框缺少可访问名称 aria-label",
+  );
   for (const rel of walkHtml(outDir)) {
     const html = fs.readFileSync(path.join(outDir, rel), "utf8");
     warnOrFail(theme, !html.includes("evil.example"), `${rel}: 不安全 URL fixture（// 或 /\\）未被白名单拦截`);

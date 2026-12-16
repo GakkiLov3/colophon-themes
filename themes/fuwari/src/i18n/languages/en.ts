@@ -56,4 +56,16 @@ export const en: Translation = {
 	[Key.notesFew]: "Less",
 	[Key.notesMany]: "More",
 
+	[Key.displaySettings]: "Display settings",
+	[Key.openMenu]: "Open menu",
+	[Key.backToTop]: "Back to top",
+	[Key.previousPage]: "Previous page",
+	[Key.nextPage]: "Next page",
+	[Key.pageLabel]: "Page",
+	[Key.themeMode]: "Toggle light and dark theme",
+	[Key.skipToContent]: "Skip to content",
+	[Key.pagination]: "Pagination",
+	[Key.searchPanel]: "Search panel",
+	[Key.resetToDefault]: "Reset to default",
+	[Key.viewSource]: "View image source",
 };
