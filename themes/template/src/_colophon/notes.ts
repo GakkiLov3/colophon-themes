@@ -235,19 +235,22 @@ export function noteHeatmapWeekdays(lang = "zh_CN"): string[] {
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 }
 
-function localDateKey(date: Date): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+function utcDateKey(date: Date): string {
+  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
 }
 
-function addLocalDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+function addUtcDays(date: Date, days: number): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
 }
 
 /**
- * 最近 365 个本地日历日（含今天）的小笺活动热力图，GitHub / flomo 风格：
+ * 最近 365 个日历日的小笺活动热力图，GitHub / flomo 风格：
  * - 53 列（周）× 7 行（周日到周六），窗口外的格子为 null；
  * - 没有小笺的日期也输出格子（level 0），有内容的日期按条数 0–4 级着色；
- * - 按 date 字段（YYYY-MM-DD，已是日历日）归桶，不受时区影响。
+ * - 按 date 字段（YYYY-MM-DD，已是日历日）归桶，不受时区影响；
+ * - 构建可能发生在 GitHub Actions（UTC），而学生所在时区的「今天」可能比 UTC 早一天：
+ *   窗口末端固定取 UTC 日期 + 1 天（365 天 = UTC 今天 - 363 … UTC 今天 + 1），
+ *   确保所有时区的本地今天都落在窗口内（date 不写时区，不能按构建机本地日期截断）。
  */
 export function buildNoteHeatmap(
   notes: readonly SiteNote[],
@@ -259,19 +262,21 @@ export function buildNoteHeatmap(
     if (!note || typeof note.date !== "string" || !DATE_RE.test(note.date)) continue;
     counts.set(note.date, (counts.get(note.date) ?? 0) + 1);
   }
-  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const endKey = localDateKey(todayDate);
-  const startDate = addLocalDays(todayDate, -(NOTE_HEATMAP_DAYS - 1));
-  const startKey = localDateKey(startDate);
-  const firstWeekStart = addLocalDays(startDate, -startDate.getDay());
+  const todayDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const todayKey = utcDateKey(todayDate);
+  const endDate = addUtcDays(todayDate, 1);
+  const endKey = utcDateKey(endDate);
+  const startDate = addUtcDays(endDate, -(NOTE_HEATMAP_DAYS - 1));
+  const startKey = utcDateKey(startDate);
+  const firstWeekStart = addUtcDays(startDate, -startDate.getUTCDay());
 
   const weeks: (NoteHeatmapDay | null)[][] = [];
   let total = 0;
   for (let week = 0; week < NOTE_HEATMAP_WEEKS; week += 1) {
     const column: (NoteHeatmapDay | null)[] = [];
     for (let weekday = 0; weekday < 7; weekday += 1) {
-      const date = addLocalDays(firstWeekStart, week * 7 + weekday);
-      const key = localDateKey(date);
+      const date = addUtcDays(firstWeekStart, week * 7 + weekday);
+      const key = utcDateKey(date);
       if (key < startKey || key > endKey) {
         column.push(null);
         continue;
@@ -319,7 +324,7 @@ export function buildNoteHeatmap(
     total,
     startDate: startKey,
     endDate: endKey,
-    today: endKey,
+    today: todayKey,
   };
 }
 
