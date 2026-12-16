@@ -6,7 +6,8 @@
       "description": "侧栏卡片式，适合作品集 + 随笔。",
       "demo": "https://gakkilov3.github.io/colophon-fuwari/",
       "dir": "themes/fuwari",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/fuwari.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/fuwari.png",
+      "descriptionEn": "Sidebar-card layout for portfolios and essays."
     },
     {
       "id": "sphere",
@@ -14,7 +15,8 @@
       "description": "大标题首页，单页叙事感强。",
       "demo": "https://gakkilov3.github.io/colophon-sphere/",
       "dir": "themes/sphere",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/sphere.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/sphere.png",
+      "descriptionEn": "Large headline home page with a strong editorial narrative."
     },
     {
       "id": "cactus",
@@ -22,7 +24,8 @@
       "description": "极简单栏，适合纯文字博客。",
       "demo": "https://gakkilov3.github.io/colophon-cactus/",
       "dir": "themes/cactus",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png",
+      "descriptionEn": "Minimal single column for text-first blogs."
     }
   ]
 }

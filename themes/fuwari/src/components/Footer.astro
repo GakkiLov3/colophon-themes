@@ -31,7 +31,7 @@ const viewsSuffix = (() => {
         defaultLanguage={siteDefaultLanguage}
         baseUrl={baseUrl}
         pathname={Astro.url.pathname}
-        ariaLabel={siteConfig.lang.toLowerCase().startsWith("zh") ? "语言" : "Language"}
+        ariaLabel={siteConfig.lang.toLowerCase().startsWith("zh") ? "语言" : siteConfig.lang.toLowerCase() === "ko" ? "언어" : "Language"}
         class="colophon-language-switcher transition text-sm text-center mb-3 text-black/90 dark:text-white/90"
     />
     <div class="transition text-50 text-sm text-center">

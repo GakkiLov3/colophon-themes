@@ -150,4 +150,5 @@
     }
   }
 }
-html { color-scheme: light dark; }
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }

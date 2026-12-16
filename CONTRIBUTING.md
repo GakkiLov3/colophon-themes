@@ -194,7 +194,7 @@ Settings live in two layers: **theme options** are declared in `.site.json#optio
 
 ## 5. Required Routes & Astro Configuration
 
-### 5.1 Required Routes (12 total)
+### 5.1 Required Routes (11 total)
 
 | Route | Requirements |
 |---|---|

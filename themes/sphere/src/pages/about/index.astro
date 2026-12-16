@@ -8,7 +8,8 @@ import profile from "../../data/profile.json"
 
 const aboutEntry = await getEntry("spec", "about")
 const rendered = aboutEntry ? await aboutEntry.render() : null
-const Content = rendered?.Content
+const hasBody = Boolean(aboutEntry?.body?.trim())
+const Content = hasBody ? rendered?.Content : undefined
 ---
 
 <PageLayout title={ABOUT.TITLE} description={ABOUT.DESCRIPTION}>

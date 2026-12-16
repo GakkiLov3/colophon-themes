@@ -61,11 +61,17 @@ function togglePanel() {
 	if (panelOpen) hidePanel();
 	else showPanel();
 }
+
+function handleSchemeButton() {
+	// The floating panel is hidden below lg; narrow/touch users cycle modes directly.
+	if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) togglePanel();
+	else toggleScheme();
+}
 </script>
 
 <!-- z-50 make the panel higher than other float panels -->
 <div class="relative z-50" role="menu" tabindex="-1" onmouseleave={hidePanel} onkeydown={(e) => { if (e.key === "Escape") hidePanel(); }}>
-    <button aria-label={i18n(I18nKey.themeMode)} aria-haspopup="menu" aria-expanded={panelOpen} aria-controls="light-dark-panel" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" onclick={togglePanel} onmouseenter={showPanel}>
+    <button aria-label={i18n(I18nKey.themeMode)} aria-haspopup="menu" aria-expanded={panelOpen} aria-controls="light-dark-panel" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" onclick={handleSchemeButton} onmouseenter={showPanel}>
         <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
             <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem]"></Icon>
         </div>
