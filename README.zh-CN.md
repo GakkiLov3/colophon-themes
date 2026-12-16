@@ -17,9 +17,9 @@
 
 | ID | 名称 | 风格 | 运行环境 | 语言外壳 | 主题选项（`.site.json`） | 演示站 | 上游项目（MIT） |
 |---|---|---|---|---|---|---|---|
-| `fuwari` | **Fuwari** | 侧栏卡片式，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko`（多语言副本构建） | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
-| `sphere` | **Astro Sphere** | 大标题首页，单页叙事感强 | Astro 4 · npm · Node 20 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` | [Demo](https://gakkilov3.github.io/colophon-theme-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
-| `cactus` | **Astro Cactus** | 极简单栏，纯文字阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
+| `fuwari` | **Fuwari** | 侧栏卡片式，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko`（多语言副本构建） | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` / `banner.src` / `banner.position` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `sphere` | **Astro Sphere** | 大标题首页，单页叙事感强 | Astro 4 · npm · Node 20 | `zh_CN` `en` | `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-theme-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
+| `cactus` | **Astro Cactus** | 极简单栏，纯文字阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
 ---
 

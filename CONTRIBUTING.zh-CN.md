@@ -139,6 +139,15 @@ Colophon 工作台只读写以下内容位置与字段。任何主题的 Content
       "type": "boolean",
       "default": true,
       "group": "features"
+    },
+    {
+      "key": "features.katex",
+      "label": "KaTeX 公式",
+      "labelEn": "KaTeX math",
+      "type": "boolean",
+      "default": true,
+      "requires": "katex",
+      "group": "features"
     }
   ],
   "routes": [
@@ -150,7 +159,7 @@ Colophon 工作台只读写以下内容位置与字段。任何主题的 Content
     { "path": "/notes/", "label": "小笺", "labelEn": "Notes" },
     { "path": "/about/", "label": "关于", "labelEn": "About" }
   ],
-  "capabilities": { "catalog": 1, "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "notes"] }
+  "capabilities": { "catalog": 1, "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "notes", "katex"] }
 }
 ```
 
@@ -347,7 +356,8 @@ rm -rf dist && SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm bui
 
 ```bash
 BASE="https://<your-user>.github.io/<test-repo>"
-for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "notes/" "notes/tag/check/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
+# notes/tag/%E7%A4%BA%E4%BE%8B/ is the starter note tag 「示例」 (URL-encoded).
+for seg in "" "posts/hello-world/" "projects/" "about/" "archive/" "tags/" "notes/" "notes/tag/%E7%A4%BA%E4%BE%8B/" "rss.xml" "robots.txt" "sitemap-index.xml"; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/$seg")
   echo "$code  $BASE/$seg"
 done

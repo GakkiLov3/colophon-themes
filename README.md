@@ -17,9 +17,9 @@ Each theme lives in its own directory under `themes/` and is registered with a s
 
 | ID | Name | Style | Runtime | Shell Languages | Theme Options (`.site.json`) | Live Demo | Upstream (MIT) |
 |---|---|---|---|---|---|---|---|
-| `fuwari` | **Fuwari** | Sidebar card layout for portfolios & essays | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` (multilingual build) | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
-| `sphere` | **Astro Sphere** | Bold hero headline with single-page narrative flow | Astro 4 · npm · Node 20 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` | [Demo](https://gakkilov3.github.io/colophon-theme-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
-| `cactus` | **Astro Cactus** | Minimal single column built for reading | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
+| `fuwari` | **Fuwari** | Sidebar card layout for portfolios & essays | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` (multilingual build) | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` / `banner.src` / `banner.position` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `sphere` | **Astro Sphere** | Bold hero headline with single-page narrative flow | Astro 4 · npm · Node 20 | `zh_CN` `en` | `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-theme-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
+| `cactus` | **Astro Cactus** | Minimal single column built for reading | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
 ---
 

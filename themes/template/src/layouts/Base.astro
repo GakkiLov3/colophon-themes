@@ -51,8 +51,12 @@ const currentPath = Astro.url.pathname;
 const navHref = (path: string) => {
   const clean = path.trim();
   if (/^https?:\/\//i.test(clean) || clean.startsWith("mailto:")) return clean;
-  const sub = clean.replace(/^\/+|\/+$/g, "");
-  return noteHref(base, sub);
+  const suffixAt = clean.search(/[?#]/);
+  const pathname = suffixAt >= 0 ? clean.slice(0, suffixAt) : clean;
+  const suffix = suffixAt >= 0 ? clean.slice(suffixAt) : "";
+  const normalized = pathname.endsWith("/") || pathname === "" ? pathname : `${pathname}/`;
+  const sub = normalized.replace(/^\/+|\/+$/g, "");
+  return `${noteHref(base, sub)}${suffix}`;
 };
 const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
 const labels: Record<string, string> = {

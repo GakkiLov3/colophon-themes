@@ -445,8 +445,19 @@ function transformRemarkTree(tree: AnyNode): void {
   tree.children = processBlockChildren(tree.children ?? []);
 }
 
+function demoteMarkdownH1(node: AnyNode): void {
+  if (!node || typeof node !== "object") return;
+  if (node.type === "heading" && node.depth === 1) node.depth = 2;
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) demoteMarkdownH1(child);
+  }
+}
+
 export function colophonRemarkPlugin() {
-  return (tree: AnyNode): void => transformRemarkTree(tree);
+  return (tree: AnyNode): void => {
+    transformRemarkTree(tree);
+    demoteMarkdownH1(tree);
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -457,6 +468,10 @@ export function satteriColophonMdastPlugins(): Array<{ name: string; [key: strin
   return [
     {
       name: "colophon-text-directive",
+      heading(node: AnyNode) {
+        if (node?.depth === 1) return { ...node, depth: 2 };
+        return undefined;
+      },
       textDirective(node: AnyNode) {
         const name = String(node?.name || "").toLowerCase();
         if (name === "spoiler") {

@@ -35,9 +35,14 @@ for (const note of notes) {
 const calendar = buildNoteCalendar(notes, lang);
 const groups = groupNotesByMonth(notes, lang);
 const tags = listNoteTags(notes);
-const zh = lang.toLowerCase().startsWith("zh");
-const countLabel = (count: number) =>
-	zh ? `${count} 条小笺` : `${count} ${count === 1 ? "note" : "notes"}`;
+const countLabel = (count: number) => {
+	const code = lang.toLowerCase();
+	if (code === "zh_tw" || code === "zh_hk") return `${count} 則小箋`;
+	if (code.startsWith("zh")) return `${count} 条小笺`;
+	if (code === "ko") return `노트 ${count}개`;
+	if (code === "ja") return `メモ ${count}件`;
+	return `${count} ${count === 1 ? "note" : "notes"}`;
+};
 ---
 
 <MainGridLayout title={i18n(I18nKey.notes)} description={i18n(I18nKey.notes)}>

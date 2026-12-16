@@ -10,7 +10,7 @@ Colophon 的最小合规主题模板：可作为 `colophon-themes/themes/<id>/` 
 - 多语言外壳：`zh_CN` 默认 + `/en/`，共享首屏语言跳转、页脚切换器与 `hreflang`
 - 通用 Markdown：Admonitions / GitHub 卡片 / Spoiler / `::video`
 - 归档双时间线（文章 + 作品）、共享社交图标（微信纯文本）
-- 设置：`themeColorHue`、`postsPerPage`、`features.rss`，以及站点级 `lang` / `identity` / `menu` / `analytics` / `verification` / `robots`
+- 设置：`themeColorHue`、`postsPerPage`、`features.rss`、`features.katex`，以及站点级 `lang` / `identity` / `menu` / `analytics` / `verification` / `robots`
 
 ## 作为新主题起点
 

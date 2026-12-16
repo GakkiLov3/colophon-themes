@@ -52,6 +52,8 @@ tags:
   - check
   - A/B
 ---
+# ${fixtureNotePhrase}_HEADING
+
 ${fixtureNotePhrase}_A
 
 :::note
@@ -230,12 +232,13 @@ function extractDataCount(html, key) {
 
 function anchorAttrs(html, mode = "all") {
   const out = [];
-  for (const match of html.matchAll(/<a\b[^>]*>/gi)) {
-    const tag = match[0];
-    const href = tag.match(/\bhref="([^"]*)"/i)?.[1] ?? "";
-    const ariaCurrent = tag.match(/\baria-current="([^"]*)"/i)?.[1] ?? "";
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const attrs = match[1] ?? "";
+    const tag = `<a${attrs}>`;
+    const href = attrs.match(/\bhref="([^"]*)"/i)?.[1] ?? "";
+    const ariaCurrent = attrs.match(/\baria-current="([^"]*)"/i)?.[1] ?? "";
     if (mode === "current" && ariaCurrent !== "page") continue;
-    out.push({ href, ariaCurrent, tag });
+    out.push({ href, ariaCurrent, tag, text: stripTags(match[2] ?? "") });
   }
   return out;
 }
@@ -247,6 +250,42 @@ function countAnchors(html, href) {
 function hasAnchor(html, href, { requireCurrent = false } = {}) {
   const mode = requireCurrent ? "current" : "all";
   return anchorAttrs(html, mode).some((item) => item.href === href);
+}
+
+function noteNavLabel(lang) {
+  const key = String(lang || "").toLowerCase();
+  if (key === "zh_tw" || key === "zh_hk") return "小箋";
+  if (key.startsWith("zh")) return "小笺";
+  if (key === "ko") return "노트";
+  if (key === "ja") return "メモ";
+  return "Notes";
+}
+
+function hasLocalizedNoteNav(html, href, label, { requireCurrent = false } = {}) {
+  return anchorAttrs(html, requireCurrent ? "current" : "all").some(
+    (item) =>
+      item.href === href &&
+      !/\bdata-content-link=/.test(item.tag) &&
+      item.text.includes(label),
+  );
+}
+
+function noteTagAnchors(html) {
+  return anchorAttrs(html).filter(
+    (item) =>
+      /\bdata-note-tag=/.test(item.tag) ||
+      /\bclass="[^"]*\bnotes-tag-link\b/.test(item.tag),
+  );
+}
+
+function isSafeTagSlug(slug) {
+  return (
+    typeof slug === "string" &&
+    slug.length > 0 &&
+    slug !== "." &&
+    slug !== ".." &&
+    !/[\/\\?#%\s]/.test(slug)
+  );
 }
 
 function dayCountAttr(html, date) {
@@ -276,9 +315,11 @@ function countNoteDates(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
     const source = fs.readFileSync(path.join(dir, entry.name), "utf8");
-    const match = source.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m);
+    const frontmatter = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+    const match = frontmatter.match(/^date:\s*(?:"(\d{4}-\d{2}-\d{2})"|'(\d{4}-\d{2}-\d{2})'|(\d{4}-\d{2}-\d{2}))\s*(?:#.*)?$/m);
     if (!match) continue;
-    counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+    const date = match[1] ?? match[2] ?? match[3];
+    counts.set(date, (counts.get(date) ?? 0) + 1);
   }
   return counts;
 }
@@ -374,8 +415,8 @@ function staticChecks(theme, themeDir) {
   const notesDirDeclared = manifest.content?.notes;
   warnOrFail(
     theme,
-    typeof notesDirDeclared === "string" && notesDirDeclared.trim() !== "",
-    ".site.json#content.notes 必填（小笺目录）",
+    notesDirDeclared === "src/content/notes",
+    '.site.json#content.notes 必须为 "src/content/notes"（小笺固定内容目录）',
   );
   warnOrFail(theme, manifest.capabilities && typeof manifest.capabilities === "object", "capabilities 必须是对象");
   warnOrFail(theme, typeof manifest.capabilities?.catalog === "number", "capabilities.catalog 必须是数字");
@@ -572,6 +613,47 @@ function checkSwitcher(theme, html, label, { languages, defaultLang, currentLang
   }
 }
 
+function checkAlternates(theme, html, label, { languages, defaultLang, basePath, rest }) {
+  const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
+  const links = [];
+  for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
+    const attrs = tag[0];
+    if (!/\brel="alternate"/i.test(attrs)) continue;
+    const hreflang = attrs.match(/\bhreflang="([^"]*)"/i)?.[1];
+    if (!hreflang) continue;
+    links.push({ hreflang, href: attrs.match(/\bhref="([^"]*)"/i)?.[1] ?? "" });
+  }
+  for (const lang of languages) {
+    const hreflang = lang.replace(/_/g, "-");
+    const expectedHref = `https://example.github.io${rootBase}${lang === defaultLang ? "" : `${lang}/`}${rest}`;
+    const found = links.find((item) => item.hreflang.toLowerCase() === hreflang.toLowerCase());
+    warnOrFail(theme, !!found, `${label}: 缺少 hreflang="${hreflang}" 的 alternate 链接`);
+    if (!found) continue;
+    warnOrFail(
+      theme,
+      found.href === expectedHref,
+      `${label}: hreflang="${hreflang}" 应指向 ${expectedHref}，实际 ${found.href || "(缺失)"}`,
+    );
+    warnOrFail(
+      theme,
+      !new RegExp(`/${lang}/${lang}/`).test(found.href),
+      `${label}: hreflang="${hreflang}" 重复语言前缀 ${found.href}`,
+    );
+    if (basePath !== "/") {
+      const baseName = basePath.replace(/^\/+|\/+$/g, "");
+      warnOrFail(
+        theme,
+        !found.href.includes(`/${baseName}/${baseName}/`),
+        `${label}: hreflang="${hreflang}" 重复 base ${found.href}`,
+      );
+    }
+  }
+  const declared = new Set(languages.map((lang) => lang.replace(/_/g, "-").toLowerCase()));
+  for (const link of links) {
+    warnOrFail(theme, declared.has(link.hreflang.toLowerCase()), `${label}: 未声明的 hreflang="${link.hreflang}"`);
+  }
+}
+
 function checkPagination(theme, themeDir, manifest, outDir, { basePath, expectedCounts }) {
   const defaultLang = manifest.languages[0] || "zh_CN";
   const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
@@ -712,6 +794,22 @@ function checkPagination(theme, themeDir, manifest, outDir, { basePath, expected
 function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAsset, shareAsset, expectedCounts }) {
   const outDir = path.join(themeDir, manifest.build.output || "dist");
   warnOrFail(theme, fs.existsSync(outDir), `构建输出目录不存在：${manifest.build.output}`);
+  const packagePath = path.join(themeDir, "package.json");
+  const packageText = fs.existsSync(packagePath) ? fs.readFileSync(packagePath, "utf8") : "";
+  const buildConfigText = ["astro.config.mjs", "astro.config.ts"]
+    .map((name) => path.join(themeDir, name))
+    .filter((file) => fs.existsSync(file))
+    .map((file) => fs.readFileSync(file, "utf8"))
+    .join("\n");
+  const sourceText = relList(path.join(themeDir, "src"))
+    .filter((rel) => /\.(astro|ts|tsx|js|mjs|mdx)$/.test(rel))
+    .map((rel) => fs.readFileSync(path.join(themeDir, "src", rel), "utf8"))
+    .join("\n");
+  const usesPagefind =
+    fs.existsSync(path.join(outDir, "pagefind")) ||
+    /pagefind/i.test(packageText) ||
+    /pagefind/i.test(buildConfigText) ||
+    /data-pagefind-body/.test(sourceText);
 
   const defaultLang = manifest.languages[0] || "zh_CN";
   const topics = ["", ...manifest.languages.filter((l) => l !== defaultLang).map((l) => `${l}/`)];
@@ -903,6 +1001,69 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
 
   // Banner fixture: when a theme declares banner.src, the checker temporarily enables it.
   const rootBase = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
+
+  const checkNoteTagLinks = (html, label, expectedBase, prefix, { requireCard = false, requireIndex = false } = {}) => {
+    const anchors = noteTagAnchors(html);
+    const expectedTagPrefix = `${expectedBase}notes/tag/`;
+    let sawFixtureCard = false;
+    let sawFixtureIndex = false;
+    for (const anchor of anchors) {
+      const slugMatch = anchor.tag.match(/\bdata-note-tag="([^"]*)"/i);
+      if (slugMatch) {
+        const slug = slugMatch[1] ?? "";
+        warnOrFail(theme, isSafeTagSlug(slug), `${label}: data-note-tag="${slug}" 不是安全单段 slug`);
+        const expectedHref = `${expectedBase}notes/tag/${encodeURIComponent(slug)}/`;
+        warnOrFail(
+          theme,
+          anchor.href === expectedHref,
+          `${label}: data-note-tag="${slug}" 的链接应为 ${expectedHref}，实际 ${anchor.href || "(缺失)"}`,
+        );
+        if (slug === fixtureNoteTagSlug) sawFixtureCard = true;
+      } else {
+        warnOrFail(
+          theme,
+          anchor.href.startsWith(expectedTagPrefix) && anchor.href.endsWith("/"),
+          `${label}: 标签索引链接 ${anchor.href || "(缺失)"} 必须形如 ${expectedTagPrefix}<slug>/`,
+        );
+        const rawSegment =
+          anchor.href.startsWith(expectedTagPrefix) && anchor.href.endsWith("/")
+            ? anchor.href.slice(expectedTagPrefix.length, -1)
+            : "";
+        let decoded = "";
+        try {
+          decoded = decodeURIComponent(rawSegment);
+        } catch {
+          decoded = "";
+        }
+        const expectedHref = decoded ? `${expectedTagPrefix}${encodeURIComponent(decoded)}/` : "";
+        warnOrFail(
+          theme,
+          isSafeTagSlug(decoded) && anchor.href === expectedHref,
+          `${label}: 标签索引链接 ${anchor.href || "(缺失)"} 的 slug 不是安全单段或未规范编码`,
+        );
+        if (decoded === fixtureNoteTagSlug) {
+          sawFixtureIndex = true;
+          const target = path.join(outDir, `${prefix}notes/tag/${decoded}/index.html`);
+          warnOrFail(
+            theme,
+            fs.existsSync(target),
+            `${label}: 标签索引链接 ${anchor.href} 指向不存在的小笺标签页 ${prefix}notes/tag/${decoded}/index.html`,
+          );
+        }
+      }
+    }
+    if (requireCard) {
+      warnOrFail(theme, sawFixtureCard, `${label}: 缺少 data-note-tag="${fixtureNoteTagSlug}" 的有效标签链接`);
+    }
+    if (requireIndex) {
+      warnOrFail(
+        theme,
+        sawFixtureIndex,
+        `${label}: 标签索引缺少指向 ${expectedTagPrefix}${fixtureNoteTagSlug}/ 的有效链接`,
+      );
+    }
+  };
+
   if (bannerAsset) {
     const expectedSrc = `${rootBase}${bannerAsset.replace(/^\/+/, "")}`;
     const escapedSrc = expectedSrc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1059,13 +1220,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       );
     }
   };
-  assertContentCard("首页内容卡片", rootIndexHtml, rootBase);
-  assertContentCard("归档页内容卡片", archiveHtml, rootBase);
-  for (const rel of ["en/index.html", "en/archive/index.html"]) {
-    const file = path.join(outDir, rel);
-    if (fs.existsSync(file)) {
-      assertContentCard(`en 内容卡片 ${rel}`, fs.readFileSync(file, "utf8"), `${rootBase}en/`);
-    }
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const expectedBase = `${rootBase}${prefix}`;
+    const shellIndexHtml = fs.readFileSync(path.join(outDir, `${prefix}index.html`), "utf8");
+    const shellArchiveHtml = fs.readFileSync(path.join(outDir, `${prefix}archive/index.html`), "utf8");
+    assertContentCard(`[${lang}] 首页内容卡片`, shellIndexHtml, expectedBase);
+    assertContentCard(`[${lang}] 归档页内容卡片`, shellArchiveHtml, expectedBase);
   }
 
   // Notes (0.4 floor): calendar, month → day timeline, ordering, tag merge, markdown, nav, isolation, sitemap.
@@ -1073,8 +1234,49 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
     const expectedBase = `${rootBase}${prefix}`;
     const notesHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/index.html`), "utf8");
-    const notesLabel = `/notes/`;
     const notesHref = `${expectedBase}notes/`;
+    const langLabel = noteNavLabel(lang);
+    const shellIndexHtml = fs.readFileSync(path.join(outDir, `${prefix}index.html`), "utf8");
+    warnOrFail(
+      theme,
+      hasLocalizedNoteNav(shellIndexHtml, notesHref, langLabel),
+      `[${lang}] 首页默认导航缺少本地化小笺入口「${langLabel}」${notesHref}`,
+    );
+    checkAlternates(theme, notesHtml, `[${lang}] /notes/`, {
+      languages: manifest.languages,
+      defaultLang,
+      basePath,
+      rest: "notes/",
+    });
+    checkSwitcher(theme, notesHtml, `[${lang}] /notes/`, {
+      languages: manifest.languages,
+      defaultLang,
+      currentLang: lang,
+      basePath,
+      rest: "notes/",
+    });
+    checkNoteTagLinks(notesHtml, `[${lang}] /notes/`, expectedBase, prefix, {
+      requireCard: true,
+      requireIndex: true,
+    });
+    if (usesPagefind) {
+      warnOrFail(
+        theme,
+        /\bdata-pagefind-ignore\b/.test(notesHtml),
+        `[${lang}] /notes/ 使用 Pagefind 时必须标记 data-pagefind-ignore，避免小笺进入站内搜索`,
+      );
+      warnOrFail(theme, !/\bdata-pagefind-body\b/.test(notesHtml), `[${lang}] /notes/ 不应包含 data-pagefind-body`);
+    }
+    if (fs.existsSync(path.join(outDir, `${prefix}notes/tag`))) {
+      for (const rel of relList(path.join(outDir, `${prefix}notes/tag`))) {
+        const parts = rel.split("/");
+        warnOrFail(
+          theme,
+          parts.length === 2 && parts[1] === "index.html" && isSafeTagSlug(parts[0]),
+          `[${lang}] notes/tag 生成了非法路径 notes/tag/${rel}（只允许安全单段 slug/index.html）`,
+        );
+      }
+    }
     warnOrFail(theme, /\bdata-notes-calendar\b/.test(notesHtml), `[${lang}] /notes/ 缺少 data-notes-calendar 日历网格`);
     warnOrFail(theme, /data-notes-month="2025-06"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-06"`);
     warnOrFail(theme, /data-notes-month="2025-05"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-05"`);
@@ -1108,13 +1310,18 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     warnOrFail(
       theme,
       posC > posA,
-      `[${lang}] /notes/ 时间线跨月倒序错误（2026-12 的小笺应排在 2026-11 之前）`,
+      `[${lang}] /notes/ 时间线跨月倒序错误（2025-06 的小笺应排在 2025-05 之前）`,
     );
     const tagMatches = notesHtml.match(new RegExp(`data-note-tag="${fixtureNoteTagSlug}"`, "g")) ?? [];
     warnOrFail(
       theme,
       tagMatches.length >= 2,
       `[${lang}] /notes/ 的 A/B 与 A B 标签应合并为 data-note-tag="${fixtureNoteTagSlug}"（至少 2 条小笺）`,
+    );
+    warnOrFail(
+      theme,
+      new RegExp(`<h2[^>]*>[\\s\\S]{0,200}?${fixtureNotePhrase}_HEADING`).test(notesHtml),
+      `[${lang}] /notes/ 小笺正文的一级 Markdown 标题应自动降级为 h2（保持页面唯一 h1）`,
     );
     for (const needle of [
       `${fixtureNotePhrase}_ADMONITION`,
@@ -1131,19 +1338,56 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     );
     warnOrFail(
       theme,
-      hasAnchor(notesHtml, notesHref, { requireCurrent: true }),
-      `[${lang}] /notes/ 默认导航缺少当前页高亮的本地化「小笺」入口 ${notesHref}（aria-current="page"）`,
+      hasLocalizedNoteNav(notesHtml, notesHref, langLabel, { requireCurrent: true }),
+      `[${lang}] /notes/ 默认导航缺少当前页高亮且本地化为「${langLabel}」的小笺入口 ${notesHref}（aria-current="page"）`,
+    );
+    const noteNavAnchors = anchorAttrs(notesHtml).filter(
+      (item) => item.href === notesHref && !/\bdata-content-link=/.test(item.tag),
+    );
+    warnOrFail(
+      theme,
+      noteNavAnchors.length > 0 && noteNavAnchors.every((item) => item.text.includes(langLabel)),
+      `[${lang}] /notes/ 导航中的小笺入口文案应本地化为「${langLabel}」`,
     );
 
     // tag filter page: only notes carrying both merged tags; h1/head already checked by pageChecks.
     const tagHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/tag/${fixtureNoteTagSlug}/index.html`), "utf8");
+    checkAlternates(theme, tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, {
+      languages: manifest.languages,
+      defaultLang,
+      basePath,
+      rest: `notes/tag/${fixtureNoteTagSlug}/`,
+    });
+    checkSwitcher(theme, tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, {
+      languages: manifest.languages,
+      defaultLang,
+      currentLang: lang,
+      basePath,
+      rest: `notes/tag/${fixtureNoteTagSlug}/`,
+    });
+    checkNoteTagLinks(tagHtml, `[${lang}] /notes/tag/${fixtureNoteTagSlug}/`, expectedBase, prefix, {
+      requireCard: true,
+    });
+    if (usesPagefind) {
+      warnOrFail(
+        theme,
+        /\bdata-pagefind-ignore\b/.test(tagHtml),
+        `[${lang}] /notes/tag/ 使用 Pagefind 时必须标记 data-pagefind-ignore，避免小笺进入站内搜索`,
+      );
+      warnOrFail(theme, !/\bdata-pagefind-body\b/.test(tagHtml), `[${lang}] /notes/tag/ 不应包含 data-pagefind-body`);
+    }
+    warnOrFail(
+      theme,
+      new RegExp(`<h2[^>]*>[\\s\\S]{0,200}?${fixtureNotePhrase}_HEADING`).test(tagHtml),
+      `[${lang}] /notes/tag/ 小笺正文的一级 Markdown 标题应降级为 h2`,
+    );
     warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameA}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A/B 小笺`);
     warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameB}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A B 小笺（应与 A/B 合并）`);
     warnOrFail(theme, !tagHtml.includes(`data-note-slug="${fixtureNoteNameC}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 不应包含不带该标签的小笺`);
     warnOrFail(
       theme,
-      hasAnchor(tagHtml, notesHref, { requireCurrent: true }),
-      `[${lang}] /notes/tag/ 页面默认导航的小笺入口应高亮（aria-current="page"）`,
+      hasLocalizedNoteNav(tagHtml, notesHref, langLabel, { requireCurrent: true }),
+      `[${lang}] /notes/tag/ 页面默认导航的小笺入口应高亮（aria-current="page"）且文案为「${langLabel}」`,
     );
     warnOrFail(
       theme,
@@ -1167,7 +1411,11 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     }
     warnOrFail(theme, !langTags.includes("A/B") && !langTags.includes("A B"), `[${lang}] /tags/ 不应收录小笺标签（A/B 或 A B）`);
     if (prefix === "") {
-      warnOrFail(theme, hasAnchor(rootIndexHtml, notesHref), `[${lang}] 默认导航缺少小笺入口 ${notesHref}`);
+      warnOrFail(
+        theme,
+        hasLocalizedNoteNav(rootIndexHtml, notesHref, langLabel),
+        `[${lang}] 默认导航缺少本地化小笺入口「${langLabel}」${notesHref}`,
+      );
     }
   }
   for (const rel of walkHtml(outDir)) {
@@ -1175,6 +1423,21 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const html = fs.readFileSync(path.join(outDir, rel), "utf8");
     warnOrFail(theme, !html.includes(fixtureNotePhrase), `${rel} 不应包含小笺正文（小笺只出现在 /notes/ 与 /notes/tag/）`);
     warnOrFail(theme, !/\bdata-note-slug=/.test(html), `${rel} 不应渲染小笺条目`);
+  }
+  // Search data / assets must not embed note bodies either (covers client-side search indices).
+  for (const rel of relList(outDir)) {
+    if (/(^|\/)notes\//.test(rel) || /(^|\/)pagefind\//.test(rel)) continue;
+    if (!/\.(?:xml|txt|json|js|mjs)$/.test(rel)) continue;
+    const content = fs.readFileSync(path.join(outDir, rel), "utf8");
+    warnOrFail(theme, !content.includes(fixtureNotePhrase), `${rel} 不应包含小笺正文（搜索索引 / 数据文件不得收录小笺）`);
+    warnOrFail(theme, !/\bdata-note-slug=/.test(content), `${rel} 不应渲染小笺条目`);
+  }
+  const pagefindOut = path.join(outDir, "pagefind");
+  if (fs.existsSync(pagefindOut)) {
+    for (const rel of relList(pagefindOut)) {
+      const buffer = fs.readFileSync(path.join(pagefindOut, rel));
+      warnOrFail(theme, !buffer.includes(Buffer.from(fixtureNotePhrase)), `pagefind/${rel} 不应索引小笺正文`);
+    }
   }
   // Sitemap must include notes index + tag page.
   const sitemapFile = path.join(outDir, "sitemap-0.xml");
