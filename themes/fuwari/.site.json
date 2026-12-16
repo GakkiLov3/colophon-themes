@@ -1,7 +1,7 @@
 {
 	"id": "fuwari",
 	"name": "Fuwari",
-	"demo": "https://gakkilov3.github.io/colophon-fuwari/",
+	"demo": "https://gakkilov3.github.io/colophon-demo/",
 	"build": {
 		"packageManager": "pnpm",
 		"node": "22",

@@ -18,7 +18,7 @@
 | ID | 名称 | 风格 | 运行环境 | 语言外壳 | 主题选项（`.site.json`） | 演示站 | 上游项目（MIT） |
 |---|---|---|---|---|---|---|---|
 | `fuwari` | **Fuwari** | 侧栏卡片式，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko`（多语言副本构建） | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` / `banner.src` / `banner.position` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
-| `sphere` | **Astro Sphere** | 大标题首页，单页叙事感强 | Astro 4 · npm · Node 20 | `zh_CN` `en` | `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-theme-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
+| `sphere` | **Astro Sphere** | 大标题首页，单页叙事感强 | Astro 4 · npm · Node 20 | `zh_CN` `en` | `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，纯文字阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
 ---
@@ -72,7 +72,7 @@
 - **11 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。自 0.4 起小笺是所有主题的地板能力：最近一年活动热力图、点击日期格跳到当天条目的月 / 日聚合时间线、空状态、导航入口与内容卡片计数；不支持标签。
 - **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与学生自接 GoatCounter 统计。
 - **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。学生正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4 地板契约。
-- **演示站分工**：`colophon-demo` 是 Colophon 产品演示 / 前期测试站；每套主题的演示站命名为 `colophon-<id>`（如 `colophon-cactus`、`colophon-sphere`），基本是上游主题的原样 fork，只做最小修改、不需要填充内容。
+- **演示站分工**：`colophon-demo` 是 Fuwari 产品演示 / 测试站；`colophon-cactus`、`colophon-sphere` 由当前 Colophon 主题与 starter 内容刷新，确保每套主题都有可访问的 0.4 `/notes/` 演示站。`colophon-fuwari` 等上游 snapshot 仅作历史 fork 保留，不再由 `themes.json` 链接。
 - **质量与安全基线**：每页单一 `<h1>`、绝对 `canonical`、JSON-LD、Open Graph / Twitter Card 及默认分享图、`theme-color`、`zh_CN` + `en` 完整外壳文案、URL 协议白名单、正文与本地图片真实宽高 + `loading="lazy"`。
 
 ---

@@ -10,8 +10,7 @@
     "preview": "astro preview",
     "preview:network": "astro dev --host",
     "astro": "astro",
-    "lint": "astro check",
-    "lint:fix": "eslint . --fix"
+    "lint": "astro check"
   },
   "dependencies": {
     "@astrojs/check": "^0.5.6",

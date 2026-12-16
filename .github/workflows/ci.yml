@@ -11,7 +11,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [fuwari, cactus, sphere, template]
+        include:
+          - theme: fuwari
+            node: 22
+          - theme: cactus
+            node: 24
+          - theme: sphere
+            node: 20
+          - theme: template
+            node: 22
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -19,7 +27,7 @@ jobs:
           version: 11.28.5
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - name: Shared kit must be byte-identical
         run: node scripts/sync-kit.mjs --check
       - name: Install theme dependencies

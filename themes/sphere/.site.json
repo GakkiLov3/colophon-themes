@@ -1,7 +1,7 @@
 {
 	"id": "sphere",
 	"name": "Astro Sphere",
-	"demo": "https://astro-sphere-demo.vercel.app",
+	"demo": "https://gakkilov3.github.io/colophon-sphere/",
 	"build": {
 		"packageManager": "npm",
 		"node": "20",
