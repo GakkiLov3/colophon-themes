@@ -43,6 +43,7 @@ export const menuLinks: { path: string; title: string }[] = (() => {
     { path: "/archive/", title: "" },
     { path: "/tags/", title: "" },
     { path: "/projects/", title: "" },
+    { path: "/notes/", title: "" },
     { path: "/about/", title: "" },
   ];
   const rawMenu = raw.menu;

@@ -1,5 +1,6 @@
 ---
 import { t } from "../../i18n";
+import { isNoteNavActive } from "../../_colophon/notes";
 import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import { menuLinks } from "@/site.config";
@@ -61,7 +62,11 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 			{
 				menuLinks.map((link) => (
 					<a
-						aria-current={isCurrent(link.path) ? "page" : false}
+						aria-current={
+							isCurrent(link.path) || (link.path === "/notes/" && isNoteNavActive(link.path, currentPath, "/"))
+								? "page"
+								: false
+						}
 						class="text-accent px-2 py-4 font-semibold sm:px-4 sm:py-0 sm:underline-offset-2 sm:hover:underline"
 						href={link.path}
 					>

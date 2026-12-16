@@ -146,6 +146,14 @@ const PROJECTS_LABEL: Record<string, string> = {
 	ja: "作品",
 };
 
+const NOTES_LABEL: Record<string, string> = {
+	zh_CN: "小笺",
+	zh_TW: "小箋",
+	en: "Notes",
+	ko: "노트",
+	ja: "メモ",
+};
+
 export const navBarConfig: NavBarConfig = {
 	links:
 		customMenu ??
@@ -154,6 +162,11 @@ export const navBarConfig: NavBarConfig = {
 			{
 				name: PROJECTS_LABEL[buildLang] ?? "Projects",
 				url: "/projects/",
+				external: false,
+			},
+			{
+				name: NOTES_LABEL[buildLang] ?? "Notes",
+				url: "/notes/",
 				external: false,
 			},
 			LinkPreset.Archive,

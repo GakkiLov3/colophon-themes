@@ -45,6 +45,13 @@ enum I18nKey {
 	copyCode = "copyCode",
 	copied = "copied",
 	content = "content",
+	notes = "notes",
+	noNotes = "noNotes",
+	notesCalendar = "notesCalendar",
+	notesTimeline = "notesTimeline",
+	notesTagged = "notesTagged",
+	filterByTag = "filterByTag",
+	backToNotes = "backToNotes",
 }
 
 export default I18nKey;

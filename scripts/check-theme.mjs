@@ -41,6 +41,44 @@ cover: ""
 ---
 ${fixturePhrase}_B
 `;
+const fixtureNotePhrase = "COLOPHON_CHECK_NOTE";
+const fixtureNoteNameA = "zz-colophon-check-note-a";
+const fixtureNoteNameB = "zz-colophon-check-note-b";
+const fixtureNoteNameC = "zz-colophon-check-note-c";
+const fixtureNoteTagSlug = "a-b";
+const fixtureNoteMarkdownA = `---
+date: 2025-06-15
+tags:
+  - check
+  - A/B
+---
+${fixtureNotePhrase}_A
+
+:::note
+${fixtureNotePhrase}_ADMONITION
+:::
+
+:spoiler[${fixtureNotePhrase}_SPOILER]
+
+Inline $E = mc^2$.
+`;
+const fixtureNoteMarkdownB = `---
+date: "2025-06-15"
+tags:
+  - check
+  - A B
+---
+${fixtureNotePhrase}_B
+`;
+const fixtureNoteMarkdownC = `---
+date: 2025-05-02
+tags:
+  - check
+---
+${fixtureNotePhrase}_C
+`;
+const fixtureNoteSameDay = "2025-06-15";
+const fixtureNoteCrossMonth = "2025-05-02";
 const fixtureProjectMarkdown = `---
 title: ${fixtureProjectTitle}
 cover: ""
@@ -190,6 +228,32 @@ function extractDataCount(html, key) {
   return match ? stripTags(match[2]) : null;
 }
 
+function anchorAttrs(html, mode = "all") {
+  const out = [];
+  for (const match of html.matchAll(/<a\b[^>]*>/gi)) {
+    const tag = match[0];
+    const href = tag.match(/\bhref="([^"]*)"/i)?.[1] ?? "";
+    const ariaCurrent = tag.match(/\baria-current="([^"]*)"/i)?.[1] ?? "";
+    if (mode === "current" && ariaCurrent !== "page") continue;
+    out.push({ href, ariaCurrent, tag });
+  }
+  return out;
+}
+
+function countAnchors(html, href) {
+  return anchorAttrs(html).filter((item) => item.href === href).length;
+}
+
+function hasAnchor(html, href, { requireCurrent = false } = {}) {
+  const mode = requireCurrent ? "current" : "all";
+  return anchorAttrs(html, mode).some((item) => item.href === href);
+}
+
+function dayCountAttr(html, date) {
+  const tag = html.match(new RegExp(`<[^>]*\\bdata-notes-day="${date}"[^>]*>`, "i"))?.[0] ?? "";
+  return tag.match(/\bdata-note-count="([^"]*)"/i)?.[1] ?? null;
+}
+
 function countSourceEntries(dir, skipDrafts = true) {
   if (!fs.existsSync(dir)) return 0;
   let count = 0;
@@ -203,6 +267,20 @@ function countSourceEntries(dir, skipDrafts = true) {
     count += 1;
   }
   return count;
+}
+
+/** 统计现有小笺（starter）各日期的条数，用于 fixture 同一天计数时不与 starter 冲突 */
+function countNoteDates(dir) {
+  const counts = new Map();
+  if (!fs.existsSync(dir)) return counts;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+    const source = fs.readFileSync(path.join(dir, entry.name), "utf8");
+    const match = source.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m);
+    if (!match) continue;
+    counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+  }
+  return counts;
 }
 
 function expectedProjectPeriod(start, end, lang) {
@@ -290,14 +368,38 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, Array.isArray(manifest.languages) && manifest.languages.includes("zh_CN") && manifest.languages.includes("en"), "languages 必须至少包含 zh_CN 与 en");
   warnOrFail(theme, Array.isArray(manifest.routes), "routes 必须是数组");
   const routePaths = manifest.routes.map((r) => r.path);
-  for (const required of ["/", "/archive/", "/tags/", "/projects/", "/about/"]) {
+  for (const required of ["/", "/archive/", "/tags/", "/projects/", "/about/", "/notes/"]) {
     warnOrFail(theme, routePaths.includes(required), `routes 缺少必需路由 ${required}`);
   }
+  const notesDirDeclared = manifest.content?.notes;
+  warnOrFail(
+    theme,
+    typeof notesDirDeclared === "string" && notesDirDeclared.trim() !== "",
+    ".site.json#content.notes 必填（小笺目录）",
+  );
   warnOrFail(theme, manifest.capabilities && typeof manifest.capabilities === "object", "capabilities 必须是对象");
   warnOrFail(theme, typeof manifest.capabilities?.catalog === "number", "capabilities.catalog 必须是数字");
   warnOrFail(theme, Array.isArray(manifest.capabilities?.provides), "capabilities.provides 必须是数组");
   const provided = new Set(manifest.capabilities.provides);
   warnOrFail(theme, provided.has("katex"), "capabilities.provides 缺少 katex（KaTeX 为基础能力）");
+  warnOrFail(theme, provided.has("notes"), "capabilities.provides 缺少 notes（0.4 起小笺是所有主题的地板能力）");
+  const notesSourceFiles = relList(path.join(themeDir, "src/pages"));
+  warnOrFail(
+    theme,
+    notesSourceFiles.some((rel) => /^notes(?:\/index)?\.astro$/.test(rel)),
+    "缺少小笺页面文件 src/pages/notes/index.astro",
+  );
+  warnOrFail(
+    theme,
+    notesSourceFiles.some((rel) => /^notes\/tag\/.*\.astro$/.test(rel)),
+    "缺少小笺标签页文件 src/pages/notes/tag/[tag].astro",
+  );
+  const declaredNotesDir = path.join(themeDir, String(notesDirDeclared ?? "src/content/notes").replace(/^\/+/, ""));
+  warnOrFail(
+    theme,
+    fs.existsSync(declaredNotesDir) && countSourceEntries(declaredNotesDir, false) >= 1,
+    ".site.json#content.notes 声明的目录里缺少示例小笺（至少一条 *.md）",
+  );
   const katexOption = (manifest.options ?? []).find((option) => option.key === "features.katex");
   warnOrFail(theme, !!katexOption, ".site.json#options 缺少 features.katex（KaTeX 为基础能力）");
   if (katexOption) {
@@ -620,6 +722,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     ["about/index.html", "关于页"],
     ["archive/index.html", "归档页"],
     ["tags/index.html", "标签索引"],
+    ["notes/index.html", "小笺日历页"],
+    [`notes/tag/${fixtureNoteTagSlug}/index.html`, "小笺标签筛选页"],
     ["404.html", "404 页面"],
   ];
 
@@ -938,6 +1042,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     for (const [key, expected] of [
       ["posts", expectedCounts.posts],
       ["projects", expectedCounts.projects],
+      ["notes", expectedCounts.notes],
     ]) {
       const actual = extractDataCount(html, key);
       warnOrFail(
@@ -946,7 +1051,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
         `${label}: 内容卡片 data-count="${key}" 应为 ${expected}，实际 ${actual ?? "(缺失)"}`,
       );
       const link = extractDataLink(html, key);
-      const expectedLink = `${expectedBase}archive/#${key}`;
+      const expectedLink = key === "notes" ? `${expectedBase}notes/` : `${expectedBase}archive/#${key}`;
       warnOrFail(
         theme,
         link === expectedLink,
@@ -961,6 +1066,126 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     if (fs.existsSync(file)) {
       assertContentCard(`en 内容卡片 ${rel}`, fs.readFileSync(file, "utf8"), `${rootBase}en/`);
     }
+  }
+
+  // Notes (0.4 floor): calendar, month → day timeline, ordering, tag merge, markdown, nav, isolation, sitemap.
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const expectedBase = `${rootBase}${prefix}`;
+    const notesHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/index.html`), "utf8");
+    const notesLabel = `/notes/`;
+    const notesHref = `${expectedBase}notes/`;
+    warnOrFail(theme, /\bdata-notes-calendar\b/.test(notesHtml), `[${lang}] /notes/ 缺少 data-notes-calendar 日历网格`);
+    warnOrFail(theme, /data-notes-month="2025-06"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-06"`);
+    warnOrFail(theme, /data-notes-month="2025-05"/.test(notesHtml), `[${lang}] /notes/ 日历缺少 data-notes-month="2025-05"`);
+    warnOrFail(
+      theme,
+      notesHtml.indexOf('data-notes-month="2025-06"') < notesHtml.indexOf('data-notes-month="2025-05"'),
+      `[${lang}] /notes/ 日历月份应按倒序输出（2025-06 在 2025-05 之前）`,
+    );
+    warnOrFail(
+      theme,
+      dayCountAttr(notesHtml, fixtureNoteSameDay) === String(expectedCounts.notesSameDay),
+      `[${lang}] /notes/ ${fixtureNoteSameDay} 日历格应标记 ${expectedCounts.notesSameDay} 条（data-note-count）`,
+    );
+    warnOrFail(
+      theme,
+      dayCountAttr(notesHtml, fixtureNoteCrossMonth) === String(expectedCounts.notesCrossMonth),
+      `[${lang}] /notes/ ${fixtureNoteCrossMonth} 日历格应标记 ${expectedCounts.notesCrossMonth} 条`,
+    );
+    warnOrFail(theme, /\bdata-note-month-group="2025-06"/.test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="2025-06"`);
+    warnOrFail(theme, /\bdata-note-month-group="2025-05"/.test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-month-group="2025-05"`);
+    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureNoteSameDay}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureNoteSameDay}"`);
+    warnOrFail(theme, new RegExp(`\\bdata-note-day="${fixtureNoteCrossMonth}"`).test(notesHtml), `[${lang}] /notes/ 时间线缺少 data-note-day="${fixtureNoteCrossMonth}"`);
+    const posB = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameB}"`);
+    const posA = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameA}"`);
+    const posC = notesHtml.indexOf(`data-note-slug="${fixtureNoteNameC}"`);
+    warnOrFail(
+      theme,
+      posB > 0 && posA > posB,
+      `[${lang}] /notes/ 同一天应输出 fixture B 与 A，且 slug 倒序（B 在 A 前）`,
+    );
+    warnOrFail(
+      theme,
+      posC > posA,
+      `[${lang}] /notes/ 时间线跨月倒序错误（2026-12 的小笺应排在 2026-11 之前）`,
+    );
+    const tagMatches = notesHtml.match(new RegExp(`data-note-tag="${fixtureNoteTagSlug}"`, "g")) ?? [];
+    warnOrFail(
+      theme,
+      tagMatches.length >= 2,
+      `[${lang}] /notes/ 的 A/B 与 A B 标签应合并为 data-note-tag="${fixtureNoteTagSlug}"（至少 2 条小笺）`,
+    );
+    for (const needle of [
+      `${fixtureNotePhrase}_ADMONITION`,
+      `${fixtureNotePhrase}_SPOILER`,
+      "colophon-admonition",
+      "colophon-spoiler",
+    ]) {
+      warnOrFail(theme, notesHtml.includes(needle), `[${lang}] /notes/ 小笺 Markdown 扩展渲染缺失：${needle}`);
+    }
+    warnOrFail(
+      theme,
+      /class="[^"]*\bkatex\b[^"]*"/.test(notesHtml) || /\bkatex\b/.test(notesHtml),
+      `[${lang}] /notes/ 小笺里的行内公式未经过 KaTeX（features.katex=true）`,
+    );
+    warnOrFail(
+      theme,
+      hasAnchor(notesHtml, notesHref, { requireCurrent: true }),
+      `[${lang}] /notes/ 默认导航缺少当前页高亮的本地化「小笺」入口 ${notesHref}（aria-current="page"）`,
+    );
+
+    // tag filter page: only notes carrying both merged tags; h1/head already checked by pageChecks.
+    const tagHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/tag/${fixtureNoteTagSlug}/index.html`), "utf8");
+    warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameA}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A/B 小笺`);
+    warnOrFail(theme, tagHtml.includes(`data-note-slug="${fixtureNoteNameB}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 缺少 A B 小笺（应与 A/B 合并）`);
+    warnOrFail(theme, !tagHtml.includes(`data-note-slug="${fixtureNoteNameC}"`), `[${lang}] /notes/tag/${fixtureNoteTagSlug}/ 不应包含不带该标签的小笺`);
+    warnOrFail(
+      theme,
+      hasAnchor(tagHtml, notesHref, { requireCurrent: true }),
+      `[${lang}] /notes/tag/ 页面默认导航的小笺入口应高亮（aria-current="page"）`,
+    );
+    warnOrFail(
+      theme,
+      !fs.existsSync(path.join(outDir, `${prefix}notes/tag/a/b/index.html`)),
+      `[${lang}] A/B 标签不应生成多级路径 notes/tag/a/b/`,
+    );
+
+    // Notes must not leak into archive, rss, tags, or other non-note HTML.
+    const langArchive = fs.readFileSync(path.join(outDir, `${prefix}archive/index.html`), "utf8");
+    const langTags = fs.readFileSync(path.join(outDir, `${prefix}tags/index.html`), "utf8");
+    const langRss = fs.existsSync(path.join(outDir, `${prefix}rss.xml`))
+      ? fs.readFileSync(path.join(outDir, `${prefix}rss.xml`), "utf8")
+      : "";
+    for (const [label, html] of [
+      [`[${lang}] /archive/`, langArchive],
+      [`[${lang}] /tags/`, langTags],
+      [`[${lang}] /rss.xml`, langRss],
+    ]) {
+      warnOrFail(theme, !html.includes(fixtureNotePhrase), `${label} 不应包含小笺内容（小笺不进归档 / 标签 / RSS）`);
+      warnOrFail(theme, !/\bdata-note-slug=/.test(html), `${label} 不应渲染小笺条目`);
+    }
+    warnOrFail(theme, !langTags.includes("A/B") && !langTags.includes("A B"), `[${lang}] /tags/ 不应收录小笺标签（A/B 或 A B）`);
+    if (prefix === "") {
+      warnOrFail(theme, hasAnchor(rootIndexHtml, notesHref), `[${lang}] 默认导航缺少小笺入口 ${notesHref}`);
+    }
+  }
+  for (const rel of walkHtml(outDir)) {
+    if (/(^|\/)notes\//.test(rel)) continue;
+    const html = fs.readFileSync(path.join(outDir, rel), "utf8");
+    warnOrFail(theme, !html.includes(fixtureNotePhrase), `${rel} 不应包含小笺正文（小笺只出现在 /notes/ 与 /notes/tag/）`);
+    warnOrFail(theme, !/\bdata-note-slug=/.test(html), `${rel} 不应渲染小笺条目`);
+  }
+  // Sitemap must include notes index + tag page.
+  const sitemapFile = path.join(outDir, "sitemap-0.xml");
+  if (fs.existsSync(sitemapFile)) {
+    const sitemap = fs.readFileSync(sitemapFile, "utf8");
+    warnOrFail(theme, sitemap.includes(`${rootBase}notes/`), `sitemap 缺少 ${rootBase}notes/`);
+    warnOrFail(
+      theme,
+      sitemap.includes(`${rootBase}notes/tag/${fixtureNoteTagSlug}/`),
+      `sitemap 缺少 ${rootBase}notes/tag/${fixtureNoteTagSlug}/`,
+    );
   }
   if (theme === "fuwari") {
     warnOrFail(theme, /id="tags"/.test(rootIndexHtml), 'Fuwari 首页缺少独立的 Tags 卡片（id="tags"）');
@@ -979,6 +1204,60 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   if (expectRoot) {
     const canonicalMatch = rootIndexHtml.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/);
     warnOrFail(theme, !!canonicalMatch && canonicalMatch[1].includes(basePath), `子路径构建 canonical 未包含 ${basePath}`);
+  }
+}
+
+function checkNotesEmpty(theme, themeDir, manifest) {
+  const notesDir = path.join(
+    themeDir,
+    String(manifest.content?.notes ?? "src/content/notes").replace(/^\/+/, ""),
+  );
+  const movedTo = path.join(os.tmpdir(), `colophon-check-${theme}-notes-${process.pid}-${Date.now()}`);
+  let moved = false;
+  try {
+    if (fs.existsSync(notesDir)) {
+      fs.renameSync(notesDir, movedTo);
+      moved = true;
+    }
+    runBuild(theme, themeDir, manifest, {
+      SITE_URL: "https://example.github.io",
+      BASE_PATH: "/",
+    });
+    const outDir = path.join(themeDir, manifest.build.output || "dist");
+    const defaultLang = manifest.languages[0] || "zh_CN";
+    const topics = ["", ...manifest.languages.filter((l) => l !== defaultLang).map((l) => `${l}/`)];
+    for (const prefix of topics) {
+      const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+      const file = path.join(outDir, `${prefix}notes/index.html`);
+      warnOrFail(theme, fs.existsSync(file), `[${lang}] 无小笺目录时缺少产物 ${prefix}notes/index.html`);
+      const html = checkHead(theme, file, `[${lang}] 无小笺空状态`, { basePath: "/" });
+      const langKey = String(lang).toLowerCase();
+      const emptyCandidates = langKey.startsWith("zh")
+        ? langKey === "zh_tw" || langKey === "zh_hk"
+          ? ["還沒有小箋", "还没有小笺", "No notes yet"]
+          : ["还没有小笺", "No notes yet"]
+        : langKey === "ko"
+          ? ["노트가 없", "No notes yet"]
+          : ["No notes yet"];
+      warnOrFail(
+        theme,
+        emptyCandidates.some((text) => html.includes(text)),
+        `[${lang}] /notes/ 空状态缺少本地化文案（${emptyCandidates.join(" / ")}）`,
+      );
+      warnOrFail(theme, !/\bdata-note-slug=/.test(html), `[${lang}] /notes/ 空状态不应包含小笺条目（无 starter 注入）`);
+      warnOrFail(theme, !html.includes(fixtureNotePhrase), `[${lang}] /notes/ 空状态不应包含 fixture 内容`);
+      warnOrFail(
+        theme,
+        !fs.existsSync(path.join(outDir, `${prefix}notes/tag`)),
+        `[${lang}] 无小笺时不应生成 notes/tag/ 目录`,
+      );
+    }
+    console.log(`✓ [${theme}] empty-state build (notes directory absent)`);
+  } finally {
+    if (moved) {
+      fs.rmSync(notesDir, { recursive: true, force: true });
+      fs.renameSync(movedTo, notesDir);
+    }
   }
 }
 
@@ -1006,6 +1285,11 @@ async function checkTheme(theme) {
     const siteBackup = fs.existsSync(siteFile) ? fs.readFileSync(siteFile, "utf8") : null;
     const bannerFile = path.join(themeDir, "public", fixtureBannerImage);
     const shareFile = path.join(themeDir, "public", fixtureShareImage);
+    const notesDirPath = path.join(themeDir, "src/content/notes");
+    const baselineNoteDates = countNoteDates(notesDirPath);
+    const noteFileA = path.join(notesDirPath, `${fixtureNoteNameA}.md`);
+    const noteFileB = path.join(notesDirPath, `${fixtureNoteNameB}.md`);
+    const noteFileC = path.join(notesDirPath, `${fixtureNoteNameC}.md`);
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
@@ -1014,6 +1298,10 @@ async function checkTheme(theme) {
     fs.writeFileSync(postFileB, fixtureMarkdownB);
     fs.writeFileSync(projectFile, fixtureProjectMarkdown);
     fs.writeFileSync(projectFileB, fixtureProjectMarkdownB);
+    fs.mkdirSync(notesDirPath, { recursive: true });
+    fs.writeFileSync(noteFileA, fixtureNoteMarkdownA);
+    fs.writeFileSync(noteFileB, fixtureNoteMarkdownB);
+    fs.writeFileSync(noteFileC, fixtureNoteMarkdownC);
     if (profileBackup) {
       const profile = JSON.parse(profileBackup);
       profile.social = Array.isArray(profile.social) ? profile.social : [];
@@ -1054,6 +1342,9 @@ async function checkTheme(theme) {
     expectedCounts = {
       posts: countSourceEntries(path.join(themeDir, "src/content/posts"), true),
       projects: countSourceEntries(path.join(themeDir, "src/content/projects"), true),
+      notes: countSourceEntries(notesDirPath, false),
+      notesSameDay: 2 + (baselineNoteDates.get(fixtureNoteSameDay) ?? 0),
+      notesCrossMonth: 1 + (baselineNoteDates.get(fixtureNoteCrossMonth) ?? 0),
     };
 
     const builds = rootOnly
@@ -1065,13 +1356,17 @@ async function checkTheme(theme) {
     for (const build of builds) {
       runBuild(theme, themeDir, manifest, build.env);
       checkBuilt(theme, themeDir, manifest, build);
-      console.log(`✓ [${theme}] ${build.label} build (${build.basePath}) head / multilingual / markdown / social / timeline / share / pagination`);
+      console.log(`✓ [${theme}] ${build.label} build (${build.basePath}) head / multilingual / markdown / social / timeline / notes / share / pagination`);
     }
+    checkNotesEmpty(theme, themeDir, manifest);
     } finally {
       fs.rmSync(postFile, { force: true });
       fs.rmSync(postFileB, { force: true });
       fs.rmSync(projectFile, { force: true });
       fs.rmSync(projectFileB, { force: true });
+      fs.rmSync(noteFileA, { force: true });
+      fs.rmSync(noteFileB, { force: true });
+      fs.rmSync(noteFileC, { force: true });
       fs.rmSync(bannerFile, { force: true });
       fs.rmSync(shareFile, { force: true });
       if (profileBackup !== null) fs.writeFileSync(profileFile, profileBackup);

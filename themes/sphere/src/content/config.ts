@@ -46,4 +46,15 @@ const spec = defineCollection({
     .passthrough(),
 })
 
-export const collections = { posts, projects, spec }
+/** 小笺：扁平 *.md，frontmatter 为 date（YYYY-MM-DD，字符串或 YAML Date）与 tags */
+const notes = defineCollection({
+  type: "content",
+  schema: z.object({
+    date: z
+      .union([z.string(), z.date()])
+      .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
+    tags: z.array(z.string()).default([]).transform(cleanTags),
+  }),
+})
+
+export const collections = { posts, projects, spec, notes }

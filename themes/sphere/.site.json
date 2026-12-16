@@ -12,7 +12,8 @@
 	"content": {
 		"posts": "src/content/posts",
 		"projects": "src/content/projects",
-		"profile": "src/data/profile.json"
+		"profile": "src/data/profile.json",
+		"notes": "src/content/notes"
 	},
 	"postFields": [
 		"title",
@@ -93,6 +94,11 @@
 			"labelEn": "Projects"
 		},
 		{
+			"path": "/notes/",
+			"label": "小笺",
+			"labelEn": "Notes"
+		},
+		{
 			"path": "/about/",
 			"label": "关于",
 			"labelEn": "About"
@@ -109,7 +115,8 @@
 			"projects.detail",
 			"jsonld",
 			"shareImage",
-			"katex"
+			"katex",
+			"notes"
 		]
 	}
 }

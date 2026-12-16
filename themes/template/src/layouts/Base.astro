@@ -8,6 +8,7 @@ import Analytics from "../_colophon/analytics.astro";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
 import SocialLinks from "../_colophon/SocialLinks.astro";
 import { toHtmlLang } from "../_colophon/head";
+import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
 import { t } from "../i18n";
 import {
   menuLinks,
@@ -43,14 +44,23 @@ const { title, description, shareImage, isArticle, publishedDate, updatedDate, t
 const contentCounts = {
   posts: (await getCollection("posts")).filter((post) => !post.data.draft).length,
   projects: (await getCollection("projects")).length,
+  notes: normalizeNotes(await getCollection("notes")).length,
 };
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const currentPath = Astro.url.pathname;
+const navHref = (path: string) => {
+  const clean = path.trim();
+  if (/^https?:\/\//i.test(clean) || clean.startsWith("mailto:")) return clean;
+  const sub = clean.replace(/^\/+|\/+$/g, "");
+  return noteHref(base, sub);
+};
 const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
 const labels: Record<string, string> = {
   "/": t("home"),
   "/posts/": t("posts"),
   "/archive/": t("archive"),
   "/tags/": t("tags"),
+  "/notes/": t("notes"),
   "/projects/": t("projects"),
   "/about/": t("about"),
 };
@@ -99,9 +109,15 @@ const labels: Record<string, string> = {
         <span>{siteTitle}</span>
       </a>
       <nav aria-label={t("mainNav")}>
-        {menuLinks.map((link) => (
-          <a href={link.path}>{link.title || labels[link.path] || link.path}</a>
-        ))}
+        {menuLinks.map((link) => {
+          const href = navHref(link.path);
+          const active = isNoteNavActive(href, currentPath, base);
+          return (
+            <a href={href} aria-current={active ? "page" : undefined}>
+              {link.title || labels[link.path] || link.path}
+            </a>
+          );
+        })}
       </nav>
     </header>
     <main>
@@ -131,6 +147,9 @@ const labels: Record<string, string> = {
         </a>
         <a data-content-link="projects" href={`${base}archive/#projects`}>
           {t("projects")} <span data-count="projects">{contentCounts.projects}</span>
+        </a>
+        <a data-content-link="notes" href={noteHref(base, "notes/")}>
+          {t("notes")} <span data-count="notes">{contentCounts.notes}</span>
         </a>
       </nav>
     </footer>

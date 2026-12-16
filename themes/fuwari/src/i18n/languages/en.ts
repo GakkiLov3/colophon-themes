@@ -48,4 +48,11 @@ export const en: Translation = {
 	[Key.copyCode]: "Copy code",
 	[Key.copied]: "Copied",
 	[Key.content]: "Content",
+	[Key.notes]: "Notes",
+	[Key.noNotes]: "No notes yet.",
+	[Key.notesCalendar]: "Notes calendar",
+	[Key.notesTimeline]: "Notes timeline",
+	[Key.notesTagged]: "Notes with this tag",
+	[Key.filterByTag]: "Filter by tag",
+	[Key.backToNotes]: "Back to notes",
 };

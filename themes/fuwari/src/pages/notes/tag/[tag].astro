@@ -1,0 +1,126 @@
+---
+import { getCollection } from "astro:content";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { siteConfig } from "../../../config";
+import "../../../_colophon/notes.css";
+import {
+	formatNoteDay,
+	listNoteTags,
+	normalizeNote,
+	normalizeNotes,
+	noteHref,
+	noteTagHref,
+	noteTagRefs,
+	notesWithTagSlug,
+} from "../../../_colophon/notes";
+
+export async function getStaticPaths() {
+	const entries = await getCollection("notes");
+	const notes = normalizeNotes(entries);
+	return listNoteTags(notes).map((tag) => ({
+		params: { tag: tag.slug },
+		props: { slug: tag.slug },
+	}));
+}
+
+const base = import.meta.env.BASE_URL;
+const lang = siteConfig.lang || "zh_CN";
+const { slug } = Astro.props;
+const entries = await getCollection("notes");
+const notes = normalizeNotes(entries);
+const tagInfo = listNoteTags(notes).find((tag) => tag.slug === slug);
+const label = tagInfo?.label ?? slug;
+const tagged = notesWithTagSlug(notes, slug);
+const entryBySlug = new Map<string, (typeof entries)[number]>();
+for (const entry of entries) {
+	const noteSlug = normalizeNote(entry)?.slug ?? String(entry.slug ?? entry.id ?? "").replace(/\.md$/i, "").split("/").pop() ?? "";
+	if (noteSlug) entryBySlug.set(noteSlug, entry);
+}
+const rendered = new Map<string, any>();
+for (const note of tagged) {
+	const entry = entryBySlug.get(note.slug);
+	if (entry) {
+		const { Content } = await entry.render();
+		rendered.set(note.slug, Content);
+	}
+}
+const backHref = noteHref(base, "notes/");
+---
+
+<MainGridLayout title={`#${label} - ${i18n(I18nKey.notes)}`} description={i18n(I18nKey.notesTagged)}>
+	<div class="notes-page-shell flex flex-col gap-4" data-pagefind-ignore>
+		<div class="card-base px-6 md:px-9 py-5">
+			<a class="text-sm hover:text-[var(--primary)] transition-colors" href={backHref}>← {i18n(I18nKey.backToNotes)}</a>
+			<h1 class="text-2xl font-bold mt-3 text-black/90 dark:text-white/90">#{label}</h1>
+			<p class="text-sm opacity-65 mt-1">{i18n(I18nKey.notesTagged)}</p>
+		</div>
+
+		{tagged.length === 0 ? (
+			<div class="card-base px-8 py-6 text-black/60 dark:text-white/60">{i18n(I18nKey.noNotes)}</div>
+		) : (
+			<div class="colophon-notes">
+				<section class="card-base px-6 md:px-9 py-6" data-notes-tag-timeline aria-label={`#${label}`}>
+					<div class="notes-timeline">
+						{tagged.map((note) => {
+							const Content = rendered.get(note.slug);
+							const dayLabel = formatNoteDay(note.date, lang);
+							return (
+								<article class="notes-entry" data-note-slug={note.slug} data-note-day={note.date}>
+									<p class="notes-day-label"><time datetime={note.date}>{dayLabel}</time></p>
+									{Content && (
+										<div class="note-body prose dark:prose-invert prose-base !max-w-none custom-md">
+											<Content />
+										</div>
+									)}
+									{note.tags.length > 0 && (
+										<div class="notes-entry-tags">
+											{noteTagRefs(note.tags).map((tag) => (
+												<a
+													class="notes-tag-link"
+													data-note-tag={tag.slug}
+													href={noteTagHref(base, tag.slug)}
+												>
+													#{tag.tag}
+												</a>
+											))}
+										</div>
+									)}
+								</article>
+							);
+						})}
+					</div>
+				</section>
+			</div>
+		)}
+	</div>
+</MainGridLayout>
+
+<style is:global>
+	.notes-page-shell .notes-entry {
+		background: color-mix(in srgb, var(--card-bg) 92%, var(--page-bg));
+		border-color: var(--line-divider);
+	}
+	.notes-page-shell .notes-tag-link {
+		color: var(--primary);
+		background: color-mix(in oklab, var(--primary) 10%, transparent);
+	}
+	.notes-page-shell .notes-tag-link:hover,
+	.notes-page-shell .notes-tag-link:focus-visible {
+		background: color-mix(in oklab, var(--primary) 18%, transparent);
+	}
+	.notes-page-shell .notes-day-label {
+		margin: 0 0 0.35rem;
+		padding-top: 0;
+	}
+	.notes-page-shell .note-body {
+		margin: 0;
+	}
+	.notes-page-shell .note-body > :first-child {
+		margin-top: 0;
+	}
+	.notes-page-shell .note-body > :last-child {
+		margin-bottom: 0;
+	}
+</style>

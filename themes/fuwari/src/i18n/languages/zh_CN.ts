@@ -48,4 +48,11 @@ export const zh_CN: Translation = {
 	[Key.copyCode]: "复制代码",
 	[Key.copied]: "已复制",
 	[Key.content]: "内容",
+	[Key.notes]: "小笺",
+	[Key.noNotes]: "还没有小笺。",
+	[Key.notesCalendar]: "小笺日历",
+	[Key.notesTimeline]: "小笺时间线",
+	[Key.notesTagged]: "这个标签下的小笺",
+	[Key.filterByTag]: "按标签筛选",
+	[Key.backToNotes]: "返回小笺",
 };

@@ -94,6 +94,10 @@ const defaultLinks: Links = [
     HREF: "/projects/",
   },
   {
+    TEXT: t("notes"),
+    HREF: "/notes/",
+  },
+  {
     TEXT: t("about"),
     HREF: "/about/",
   },

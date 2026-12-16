@@ -48,4 +48,11 @@ export const ko: Translation = {
 	[Key.copyCode]: "코드 복사",
 	[Key.copied]: "복사됨",
 	[Key.content]: "콘텐츠",
+	[Key.notes]: "노트",
+	[Key.noNotes]: "아직 노트가 없습니다.",
+	[Key.notesCalendar]: "노트 달력",
+	[Key.notesTimeline]: "노트 타임라인",
+	[Key.notesTagged]: "이 태그가 붙은 노트",
+	[Key.filterByTag]: "태그로 필터",
+	[Key.backToNotes]: "노트로 돌아가기",
 };

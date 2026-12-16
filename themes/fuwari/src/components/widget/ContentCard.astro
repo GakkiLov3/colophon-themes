@@ -2,12 +2,14 @@
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { getContentCounts } from "../../utils/content-utils";
+import { noteHref } from "../../_colophon/notes";
 import { url } from "../../utils/url-utils";
 import WidgetLayout from "./WidgetLayout.astro";
 
-const { posts, projects } = await getContentCounts();
+const { posts, projects, notes } = await getContentCounts();
 const postsUrl = url("/archive/#posts");
 const projectsUrl = url("/archive/#projects");
+const notesUrl = noteHref(import.meta.env.BASE_URL, "notes/");
 
 interface Props {
 	class?: string;
@@ -28,6 +30,11 @@ const style = Astro.props.style;
            class="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
             <span>{i18n(I18nKey.projects)}</span>
             <span data-count="projects" class="font-mono opacity-70">{projects}</span>
+        </a>
+        <a data-content-link="notes" href={notesUrl}
+           class="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
+            <span>{i18n(I18nKey.notes)}</span>
+            <span data-count="notes" class="font-mono opacity-70">{notes}</span>
         </a>
     </div>
 </WidgetLayout>

@@ -64,6 +64,13 @@ export const CORE_DICT: Record<string, DictionaryEntry> = {
   copyCode: ["复制代码", "Copy code"],
   copied: ["已复制", "Copied"],
   content: ["内容", "Content"],
+  notes: ["小笺", "Notes"],
+  noNotes: ["还没有小笺。", "No notes yet."],
+  notesCalendar: ["小笺日历", "Notes calendar"],
+  notesTimeline: ["小笺时间线", "Notes timeline"],
+  notesTagged: ["这个标签下的小笺", "Notes with this tag"],
+  filterByTag: ["按标签筛选", "Filter by tag"],
+  backToNotes: ["返回小笺", "Back to notes"],
 };
 
 export interface I18nOptions<K extends string = string> {

@@ -48,4 +48,11 @@ export const zh_TW: Translation = {
 	[Key.copyCode]: "複製程式碼",
 	[Key.copied]: "已複製",
 	[Key.content]: "內容",
+	[Key.notes]: "小箋",
+	[Key.noNotes]: "還沒有小箋。",
+	[Key.notesCalendar]: "小箋日曆",
+	[Key.notesTimeline]: "小箋時間線",
+	[Key.notesTagged]: "這個標籤下的小箋",
+	[Key.filterByTag]: "按標籤篩選",
+	[Key.backToNotes]: "返回小箋",
 };

@@ -107,6 +107,7 @@ const defaultMenu: { path: string; title: string }[] = [
 	{ path: "/posts/", title: t("posts") },
 	{ path: "/archive/", title: t("archive") },
 	{ path: "/projects/", title: t("projects") },
+	{ path: "/notes/", title: t("notes") },
 	{ path: "/about/", title: t("about") },
 ];
 

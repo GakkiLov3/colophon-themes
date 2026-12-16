@@ -3,6 +3,7 @@ import { getCollection } from "astro:content"
 import { t } from "../i18n"
 import { SITE, siteBuildLang, siteDefaultLanguage, siteIdentity, siteLanguages } from "@consts"
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro"
+import { normalizeNotes, noteHref } from "../_colophon/notes"
 import SocialLinks from "../_colophon/SocialLinks.astro"
 import profile from "../data/profile.json"
 import Container from "@components/Container.astro"
@@ -11,6 +12,7 @@ const year = new Date().getFullYear()
 const contentCounts = {
   posts: (await getCollection("posts")).filter((post) => !post.data.draft).length,
   projects: (await getCollection("projects")).filter((project) => !project.data.draft).length,
+  notes: normalizeNotes(await getCollection("notes")).length,
 }
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
 ---
@@ -42,6 +44,9 @@ const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL :
           </a>
           <a data-content-link="projects" class="underline-offset-2 hover:underline" href={`${base}archive/#projects`}>
             {t("projects")} <span data-count="projects" class="font-mono tabular-nums opacity-70">{contentCounts.projects}</span>
+          </a>
+          <a data-content-link="notes" class="underline-offset-2 hover:underline" href={noteHref(base, "notes/")}>
+            {t("notes")} <span data-count="notes" class="font-mono tabular-nums opacity-70">{contentCounts.notes}</span>
           </a>
         </div>
       </Container>

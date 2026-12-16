@@ -41,6 +41,7 @@ const isActive = (href: string) => {
             LINKS.map((LINK) => (
               <a
                 href={LINK.HREF}
+                aria-current={isActive(LINK.HREF) ? "page" : undefined}
                 class={cn(
                   "h-8 rounded-full px-3 text-current",
                   "flex items-center justify-center",

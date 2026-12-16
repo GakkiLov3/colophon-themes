@@ -40,4 +40,18 @@ const spec = defineCollection({
   schema: z.object({}).passthrough(),
 });
 
-export const collections = { posts, projects, spec };
+/** 小笺：date（YYYY-MM-DD，接受字符串或 YAML Date）+ tags；没有标题、摘要、封面 */
+const notes = defineCollection({
+  loader: glob({ base: "./src/content/notes", pattern: "**/*.md" }),
+  schema: z.object({
+    date: z
+      .union([z.string(), z.date()])
+      .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
+    tags: z
+      .array(z.string())
+      .default([])
+      .transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
+  }),
+});
+
+export const collections = { posts, projects, spec, notes };
