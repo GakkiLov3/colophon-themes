@@ -18,8 +18,15 @@ import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badg
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { rehypeImgMeta } from "./src/_colophon/images.ts";
-import { colophonRemarkPlugin, colophonTaskCheckboxRehype } from "./src/_colophon/markdown.ts";
-const taskLabels = /^zh/i.test(String(siteConfig.lang)) ? { done: "已完成任务", todo: "未完成任务" } : { done: "Completed task", todo: "Incomplete task" };
+import {
+	colophonRemarkPlugin,
+	colophonTaskCheckboxRehype,
+	colophonTaskLabels,
+	colophonVideoTitle,
+} from "./src/_colophon/markdown.ts";
+const taskLabels = colophonTaskLabels(String(siteConfig.lang));
+const videoTitle = colophonVideoTitle(String(siteConfig.lang));
+import { colophonKatexWoff2Plugin } from "./src/_colophon/katex.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
 // https://astro.build/config
@@ -107,7 +114,7 @@ export default defineConfig({
 			remarkReadingTime,
 			remarkExcerpt,
 			remarkDirective,
-			colophonRemarkPlugin,
+			[colophonRemarkPlugin, { videoTitle }],
 			remarkSectionize,
 		],
 		rehypePlugins: [
@@ -141,6 +148,7 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		plugins: [colophonKatexWoff2Plugin()],
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {

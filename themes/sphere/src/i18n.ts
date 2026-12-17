@@ -3,11 +3,33 @@
  * 通用地板键在 _colophon/i18n.ts，这里只补 Sphere 自己的界面文案。
  */
 import siteOptions from "./data/site.json"
-import { createI18n, resolveBuildLang } from "./_colophon/i18n"
+import { createI18n, normalizeLangKey, resolveBuildLang } from "./_colophon/i18n"
 
 const raw = resolveBuildLang(String((siteOptions as { lang?: string }).lang ?? "zh_CN"))
 
+export const siteLanguage = raw
 export const isZh = raw.toLowerCase().startsWith("zh")
+
+/** 将 zh_CN / en / ko 等站点语言规整为 Intl 可用的 BCP 47 标签。 */
+export function toIntlLocale(lang: string = siteLanguage): string {
+  const key = normalizeLangKey(lang || "en")
+  const [language = "en", region] = key.split("_")
+  if (language === "zh") return `zh-${region ? region.toUpperCase() : "CN"}`
+  if (region) return `${language}-${region.toUpperCase()}`
+  if (language === "en") return "en-US"
+  if (language === "ko") return "ko-KR"
+  if (language === "ja") return "ja-JP"
+  return language
+}
+
+/** 阅读时长文案；中文 / 韩文 / 日文 / 其余语言各自本地化。 */
+export function formatReadingMinutes(minutes: number, lang: string = siteLanguage): string {
+  const key = normalizeLangKey(lang)
+  if (key.startsWith("zh")) return `约 ${minutes} 分钟阅读`
+  if (key.startsWith("ko")) return `${minutes}분 읽기`
+  if (key.startsWith("ja")) return `約 ${minutes} 分で読めます`
+  return `${minutes} min read`
+}
 
 const dict = {
   home: ["首页", "Home"],

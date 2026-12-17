@@ -1,5 +1,9 @@
 ---
 import "@/styles/blocks/search.css";
+import { siteBuildLang } from "@/site.config";
+import { toHtmlLang } from "../_colophon/head";
+
+const pagefindLang = toHtmlLang(siteBuildLang);
 ---
 
 <script>
@@ -13,6 +17,7 @@ import "@/styles/blocks/search.css";
 </script>
 
 <pagefind-config
+	lang={pagefindLang}
 	baseUrl={`${import.meta.env.BASE_URL}`}
 	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}></pagefind-config>
 <pagefind-modal-trigger id="search" class="ms-auto" hide-shortcut compact></pagefind-modal-trigger>

@@ -1,28 +1,33 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { isZh } from "../i18n"
+import { formatReadingMinutes, siteLanguage, toIntlLocale } from "../i18n"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatDate(date: Date) {
-  return Intl.DateTimeFormat(isZh ? "zh-CN" : "en-US", {
+export function formatDate(date: Date, lang: string = siteLanguage) {
+  const options: Intl.DateTimeFormatOptions = {
     month: "short",
     day: "2-digit",
     year: "numeric",
-  }).format(date)
+  }
+  try {
+    return new Intl.DateTimeFormat(toIntlLocale(lang), options).format(date)
+  } catch {
+    return new Intl.DateTimeFormat("en-US", options).format(date)
+  }
 }
 
-export function readingTime(html: string) {
+export function readingTime(html: string, lang: string = siteLanguage) {
   const textOnly = html.replace(/<[^>]+>/g, "").trim()
-  const cjkChars = (textOnly.match(/[\u4e00-\u9fff]/g) ?? []).length
+  const cjkChars = (textOnly.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) ?? []).length
   const nonCjkWords = textOnly
-    .replace(/[\u4e00-\u9fff]/g, " ")
+    .replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, " ")
     .split(/\s+/)
     .filter(Boolean).length
   const minutes = Math.max(1, Math.round(cjkChars / 350 + nonCjkWords / 200))
-  return isZh ? `约 ${minutes} 分钟阅读` : `${minutes} min read`
+  return formatReadingMinutes(minutes, lang)
 }
 
 export function tagToSlug(tag: string): string {

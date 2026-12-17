@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import { t } from "@/i18n";
 import type { WebmentionsChildren } from "@/types";
 
 interface Props {
@@ -20,7 +21,7 @@ const comments = mentions.filter(
 	!!comments.length && (
 		<div>
 			<p class="text-accent-2 mb-0">
-				<strong>{comments.length}</strong> Mention{comments.length > 1 ? "s" : ""}
+				<strong>{comments.length}</strong> {t(comments.length > 1 ? "webmentionsMentionsMany" : "webmentionsMentionsOne")}
 			</p>
 			<ul class="divide-global-text/20 mt-0 divide-y ps-0" role="list">
 				{comments.map((mention) => (
@@ -58,14 +59,13 @@ const comments = mentions.filter(
 									{mention.author?.name}
 								</p>
 								<a
-									aria-labelledby="cmt-source"
 									class="u-url not-prose hover:text-link"
 									href={mention.url}
 									rel="noreferrer"
 									target="_blank"
 								>
-									<span class="hidden" id="cmt-source">
-										Visit the source of this webmention
+									<span class="sr-only">
+										{t("webmentionsSource")}
 									</span>
 									<Icon
 										aria-hidden="true"

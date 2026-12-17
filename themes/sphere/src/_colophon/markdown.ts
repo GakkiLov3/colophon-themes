@@ -14,6 +14,36 @@ type AnyNode = Record<string, any>;
 const ADMONITION_TYPES = new Set(["note", "tip", "important", "warning", "caution"]);
 let cardSeq = 0;
 
+interface MarkdownLabels {
+  videoTitle: string;
+}
+
+const DEFAULT_LABELS: MarkdownLabels = { videoTitle: "Embedded video" };
+
+function markdownLabels(options: { videoTitle?: string } = {}): MarkdownLabels {
+  const title = String(options.videoTitle ?? "").trim();
+  return title ? { videoTitle: title } : DEFAULT_LABELS;
+}
+
+/** 共享 iframe 标题与 GFM 任务复选框标签，跟随站点构建语言。 */
+export function colophonVideoTitle(lang: string): string {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) return "嵌入影片";
+  if (key.startsWith("zh")) return "嵌入视频";
+  if (key.startsWith("ko")) return "임베드된 동영상";
+  if (key.startsWith("ja")) return "埋め込み動画";
+  return DEFAULT_LABELS.videoTitle;
+}
+
+export function colophonTaskLabels(lang: string): { done: string; todo: string } {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) return { done: "已完成任務", todo: "未完成任務" };
+  if (key.startsWith("zh")) return { done: "已完成任务", todo: "未完成任务" };
+  if (key.startsWith("ko")) return { done: "완료된 작업", todo: "완료되지 않은 작업" };
+  if (key.startsWith("ja")) return { done: "完了したタスク", todo: "未完了のタスク" };
+  return { done: "Completed task", todo: "Incomplete task" };
+}
+
 function element(tagName: string, properties: Record<string, unknown>, children: unknown[] = []): AnyNode {
   return {
     type: "paragraph",
@@ -105,7 +135,7 @@ export function resolveVideo(src: string): { provider: "youtube" | "bilibili"; e
   return null;
 }
 
-function videoNode(src: string): AnyNode {
+function videoNode(src: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode {
   const raw = String(src || "").trim();
   const resolved = resolveVideo(raw);
   if (!resolved) {
@@ -121,7 +151,7 @@ function videoNode(src: string): AnyNode {
   return element("div", { className: ["colophon-video"], "data-video-provider": resolved.provider }, [
     element("iframe", {
       src: resolved.embedUrl,
-      title: "Embedded video",
+      title: labels.videoTitle,
       loading: "lazy",
       allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
       allowFullscreen: true,
@@ -206,7 +236,7 @@ function splitSpoilersInText(value: string): AnyNode[] | null {
   return out;
 }
 
-function mapInlineChildren(nodes: AnyNode[]): AnyNode[] {
+function mapInlineChildren(nodes: AnyNode[], labels: MarkdownLabels = DEFAULT_LABELS): AnyNode[] {
   const out: AnyNode[] = [];
   for (const node of nodes) {
     if (!node || typeof node !== "object") continue;
@@ -215,7 +245,7 @@ function mapInlineChildren(nodes: AnyNode[]): AnyNode[] {
       continue;
     }
     if (node.type === "leafDirective") {
-      out.push(leafFromDirective(node));
+      out.push(leafFromDirective(node, labels));
       continue;
     }
     if (node.type === "text" && typeof node.value === "string") {
@@ -235,7 +265,7 @@ function mapInlineChildren(nodes: AnyNode[]): AnyNode[] {
       node.type !== "script" &&
       node.type !== "style"
     ) {
-      node.children = mapInlineChildren(node.children);
+      node.children = mapInlineChildren(node.children, labels);
     }
     out.push(node);
   }
@@ -259,14 +289,14 @@ function asideFromDirective(node: AnyNode): AnyNode {
   return admonitionNode(type, title, children);
 }
 
-function leafFromDirective(node: AnyNode): AnyNode {
+function leafFromDirective(node: AnyNode, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode {
   const name = String(node?.name || "").toLowerCase();
   const attrs = (node.attributes || {}) as Record<string, string>;
   if (name === "github") {
     return githubCardNode(attrs.repo ?? attrs.user ?? "");
   }
   if (name === "video") {
-    return videoNode(attrs.src ?? attrs.url ?? "");
+    return videoNode(attrs.src ?? attrs.url ?? "", labels);
   }
   return element("span", {}, [textNode(`::${name}{...}`)]);
 }
@@ -278,7 +308,7 @@ function textDirectiveNode(node: AnyNode): AnyNode {
   return element("span", {}, children.length > 0 ? children : [textNode(`:${name}`)]);
 }
 
-function inlineAdmonitionFromRaw(raw: string): AnyNode | null {
+function inlineAdmonitionFromRaw(raw: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode | null {
   const match = raw.match(/^:::(note|tip|important|warning|caution)\b([^\n]*)\r?\n([\s\S]*?)\r?\n:::$/i);
   if (!match) return null;
   let title = (match[2] ?? "").trim();
@@ -286,7 +316,7 @@ function inlineAdmonitionFromRaw(raw: string): AnyNode | null {
   const body = (match[3] ?? "")
     .split(/\r?\n\s*\r?\n/)
     .filter(Boolean)
-    .map((part) => ({ type: "paragraph", children: mapInlineChildren([textNode(part)]) }));
+    .map((part) => ({ type: "paragraph", children: mapInlineChildren([textNode(part)], labels) }));
   return admonitionNode(match[1]!.toLowerCase(), title, body);
 }
 
@@ -347,7 +377,7 @@ function admonitionFromParagraphNode(node: AnyNode): AnyNode | null {
   return admonitionNode(match[1]!.toLowerCase(), title, contentChildren);
 }
 
-function transformRemarkTree(tree: AnyNode): void {
+function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LABELS): void {
   const processBlockChildren = (nodes: AnyNode[]): AnyNode[] => {
     const out: AnyNode[] = [];
     let i = 0;
@@ -368,7 +398,7 @@ function transformRemarkTree(tree: AnyNode): void {
         continue;
       }
       if (node.type === "leafDirective") {
-        out.push(leafFromDirective(node));
+        out.push(leafFromDirective(node, labels));
         i += 1;
         continue;
       }
@@ -395,23 +425,23 @@ function transformRemarkTree(tree: AnyNode): void {
             matched = true;
             const chunk = raw.slice(last, m.index).trim();
             if (chunk) {
-              const admonition = inlineAdmonitionFromRaw(chunk);
+              const admonition = inlineAdmonitionFromRaw(chunk, labels);
               if (admonition) out.push(admonition);
               else {
-                const mapped = mapInlineChildren([textNode(chunk)]);
+                const mapped = mapInlineChildren([textNode(chunk)], labels);
                 out.push({ type: "paragraph", children: mapped });
               }
             }
             const attrs = parseAttributes(m[2] ?? "");
-            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
             last = m.index + m[0].length;
           }
           if (matched) {
             const tail = raw.slice(last).trim();
             if (tail) {
-              const admonition = inlineAdmonitionFromRaw(tail);
+              const admonition = inlineAdmonitionFromRaw(tail, labels);
               if (admonition) out.push(admonition);
-              else out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)]) });
+              else out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)], labels) });
             }
             i += 1;
             continue;
@@ -423,7 +453,7 @@ function transformRemarkTree(tree: AnyNode): void {
           for (const line of lines) {
             const m = line.match(/^::(github|video)\{([\s\S]*)\}$/)!;
             const attrs = parseAttributes(m[2] ?? "");
-            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
           }
           i += 1;
           continue;
@@ -431,12 +461,12 @@ function transformRemarkTree(tree: AnyNode): void {
         const leaf = raw.match(/^::(github|video)\{([\s\S]*)\}$/);
         if (leaf) {
           const attrs = parseAttributes(leaf[2] ?? "");
-          out.push(leaf[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? ""));
+          out.push(leaf[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
           i += 1;
           continue;
         }
         // Single-paragraph container directive: :::note\nbody\n:::
-        const inlineAdmonition = inlineAdmonitionFromRaw(raw);
+        const inlineAdmonition = inlineAdmonitionFromRaw(raw, labels);
         if (inlineAdmonition) {
           out.push(inlineAdmonition);
           i += 1;
@@ -494,7 +524,7 @@ function transformRemarkTree(tree: AnyNode): void {
       }
       if (Array.isArray(node.children)) {
         if (node.type === "paragraph" || node.type === "heading" || node.type === "tableCell" || node.type === "listItem") {
-          node.children = mapInlineChildren(node.children);
+          node.children = mapInlineChildren(node.children, labels);
         } else if (node.type !== "code" && node.type !== "inlineCode" && node.type !== "html") {
           node.children = processBlockChildren(node.children);
         }
@@ -516,9 +546,10 @@ function demoteMarkdownH1(node: AnyNode): void {
   }
 }
 
-export function colophonRemarkPlugin() {
+export function colophonRemarkPlugin(options: { videoTitle?: string } = {}) {
+  const labels = markdownLabels(options);
   return (tree: AnyNode): void => {
-    transformRemarkTree(tree);
+    transformRemarkTree(tree, labels);
     demoteMarkdownH1(tree);
   };
 }
@@ -527,7 +558,8 @@ export function colophonRemarkPlugin() {
 /* Satteri plugin definitions (Astro 7 / Cactus)                       */
 /* ------------------------------------------------------------------ */
 
-export function satteriColophonMdastPlugins(): Array<{ name: string; [key: string]: unknown }> {
+export function satteriColophonMdastPlugins(options: { videoTitle?: string } = {}): Array<{ name: string; [key: string]: unknown }> {
+  const labels = markdownLabels(options);
   return [
     {
       name: "colophon-text-directive",
@@ -545,7 +577,7 @@ export function satteriColophonMdastPlugins(): Array<{ name: string; [key: strin
         return element("span", {}, children.length > 0 ? children : [textNode(`:${name}`)]);
       },
       leafDirective(node: AnyNode) {
-        return leafFromDirective(node);
+        return leafFromDirective(node, labels);
       },
       containerDirective(node: AnyNode) {
         if (directiveType(node)) return asideFromDirective(node);

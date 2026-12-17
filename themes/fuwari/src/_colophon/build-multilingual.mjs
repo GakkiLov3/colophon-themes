@@ -137,8 +137,103 @@ for (const target of targets) {
   await build(target.code, target.dir, target.base);
 }
 
+/**
+ * 非默认语言会把整套 Astro 产物再构建一遍；_astro 里的字体/JS/CSS 大多数与默认语言逐字节相同。
+ * 将这些资源去重到站点根 dist/_astro，并把该语言 HTML/CSS/JS 里的资源地址改回站点根，
+ * 避免每种语言各复制一份（多语言站点体积不再随语言数线性膨胀）。
+ */
+function dedupeLanguageAssets(langDir, langBase) {
+  const rootAssets = path.join(outDir, "_astro");
+  const langAssets = path.join(langDir, "_astro");
+  if (!fs.existsSync(langAssets)) return;
+
+  const langPrefix = langBase.replace(/\/?$/, "/") + "_astro/";
+  const rootPrefix = `${basePath.replace(/\/?$/, "")}/_astro/`;
+  const textAssetExts = new Set([".css", ".js", ".mjs", ".json", ".xml"]);
+  const rewrite = (text) => {
+    if (!langPrefix || langPrefix === rootPrefix) return text;
+    return text.split(langPrefix).join(rootPrefix);
+  };
+
+  const listFiles = (dir, base = dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...listFiles(full, base));
+      else out.push(path.relative(base, full).split(path.sep).join("/"));
+    }
+    return out;
+  };
+
+  const moved = [];
+  const kept = [];
+  for (const rel of listFiles(langAssets)) {
+    const src = path.join(langAssets, rel);
+    const dest = path.join(rootAssets, rel);
+    const isTextAsset = textAssetExts.has(path.extname(rel));
+    const raw = isTextAsset ? fs.readFileSync(src, "utf8") : null;
+    const data = raw !== null ? Buffer.from(rewrite(raw)) : fs.readFileSync(src);
+    const exists = fs.existsSync(dest) && fs.statSync(dest).isFile();
+    if (exists && data.equals(fs.readFileSync(dest))) {
+      fs.rmSync(src);
+      moved.push(rel);
+    } else if (!exists) {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, data);
+      fs.rmSync(src);
+      moved.push(rel);
+    } else {
+      if (raw !== null) fs.writeFileSync(src, data);
+      kept.push(rel);
+    }
+  }
+
+  const allMoved = kept.length === 0 && moved.length > 0;
+  const replacements = allMoved
+    ? [[langPrefix, rootPrefix]]
+    : moved.map((rel) => [`${langPrefix}${rel}`, `${rootPrefix}${rel}`]);
+  if (replacements.length === 0) return;
+
+  const exts = new Set([".html", ".css", ".js", ".mjs", ".json", ".xml"]);
+  const patch = (file) => {
+    const text = fs.readFileSync(file, "utf8");
+    let next = text;
+    for (const [from, to] of replacements) {
+      if (!from || from === to) continue;
+      next = next.split(from).join(to);
+      const fromNoLead = from.replace(/^\//, "");
+      const toNoLead = to.replace(/^\//, "");
+      if (fromNoLead !== from) next = next.split(fromNoLead).join(toNoLead);
+    }
+    if (next !== text) fs.writeFileSync(file, next);
+  };
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (full === langAssets) continue;
+        walk(full);
+      } else if (exts.has(path.extname(entry.name))) {
+        patch(full);
+      }
+    }
+  };
+  walk(langDir);
+
+  const prune = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const full = path.join(dir, entry.name);
+      prune(full);
+      if (fs.readdirSync(full).length === 0) fs.rmdirSync(full);
+    }
+  };
+  if (moved.length > 0) prune(langAssets);
+  if (fs.existsSync(langAssets) && fs.readdirSync(langAssets).length === 0) fs.rmdirSync(langAssets);
+}
 for (const target of targets) {
   if (target.code === defaultLanguage) continue;
+  dedupeLanguageAssets(target.dir, target.base);
   const dest = path.join(outDir, target.code);
   fs.rmSync(dest, { recursive: true, force: true });
   fs.cpSync(target.dir, dest, { recursive: true });

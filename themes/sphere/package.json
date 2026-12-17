@@ -8,7 +8,7 @@
     "start": "astro dev",
     "build": "node src/_colophon/build-multilingual.mjs",
     "preview": "astro preview",
-    "preview:network": "astro dev --host",
+    "preview:network": "astro preview --host",
     "astro": "astro",
     "lint": "astro check"
   },

@@ -9,7 +9,12 @@ import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { satteriImgMetaPlugin } from "./src/_colophon/images";
-import { satteriColophonMdastPlugins } from "./src/_colophon/markdown";
+import { colophonKatexWoff2Plugin } from "./src/_colophon/katex";
+import {
+	colophonTaskLabels,
+	colophonVideoTitle,
+	satteriColophonMdastPlugins,
+} from "./src/_colophon/markdown";
 import { robotsPolicy } from "./src/_colophon/robots";
 import {
 	satteriAutolinkHeadingsPlugin,
@@ -21,6 +26,9 @@ import {
 	satteriUnwrapImagesPlugin,
 } from "./src/plugins/satteri";
 import { expressiveCodeOptions, siteBuildLang, siteConfig, siteFeatures } from "./src/site.config";
+
+const taskLabels = colophonTaskLabels(siteBuildLang);
+const videoTitle = colophonVideoTitle(siteBuildLang);
 
 // https://astro.build/config
 export default defineConfig({
@@ -80,7 +88,7 @@ export default defineConfig({
 			mdastPlugins: [
 				satteriUnwrapImagesPlugin(),
 				satteriReadingTimePlugin(),
-				...satteriColophonMdastPlugins(),
+				...satteriColophonMdastPlugins({ videoTitle }),
 			],
 			hastPlugins: [
 				...(siteFeatures.katex ? [satteriKatexPlugin()] : []),
@@ -89,16 +97,12 @@ export default defineConfig({
 				satteriFootnoteLabelPlugin(),
 				satteriExternalLinksPlugin(),
 				satteriImgMetaPlugin(),
-				satteriTaskCheckboxPlugin(
-					/^zh/i.test(siteBuildLang)
-						? { done: "已完成任务", todo: "未完成任务" }
-						: { done: "Completed task", todo: "Incomplete task" },
-				),
+				satteriTaskCheckboxPlugin(taskLabels),
 			],
 		}),
 	},
 	vite: {
-		plugins: [tailwind(), rawFonts([".ttf", ".woff"])],
+		plugins: [colophonKatexWoff2Plugin(), tailwind(), rawFonts([".ttf", ".woff"])],
 	},
 	env: {
 		schema: {
