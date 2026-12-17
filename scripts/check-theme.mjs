@@ -1141,6 +1141,48 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   const ytIframe =
     fixtureHtml.match(/<iframe\b[^>]*src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"[^>]*>/)?.[0] ?? "";
   warnOrFail(theme, !!ytIframe && /loading="lazy"/.test(ytIframe), "::video YouTube iframe 缺少 loading=lazy");
+  const expectedVideoTitle = /^zh[_-]tw|^zh[_-]hk/i.test(defaultLang)
+    ? "嵌入影片"
+    : /^zh/i.test(defaultLang)
+      ? "嵌入视频"
+      : /^ko/i.test(defaultLang)
+        ? "임베드된 동영상"
+        : "Embedded video";
+  const videoTitle = ytIframe.match(/\btitle="([^"]*)"/)?.[1] ?? "";
+  warnOrFail(
+    theme,
+    videoTitle === expectedVideoTitle,
+    `::video iframe title 未按语言本地化（期望 ${expectedVideoTitle}，实际 ${videoTitle || "(缺失)"}）`,
+  );
+  const taskExpected = /^zh[_-]tw|^zh[_-]hk/i.test(defaultLang)
+    ? "未完成任務"
+    : /^zh/i.test(defaultLang)
+      ? "未完成任务"
+      : /^ko/i.test(defaultLang)
+        ? "완료되지 않은 작업"
+        : "Incomplete task";
+  warnOrFail(
+    theme,
+    taskBoxes.length >= 2 && taskBoxes.some((tag) => tag.includes(`aria-label="${taskExpected}"`)),
+    `GFM 任务复选框 aria-label 未按语言本地化（期望 ${taskExpected}）`,
+  );
+  const rootAstroDir = path.join(outDir, "_astro");
+  if (fs.existsSync(rootAstroDir)) {
+    const bundledFonts = relList(rootAstroDir).filter((rel) => /\.(woff|ttf)$/i.test(rel));
+    warnOrFail(
+      theme,
+      bundledFonts.length === 0,
+      `构建仍打包 woff/ttf 字体回退：${bundledFonts.slice(0, 5).join(", ")}`,
+    );
+  }
+  for (const prefix of topics) {
+    if (!prefix) continue;
+    warnOrFail(
+      theme,
+      !fs.existsSync(path.join(outDir, `${prefix}_astro`)),
+      `[${prefix.replace(/\/$/, "")}] 非默认语言仍复制整套 _astro 资源`,
+    );
+  }
   const biliIframe =
     fixtureHtml.match(
       /<iframe\b[^>]*src="https:\/\/player\.bilibili\.com\/player\.html\?bvid=BV1xx411c7mD[^"]*"[^>]*>/,
