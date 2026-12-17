@@ -10,6 +10,7 @@
  * plus social entries (always restored in finally), builds the theme at both
  * the site root and under /demo/, and checks the built HTML/CSS/RSS/robots.
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -1141,30 +1142,38 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   const ytIframe =
     fixtureHtml.match(/<iframe\b[^>]*src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"[^>]*>/)?.[0] ?? "";
   warnOrFail(theme, !!ytIframe && /loading="lazy"/.test(ytIframe), "::video YouTube iframe 缺少 loading=lazy");
-  const expectedVideoTitle = /^zh[_-]tw|^zh[_-]hk/i.test(defaultLang)
+  const langKey = defaultLang.toLowerCase();
+  const expectedVideoTitle = /^zh[_-]tw|^zh[_-]hk/.test(langKey)
     ? "嵌入影片"
-    : /^zh/i.test(defaultLang)
+    : /^zh/.test(langKey)
       ? "嵌入视频"
-      : /^ko/i.test(defaultLang)
+      : /^ko/.test(langKey)
         ? "임베드된 동영상"
-        : "Embedded video";
+        : /^ja/.test(langKey)
+          ? "埋め込み動画"
+          : "Embedded video";
+  const taskLabels = /^zh[_-]tw|^zh[_-]hk/.test(langKey)
+    ? ["已完成任務", "未完成任務"]
+    : /^zh/.test(langKey)
+      ? ["已完成任务", "未完成任务"]
+      : /^ko/.test(langKey)
+        ? ["완료된 작업", "완료되지 않은 작업"]
+        : /^ja/.test(langKey)
+          ? ["完了したタスク", "未完了のタスク"]
+          : ["Completed task", "Incomplete task"];
   const videoTitle = ytIframe.match(/\btitle="([^"]*)"/)?.[1] ?? "";
   warnOrFail(
     theme,
     videoTitle === expectedVideoTitle,
     `::video iframe title 未按语言本地化（期望 ${expectedVideoTitle}，实际 ${videoTitle || "(缺失)"}）`,
   );
-  const taskExpected = /^zh[_-]tw|^zh[_-]hk/i.test(defaultLang)
-    ? "未完成任務"
-    : /^zh/i.test(defaultLang)
-      ? "未完成任务"
-      : /^ko/i.test(defaultLang)
-        ? "완료되지 않은 작업"
-        : "Incomplete task";
+  const taskCheckboxTags = taskBoxes.filter((tag) => /\bcolophon-task-checkbox\b/.test(tag));
   warnOrFail(
     theme,
-    taskBoxes.length >= 2 && taskBoxes.some((tag) => tag.includes(`aria-label="${taskExpected}"`)),
-    `GFM 任务复选框 aria-label 未按语言本地化（期望 ${taskExpected}）`,
+    taskCheckboxTags.length >= 2 &&
+      taskCheckboxTags.length === taskBoxes.length &&
+      taskCheckboxTags.every((tag) => taskLabels.some((label) => tag.includes(`aria-label="${label}"`))),
+    `GFM 任务复选框 aria-label 未按语言本地化（期望每个都是 ${taskLabels.join(" / ")}）`,
   );
   const rootAstroDir = path.join(outDir, "_astro");
   if (fs.existsSync(rootAstroDir)) {
@@ -1174,6 +1183,25 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       bundledFonts.length === 0,
       `构建仍打包 woff/ttf 字体回退：${bundledFonts.slice(0, 5).join(", ")}`,
     );
+    // 归一化后的内容必须按 SHA-256 唯一：不同 hash 文件名的同内容副本说明跨语言去重没做完。
+    const byHash = new Map();
+    for (const rel of relList(rootAstroDir)) {
+      const full = path.join(rootAstroDir, rel);
+      if (!fs.statSync(full).isFile()) continue;
+      const digest = createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+      const group = byHash.get(digest) ?? [];
+      group.push(rel);
+      byHash.set(digest, group);
+    }
+    const duplicateGroups = [...byHash.values()].filter((group) => group.length > 1);
+    warnOrFail(
+      theme,
+      duplicateGroups.length === 0,
+      `根 _astro 仍有同内容不同文件名的重复资源：${duplicateGroups
+        .slice(0, 3)
+        .map((group) => group.join(" = "))
+        .join("；")}`,
+    );
   }
   for (const prefix of topics) {
     if (!prefix) continue;
@@ -1181,6 +1209,57 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       theme,
       !fs.existsSync(path.join(outDir, `${prefix}_astro`)),
       `[${prefix.replace(/\/$/, "")}] 非默认语言仍复制整套 _astro 资源`,
+    );
+  }
+  // 运行时资源地址：Vite preload-helper 若仍拼接语言 base，动态 modulepreload 会 404。
+  const builtJsOutsidePagefind = relList(outDir)
+    .filter((rel) => rel.endsWith(".js") && !rel.includes("pagefind/"))
+    .map((rel) => ({
+      rel,
+      text: fs.readFileSync(path.join(outDir, rel), "utf8"),
+    }));
+  for (const prefix of topics) {
+    if (!prefix) continue;
+    const langId = prefix.replace(/\/$/, "");
+    const langBase = `${rootBasePath}${langId}/`;
+    const escapedLangBase = langBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const runtimeHelper = new RegExp(
+      `function\\s*\\(\\s*([A-Za-z_$][\\w$]*)\\s*\\)\\s*\\{\\s*return\\s*["'\`]${escapedLangBase}["'\`]\\s*\\+\\s*\\1\\b`,
+    );
+    const offending = builtJsOutsidePagefind.find(({ text }) => runtimeHelper.test(text));
+    warnOrFail(
+      theme,
+      !offending,
+      `[${langId}] 运行时资源前缀仍拼接 ${langBase}（${offending?.rel ?? "?"}），动态 modulepreload/import 会 404`,
+    );
+    // 非默认语言 HTML 里的静态 modulepreload / script 目标也必须真实存在。
+    for (const entry of fs.readdirSync(path.join(outDir, prefix), { withFileTypes: true, recursive: true })) {
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      const html = fs.readFileSync(path.join(entry.parentPath ?? "", entry.name), "utf8");
+      for (const tag of html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/gi)) {
+        const href = tag[0].match(/\bhref="([^"]+)"/i)?.[1] ?? "";
+        if (!href.startsWith(rootBasePath)) continue;
+        const relPath = href.slice(rootBasePath.length);
+        warnOrFail(
+          theme,
+          fs.existsSync(path.join(outDir, relPath)),
+          `[${langId}] modulepreload 目标不存在：${href}`,
+        );
+      }
+    }
+  }
+  // JS 的 __vite__mapDeps / 动态 import 里的 _astro/文件名 字面量必须全部存在于根 _astro。
+  if (fs.existsSync(rootAstroDir)) {
+    const missingAstroRefs = new Set();
+    for (const { text } of builtJsOutsidePagefind) {
+      for (const match of text.matchAll(/["'`]_astro\/([A-Za-z0-9._-]+)["'`]/g)) {
+        if (!fs.existsSync(path.join(rootAstroDir, match[1]))) missingAstroRefs.add(match[1]);
+      }
+    }
+    warnOrFail(
+      theme,
+      missingAstroRefs.size === 0,
+      `JS 引用的 _astro 资源不存在：${[...missingAstroRefs].slice(0, 5).join(", ")}`,
     );
   }
   const biliIframe =
