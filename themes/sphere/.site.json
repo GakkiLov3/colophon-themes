@@ -79,16 +79,6 @@
 			"labelEn": "Posts"
 		},
 		{
-			"path": "/archive/",
-			"label": "归档",
-			"labelEn": "Archive"
-		},
-		{
-			"path": "/tags/",
-			"label": "标签",
-			"labelEn": "Tags"
-		},
-		{
 			"path": "/projects/",
 			"label": "作品",
 			"labelEn": "Projects"
@@ -99,9 +89,19 @@
 			"labelEn": "Notes"
 		},
 		{
+			"path": "/archive/",
+			"label": "归档",
+			"labelEn": "Archive"
+		},
+		{
 			"path": "/about/",
 			"label": "关于",
 			"labelEn": "About"
+		},
+		{
+			"path": "/tags/",
+			"label": "标签",
+			"labelEn": "Tags"
 		}
 	],
 	"capabilities": {

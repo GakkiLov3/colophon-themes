@@ -68,9 +68,4 @@ export const zh_TW: Translation = {
 	[Key.searchPanel]: "搜尋面板",
 	[Key.resetToDefault]: "恢復預設",
 	[Key.viewSource]: "查看圖片出處",
-	[Key.all]: "全部",
-	[Key.clearFilter]: "清除篩選",
-	[Key.tagFilter]: "標籤",
-	[Key.noTagResults]: "沒有符合這個標籤的內容。",
-	[Key.archiveFilter]: "歸檔篩選",
 };

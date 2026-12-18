@@ -166,10 +166,10 @@ const labels: Record<string, string> = {
       <ColophonCredit />
       <nav data-content-card aria-label={t("content")} class="content-card">
         <span class="content-card-title">{t("content")}</span>
-        <a data-content-link="posts" href={`${base}archive/#posts`}>
+        <a data-content-link="posts" href={base}>
           {t("posts")} <span data-count="posts">{contentCounts.posts}</span>
         </a>
-        <a data-content-link="projects" href={`${base}archive/#projects`}>
+        <a data-content-link="projects" href={`${base}projects/`}>
           {t("projects")} <span data-count="projects">{contentCounts.projects}</span>
         </a>
         <a data-content-link="notes" href={noteHref(base, "notes/")}>

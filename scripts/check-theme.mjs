@@ -34,6 +34,7 @@ const fixtureTitleKo = "콜로폰 체크 픽스처 KO 번역";
 const fixtureProjectTitleKo = "콜로폰 체크 프로젝트 현재 KO";
 const fixtureFallbackPostMark = "中文主语言回退正文";
 const fixtureFallbackProjectMark = "中文作品回退正文";
+const fixtureAboutEn = "COLOPHON_CHECK_ABOUT_EN";
 const fixtureBannerImage = "zz-colophon-banner.png";
 const fixtureShareImage = "zz-colophon-share.png";
 const fixturePngBase64 =
@@ -1059,6 +1060,12 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     ["404.html", "404 页面"],
   ];
 
+  const aboutSrc = fs.readFileSync(path.join(themeDir, "src/content/spec/about.md"), "utf8");
+  const aboutPhrase = aboutSrc
+    .replace(/^---[\s\S]*?---\s*/, "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/[`*_>#-]/g, "").trim())
+    .find((l) => l.length >= 6) || "";
   let rootIndexHtml = "";
   for (const prefix of topics) {
     const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
@@ -1093,14 +1100,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       const skipTarget = skipAnchor?.match(/href="#([^"]+)"/i)?.[1] ?? "";
       warnOrFail(theme, !!skipTarget && new RegExp(`\\bid="${skipTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(html), `[${lang}] ${prefix}${rel}: 缺少跳到主内容 skip link 或目标 #id`);
       if (rel === "index.html" && !prefix) rootIndexHtml = html;
-      if (rel === "about/index.html" && !prefix) {
-        const aboutSrc = fs.readFileSync(path.join(themeDir, "src/content/spec/about.md"), "utf8");
-        const phrase = aboutSrc
-          .replace(/^---[\s\S]*?---\s*/, "")
-          .split(/\r?\n/)
-          .map((l) => l.replace(/[`*_>#-]/g, "").trim())
-          .find((l) => l.length >= 6) || "";
-        warnOrFail(theme, !!phrase && html.includes(phrase), `关于页没有渲染 src/content/spec/about.md（找不到「${phrase}」）`);
+      if (rel === "about/index.html") {
+        if (lang === "en") {
+          warnOrFail(theme, html.includes(fixtureAboutEn), `[en] 关于页没有渲染 src/content/spec/about.en.md 英文译文`);
+          warnOrFail(theme, !html.includes(aboutPhrase), `[en] 关于页不应在已有英文译文时继续显示主语言正文`);
+        } else {
+          warnOrFail(theme, !!aboutPhrase && html.includes(aboutPhrase), `[${lang}] 关于页没有渲染 src/content/spec/about.md（找不到「${aboutPhrase}」）`);
+        }
       }
       if (prefix) {
         warnOrFail(theme, html.includes("data-colophon-language-switcher"), `[${lang}] 页脚缺少语言切换器`);
@@ -1479,18 +1485,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
 
   // Archive timeline contains posts + projects, anchors, ordering and localized periods.
   const archiveHtml = fs.readFileSync(path.join(outDir, "archive/index.html"), "utf8");
-  warnOrFail(theme, /\bdata-archive-filter\b/.test(archiveHtml), "归档页缺少筛选器 data-archive-filter");
-  warnOrFail(
-    theme,
-    /data-archive-filter-link="posts"/.test(archiveHtml) && /data-archive-filter-link="projects"/.test(archiveHtml),
-    "归档页筛选器缺少 #posts / #projects 链接",
-  );
-  warnOrFail(
-    theme,
-    /\bdata-tag-item\b/.test(archiveHtml) && /data-tags="[^"]*check/.test(archiveHtml),
-    "归档页条目缺少 data-tag-item / data-tags 标签筛选数据",
-  );
-  warnOrFail(theme, /data-tags="[^"]*project-check/.test(archiveHtml), "归档作品条目缺少主条目 tags（project-check），项目标签无法被 ?tag= 筛选");
+  warnOrFail(theme, !/\bdata-archive-filter\b/.test(archiveHtml), "归档页是纯归档，不应再渲染筛选器 data-archive-filter");
+  warnOrFail(theme, !/\bdata-tag-item\b/.test(archiveHtml), "归档页是纯归档，不应再带 data-tag-item 筛选钩子");
   warnOrFail(theme, /data-timeline="posts"/.test(archiveHtml), "归档页缺少文章时间线");
   warnOrFail(theme, /data-timeline="projects"/.test(archiveHtml), "归档页缺少作品时间线");
   warnOrFail(theme, /\bid="posts"/.test(archiveHtml), "归档页缺少 #posts 锚点");
@@ -1796,7 +1792,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
         `${label}: 内容卡片 data-count="${key}" 应为 ${expected}，实际 ${actual ?? "(缺失)"}`,
       );
       const link = extractDataLink(html, key);
-      const expectedLink = key === "notes" ? `${expectedBase}notes/` : `${expectedBase}archive/#${key}`;
+      const expectedLink = key === "posts" ? expectedBase : `${expectedBase}${key}/`;
       warnOrFail(
         theme,
         link === expectedLink,
@@ -2112,6 +2108,7 @@ async function checkTheme(theme) {
     const manifest = staticChecks(theme, themeDir);
     console.log(`✓ [${theme}] static contract + shared kit sync + i18n coverage`);
 
+    const aboutFileEn = path.join(themeDir, "src/content/spec", "about.en.md");
     const postFile = path.join(themeDir, "src/content/posts", `${fixtureName}.md`);
     const postFileB = path.join(themeDir, "src/content/posts", `${fixtureNameB}.md`);
     const projectFile = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.md`);
@@ -2178,10 +2175,11 @@ ${fixtureNotePhrase}_C
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
-    for (const file of [postFile, postFileB, projectFile, projectFileB, postFileEn, projectFileEn, postFileKo, projectFileKo, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
+    for (const file of [aboutFileEn, postFile, postFileB, projectFile, projectFileB, postFileEn, projectFileEn, postFileKo, projectFileKo, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
       if (fs.existsSync(file)) fail(theme, `fixture 文件名与主题已有文件冲突：${path.relative(themeDir, file)}`);
     }
     try {
+    fs.writeFileSync(aboutFileEn, `---\nlang: en\ntranslationOf: about\n---\n${fixtureAboutEn}\n`);
     fs.writeFileSync(postFile, fixtureMarkdown);
     fs.writeFileSync(postFileB, fixtureMarkdownB);
     fs.writeFileSync(projectFile, fixtureProjectMarkdown);
@@ -2255,6 +2253,7 @@ ${fixtureNotePhrase}_C
     }
     checkNotesEmpty(theme, themeDir, manifest);
     } finally {
+      fs.rmSync(aboutFileEn, { force: true });
       fs.rmSync(postFile, { force: true });
       fs.rmSync(postFileB, { force: true });
       fs.rmSync(projectFile, { force: true });

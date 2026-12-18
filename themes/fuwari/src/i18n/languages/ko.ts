@@ -68,9 +68,4 @@ export const ko: Translation = {
 	[Key.searchPanel]: "검색 패널",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.viewSource]: "이미지 출처 보기",
-	[Key.all]: "전체",
-	[Key.clearFilter]: "필터 지우기",
-	[Key.tagFilter]: "태그",
-	[Key.noTagResults]: "이 태그와 일치하는 항목이 없습니다.",
-	[Key.archiveFilter]: "아카이브 필터",
 };

@@ -5,13 +5,11 @@ import { i18n } from "@i18n/translation";
 import { getSortedPostsList } from "../utils/content-utils";
 import { getCollection } from "astro:content";
 import { url, getProjectUrlBySlug } from "@utils/url-utils";
-import ArchiveFilter from "../_colophon/ArchiveFilter.astro";
 import { formatProjectPeriod } from "../_colophon/i18n";
 import { siteConfig } from "../config";
 import { localizeEntries } from "../_colophon/localized-content";
 
 const posts = await getSortedPostsList();
-const postTags = (post: (typeof posts)[number]): string[] => (Array.isArray(post.data.tags) ? post.data.tags : []);
 const projectStart = (value: unknown): string => {
 	const clean = String(value ?? "").trim();
 	return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
@@ -49,27 +47,17 @@ const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"
 	<div class="card-base px-8 py-5 mb-4">
 		<h1 class="text-2xl font-bold text-black/90 dark:text-white/90">{i18n(I18nKey.archive)}</h1>
 	</div>
-	<ArchiveFilter
-		base={url("/archive/")}
-		allLabel={i18n(I18nKey.all)}
-		postsLabel={i18n(I18nKey.posts)}
-		projectsLabel={i18n(I18nKey.projects)}
-		clearLabel={i18n(I18nKey.clearFilter)}
-		tagLabel={i18n(I18nKey.tagFilter)}
-		emptyLabel={i18n(I18nKey.noTagResults)}
-		ariaLabel={i18n(I18nKey.archiveFilter)}
-	/>
 	<section id="posts" data-timeline="posts" class="card-base px-8 py-5 mb-4">
 		<h2 class="text-lg font-bold mb-4 text-black/90 dark:text-white/90">{i18n(I18nKey.recentPosts)}</h2>
 		{years.length === 0 ? (
 			<p class="text-black/60 dark:text-white/60">{i18n(I18nKey.noPosts)}</p>
 		) : (
 			years.map(([year, list]) => (
-				<div class="mb-5 last:mb-0" data-archive-group>
+				<div class="mb-5 last:mb-0">
 					<h3 class="text-base font-semibold mb-2 text-black/80 dark:text-white/80">{year}</h3>
 					<ul class="space-y-2">
 						{list.map((post) => (
-							<li class="flex gap-3 text-sm" data-tag-item data-tags={JSON.stringify(postTags(post))}>
+							<li class="flex gap-3 text-sm">
 								<span class="opacity-55 font-mono">{dateFmt.format(new Date(post.data.published))}</span>
 								<a class="hover:text-[var(--primary)] transition-colors" href={url(`/posts/${post.slug}/`)}>{post.data.title}</a>
 							</li>
@@ -88,7 +76,7 @@ const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"
 				{projects.map((project) => {
 					const period = formatProjectPeriod(project.data.start, project.data.end, siteConfig.lang);
 					return (
-						<li data-project-period={period} data-project-order={String(project.data.order ?? 0)} data-tag-item data-tags={JSON.stringify((project.data as { tags?: string[] }).tags ?? [])} class="flex gap-3 text-sm">
+						<li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex gap-3 text-sm">
 							<span class="opacity-55 font-mono">{period || `#${project.data.order ?? 0}`}</span>
 							<a class="hover:text-[var(--primary)] transition-colors" href={getProjectUrlBySlug(project.slug)}>{project.data.title}</a>
 						</li>

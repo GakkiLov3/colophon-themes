@@ -47,6 +47,8 @@ const spec = defineCollection({
   schema: z
     .object({
       title: z.string().optional(),
+      lang: z.string().optional(),
+      translationOf: z.string().optional(),
     })
     .passthrough(),
 })

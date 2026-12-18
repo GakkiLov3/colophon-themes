@@ -1,11 +1,13 @@
 ---
-import { getEntry, render } from "astro:content";
+import { getCollection, render } from "astro:content";
+import { findLocalizedEntry } from "../../_colophon/localized-content";
+import { siteBuildLang } from "../../site";
 import Base from "../../layouts/Base.astro";
 import SocialLinks from "../../_colophon/SocialLinks.astro";
 import { profileData } from "../../site";
 import { t } from "../../i18n";
 
-const aboutEntry = await getEntry("spec", "about");
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
 const rendered = aboutEntry ? await render(aboutEntry) : null;
 const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
 ---

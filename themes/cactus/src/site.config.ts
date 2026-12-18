@@ -110,9 +110,9 @@ export const siteConfig: SiteConfig = {
 const defaultMenu: { path: string; title: string }[] = [
 	{ path: "/", title: t("home") },
 	{ path: "/posts/", title: t("posts") },
-	{ path: "/archive/", title: t("archive") },
 	{ path: "/projects/", title: t("projects") },
 	{ path: "/notes/", title: t("notes") },
+	{ path: "/archive/", title: t("archive") },
 	{ path: "/about/", title: t("about") },
 ];
 

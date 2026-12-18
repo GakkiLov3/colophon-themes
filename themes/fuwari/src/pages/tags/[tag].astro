@@ -1,0 +1,66 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { localizeEntries } from "../../_colophon/localized-content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { siteConfig } from "../../config";
+import { tagToSlug } from "@utils/url-utils";
+import PostCard from "../../components/PostCard.astro";
+import { getPostUrlBySlug } from "@utils/url-utils";
+
+export const getStaticPaths = (async () => {
+	const entries = await getCollection("posts", ({ data }) =>
+		import.meta.env.PROD ? data.draft !== true : true,
+	);
+	const slugs = new Set<string>();
+	for (const post of localizeEntries(entries, siteConfig.lang)) {
+		for (const tag of post.data.tags ?? []) {
+			if (tag.trim()) slugs.add(tagToSlug(tag));
+		}
+	}
+	return [...slugs].map((tag) => ({ params: { tag } }));
+}) satisfies GetStaticPaths;
+
+const slug = Astro.params.tag ?? "";
+const entries = localizeEntries(
+	await getCollection("posts", ({ data }) => (import.meta.env.PROD ? data.draft !== true : true)),
+	siteConfig.lang,
+)
+	.filter((post) => (post.data.tags ?? []).some((tag) => tag.trim() && tagToSlug(tag) === slug))
+	.sort((a, b) => new Date(b.data.published).getTime() - new Date(a.data.published).getTime());
+const displayTag =
+	entries
+		.flatMap((post) => post.data.tags ?? [])
+		.find((tag) => tag.trim() && tagToSlug(tag) === slug) ?? slug;
+const pageTitle = `#${displayTag.trim()}`;
+---
+
+<MainGridLayout title={pageTitle} description={`${i18n(I18nKey.tags)} · ${pageTitle}`}>
+	<div class="flex flex-col gap-4">
+		<div class="card-base px-8 py-5">
+			<h1 class="text-2xl font-bold text-black/90 dark:text-white/90">{pageTitle}</h1>
+		</div>
+		{entries.length === 0 ? (
+			<div class="card-base p-6 text-neutral-500 dark:text-neutral-400">{i18n(I18nKey.noPosts)}</div>
+		) : (
+			entries.map((entry, index) => (
+				<PostCard
+					entry={entry}
+					title={entry.data.title}
+					tags={entry.data.tags}
+					category={entry.data.category}
+					published={entry.data.published}
+					updated={entry.data.updated}
+					url={getPostUrlBySlug(entry.slug)}
+					image={entry.data.cover}
+					description={entry.data.description}
+					draft={entry.data.draft}
+					class:list="onload-animation"
+					style={`animation-delay: calc(var(--content-delay) + ${index * 50}ms);`}
+				/>
+			))
+		)}
+	</div>
+</MainGridLayout>

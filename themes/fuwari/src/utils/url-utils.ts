@@ -20,9 +20,19 @@ export function getProjectUrlBySlug(slug: string): string {
 	return url(`/projects/${slug}/`);
 }
 
+export function tagToSlug(tag: string): string {
+	const normalized = tag
+		.trim()
+		.normalize("NFC")
+		.toLowerCase()
+		.replace(/[^\p{L}\p{N}]+/gu, "-")
+		.replace(/^-+|-+$/g, "");
+	return normalized || "tag";
+}
+
 export function getTagUrl(tag: string): string {
-	if (!tag) return url("/archive/");
-	return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
+	if (!tag || !tag.trim()) return url("/tags/");
+	return url(`/tags/${encodeURIComponent(tagToSlug(tag))}/`);
 }
 
 export function getCategoryUrl(category: string | null): string {

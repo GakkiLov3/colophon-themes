@@ -1,12 +1,13 @@
 ---
-import { getEntry, render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
-import { profileConfig } from "../config";
+import { profileConfig, siteConfig } from "../config";
+import { findLocalizedEntry } from "../_colophon/localized-content";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
-const aboutPost = await getEntry("spec", "about");
+const aboutPost = findLocalizedEntry(await getCollection("spec"), "about", siteConfig.lang);
 const rendered = aboutPost ? await render(aboutPost) : null;
 const Content = aboutPost && aboutPost.body && aboutPost.body.trim() ? rendered?.Content : undefined;
 ---

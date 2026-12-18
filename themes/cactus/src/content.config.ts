@@ -86,6 +86,8 @@ const spec = defineCollection({
 	loader: glob({ base: "./src/content/spec", pattern: "**/*.{md,mdx}" }),
 	schema: z.looseObject({
 		title: titleSchema.optional(),
+		lang: z.string().optional(),
+		translationOf: z.string().optional(),
 	}),
 });
 

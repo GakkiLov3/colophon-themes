@@ -68,9 +68,4 @@ export const en: Translation = {
 	[Key.searchPanel]: "Search panel",
 	[Key.resetToDefault]: "Reset to default",
 	[Key.viewSource]: "View image source",
-	[Key.all]: "All",
-	[Key.clearFilter]: "Clear filter",
-	[Key.tagFilter]: "Tag",
-	[Key.noTagResults]: "Nothing matches this tag.",
-	[Key.archiveFilter]: "Archive filter",
 };

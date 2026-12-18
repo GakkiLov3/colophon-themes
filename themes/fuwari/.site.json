@@ -110,8 +110,8 @@
 	"routes": [
 		{
 			"path": "/",
-			"label": "首页",
-			"labelEn": "Home"
+			"label": "文章",
+			"labelEn": "Posts"
 		},
 		{
 			"path": "/archive/",

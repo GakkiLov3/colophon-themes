@@ -59,7 +59,10 @@ const projectsCollection = defineCollection({
 });
 
 const specCollection = defineCollection({
-	schema: z.object({}),
+	schema: z.object({
+		lang: z.string().optional().default(""),
+		translationOf: z.string().optional().default(""),
+	}),
 });
 
 /** 小笺：只允许扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，支持字符串或 YAML Date），没有 tags */

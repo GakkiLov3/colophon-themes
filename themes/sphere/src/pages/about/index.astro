@@ -1,12 +1,13 @@
 ---
-import { getEntry } from "astro:content"
+import { getCollection } from "astro:content"
+import { findLocalizedEntry } from "@/_colophon/localized-content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
-import { ABOUT } from "@consts"
+import { ABOUT, siteBuildLang } from "@consts"
 import profile from "../../data/profile.json"
 
-const aboutEntry = await getEntry("spec", "about")
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang)
 const rendered = aboutEntry ? await aboutEntry.render() : null
 const hasBody = Boolean(aboutEntry?.body?.trim())
 const Content = hasBody ? rendered?.Content : undefined

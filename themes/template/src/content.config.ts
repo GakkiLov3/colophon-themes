@@ -46,7 +46,10 @@ const projects = defineCollection({
 
 const spec = defineCollection({
   loader: glob({ base: "./src/content/spec", pattern: "**/*.md" }),
-  schema: z.object({}).passthrough(),
+  schema: z.object({
+    lang: z.string().optional(),
+    translationOf: z.string().optional(),
+  }).passthrough(),
 });
 
 /** 小笺：date（YYYY-MM-DD，接受字符串或 YAML Date）；没有标题、摘要、封面、标签 */

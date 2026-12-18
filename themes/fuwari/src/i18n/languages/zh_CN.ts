@@ -68,9 +68,4 @@ export const zh_CN: Translation = {
 	[Key.searchPanel]: "搜索面板",
 	[Key.resetToDefault]: "恢复默认",
 	[Key.viewSource]: "查看图片出处",
-	[Key.all]: "全部",
-	[Key.clearFilter]: "清除筛选",
-	[Key.tagFilter]: "标签",
-	[Key.noTagResults]: "没有符合这个标签的内容。",
-	[Key.archiveFilter]: "归档筛选",
 };
