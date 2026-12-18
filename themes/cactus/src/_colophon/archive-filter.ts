@@ -42,6 +42,9 @@ export function initArchiveFilter(root: ParentNode = document): void {
     { key: "projects", el: projects },
   ];
 
+  const timelineOf = (item: HTMLElement): "posts" | "projects" =>
+    item.closest('[data-timeline="projects"]') ? "projects" : "posts";
+
   const apply = (): void => {
     const hash = location.hash === "#projects" ? "projects" : location.hash === "#posts" ? "posts" : "";
     const tag = (new URLSearchParams(location.search).get("tag") ?? "").trim();
@@ -62,7 +65,8 @@ export function initArchiveFilter(root: ParentNode = document): void {
     if (wantTag) {
       let any = false;
       for (const item of items) {
-        const match = parseTags(item.dataset.tags).includes(wantTag);
+        const inScope = !hash || timelineOf(item) === hash;
+        const match = inScope && parseTags(item.dataset.tags).includes(wantTag);
         setHidden(item, !match);
         if (match) any = true;
       }

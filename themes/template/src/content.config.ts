@@ -32,6 +32,10 @@ const projects = defineCollection({
     cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
     link: z.string().default("").transform((value) => (isSafeLink(value) ? value.trim() : "")),
     description: z.string().default(""),
+    tags: z
+      .array(z.string())
+      .default([])
+      .transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
     order: z.number().default(0),
     start: projectMonth,
     end: projectMonth,

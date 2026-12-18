@@ -65,6 +65,7 @@ const projects = defineCollection({
 			.default("")
 			.transform((value) => (isSafeLink(value) ? value.trim() : "")),
 		description: z.string().optional().default(""),
+		tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
 		order: z.number().default(0),
 		start: projectMonth,
 		end: projectMonth,

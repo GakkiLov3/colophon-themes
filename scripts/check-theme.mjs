@@ -30,6 +30,8 @@ const fixtureProjectTitle = "Colophon Check Project Present";
 const fixtureProjectTitleB = "Colophon Check Project Finished";
 const fixtureTitleEn = "Colophon Check Fixture EN Translation";
 const fixtureProjectTitleEn = "Colophon Check Project Present EN";
+const fixtureTitleKo = "콜로폰 체크 픽스처 KO 번역";
+const fixtureProjectTitleKo = "콜로폰 체크 프로젝트 현재 KO";
 const fixtureFallbackPostMark = "中文主语言回退正文";
 const fixtureFallbackProjectMark = "中文作品回退正文";
 const fixtureBannerImage = "zz-colophon-banner.png";
@@ -59,6 +61,8 @@ title: ${fixtureProjectTitle}
 cover: "//evil.example/cover.png"
 link: '/\\evil.example/'
 description: ${fixturePhrase} project present
+tags:
+  - project-check
 order: 99
 start: "2025-03"
 end: present
@@ -86,6 +90,8 @@ title: ${fixtureProjectTitleB}
 cover: ""
 link: "https://example.com/colophon-check-project"
 description: ${fixturePhrase} project finished
+tags:
+  - project-check
 order: 98
 start: "2024-01"
 end: "2024-06"
@@ -177,6 +183,48 @@ Inline math: $a^2 + b^2 = c^2$.
 
 :::note
 ${fixturePhrase}_EN_PROJECT_ADMONITION
+:::
+`;
+
+const fixtureMarkdownKo = `---
+title: ${fixtureTitleKo}
+published: 2026-01-01
+description: ${fixturePhrase} KO translation description
+tags:
+  - wrong-translation-tag
+cover: "/uploads/wrong-translation-cover.png"
+lang: ko
+translationOf: ${fixtureName}
+---
+${fixturePhrase}_KO_BODY 문단 with **${fixturePhrase}_KO_BOLD** and [${fixturePhrase}_KO_LINK](https://example.com/${fixturePhrase}_KO_LINK).
+
+![${fixturePhrase}_KO_IMAGE](/demo/uploads/colophon-base-check.png)
+
+:::note
+${fixturePhrase}_KO_ADMONITION
+:::
+`;
+const fixtureProjectMarkdownKo = `---
+title: ${fixtureProjectTitleKo}
+cover: "/uploads/wrong-translation-project-cover.png"
+link: "/wrong-translation-link"
+description: ${fixturePhrase} KO project translation description
+order: 999
+start: "2020-01"
+end: present
+lang: ko
+translationOf: ${fixtureProjectName}
+---
+## ${fixturePhrase}_KO_PROJECT_SECTION
+
+${fixturePhrase}_KO_PROJECT_BODY 문단 with **${fixturePhrase}_KO_PROJECT_BOLD**.
+
+Inline math: $a^2 + b^2 = c^2$.
+
+![${fixturePhrase}_KO_PROJECT_IMAGE](/uploads/colophon-project-check.png)
+
+:::note
+${fixturePhrase}_KO_PROJECT_ADMONITION
 :::
 `;
 
@@ -1442,6 +1490,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     /\bdata-tag-item\b/.test(archiveHtml) && /data-tags="[^"]*check/.test(archiveHtml),
     "归档页条目缺少 data-tag-item / data-tags 标签筛选数据",
   );
+  warnOrFail(theme, /data-tags="[^"]*project-check/.test(archiveHtml), "归档作品条目缺少主条目 tags（project-check），项目标签无法被 ?tag= 筛选");
   warnOrFail(theme, /data-timeline="posts"/.test(archiveHtml), "归档页缺少文章时间线");
   warnOrFail(theme, /data-timeline="projects"/.test(archiveHtml), "归档页缺少作品时间线");
   warnOrFail(theme, /\bid="posts"/.test(archiveHtml), "归档页缺少 #posts 锚点");
@@ -1549,7 +1598,16 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
           `${fixturePhrase}_EN_PROJECT_ADMONITION`,
           "colophon-admonition",
         ]
-      : [
+      : lang === "ko"
+        ? [
+            fixtureProjectTitleKo,
+            `${fixturePhrase}_KO_PROJECT_SECTION`,
+            `${fixturePhrase}_KO_PROJECT_BODY`,
+            `<strong>${fixturePhrase}_KO_PROJECT_BOLD</strong>`,
+            `${fixturePhrase}_KO_PROJECT_ADMONITION`,
+            "colophon-admonition",
+          ]
+        : [
           `${fixturePhrase}_PROJECT_SECTION`,
           `${fixturePhrase}_PROJECT_BODY`,
           `<strong>${fixturePhrase}_PROJECT_BOLD</strong>`,
@@ -1619,6 +1677,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   for (const prefix of topics) {
     const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
     const isEn = lang === "en";
+    const isKo = lang === "ko";
     const expectedBase = `${rootBase}${prefix}`;
     const postHtml = fs.readFileSync(path.join(outDir, `${prefix}posts/${fixtureName}/index.html`), "utf8");
     const projectHtml = fs.readFileSync(
@@ -1654,11 +1713,41 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       );
       warnOrFail(theme, postListHtml.includes(fixtureProjectTitleEn), "[en] /projects/ 列表应显示英文作品标题");
       warnOrFail(theme, !postListHtml.includes(`${fixturePhrase}_PROJECT_SECTION`), "[en] /projects/ 列表不应渲染主语言项目正文");
+    } else if (isKo) {
+      for (const needle of [fixtureTitleKo, `${fixturePhrase}_KO_BODY`, `${fixturePhrase}_KO_BOLD`, `${fixturePhrase}_KO_ADMONITION`, "colophon-admonition"]) {
+        warnOrFail(theme, postHtml.includes(needle), `[ko] 文章译文未按构建语言渲染：缺少 ${needle}`);
+      }
+      warnOrFail(theme, postHtml.includes("uploads/colophon-base-check.png"), "[ko] 文章译文正文图片未渲染");
+      warnOrFail(theme, !postHtml.includes(`${fixturePhrase}_ADMONITION`), "[ko] 构建韩文页时文章详情仍输出主语言正文");
+      warnOrFail(
+        theme,
+        !postHtml.includes("wrong-translation-tag") && !postHtml.includes("wrong-translation-cover.png"),
+        "[ko] 文章译文的 tags / cover 不应覆盖主条目共享字段",
+      );
+      for (const needle of [fixtureProjectTitleKo, `${fixturePhrase}_KO_PROJECT_SECTION`, `${fixturePhrase}_KO_PROJECT_BODY`, `${fixturePhrase}_KO_PROJECT_ADMONITION`]) {
+        warnOrFail(theme, projectHtml.includes(needle), `[ko] 作品译文未按构建语言渲染：缺少 ${needle}`);
+      }
+      warnOrFail(
+        theme,
+        projectHtml.includes(expectedProjectPeriod("2025-03", "present", "ko")),
+        `[ko] 作品译文详情应保留主条目时段 ${expectedProjectPeriod("2025-03", "present", "ko")}`,
+      );
+      warnOrFail(
+        theme,
+        !projectHtml.includes("wrong-translation-project-cover.png") &&
+          !projectHtml.includes("wrong-translation-link") &&
+          !projectHtml.includes(`${fixturePhrase}_PROJECT_SECTION`),
+        "[ko] 作品译文的 cover / link / 正文应使用译文与主条目共享字段，不应回退到主语言正文",
+      );
+      warnOrFail(theme, postListHtml.includes(fixtureProjectTitleKo), "[ko] /projects/ 列表应显示韩文作品标题");
+      warnOrFail(theme, !postListHtml.includes(`${fixturePhrase}_PROJECT_SECTION`), "[ko] /projects/ 列表不应渲染主语言项目正文");
     } else {
       warnOrFail(theme, postHtml.includes(`${fixturePhrase}_ADMONITION`), `[${lang}] 非英文页应使用主语言文章正文`);
       warnOrFail(theme, !postHtml.includes(`${fixturePhrase}_EN_BODY`), `[${lang}] 非英文页不应输出英文译文正文`);
+      warnOrFail(theme, !postHtml.includes(`${fixturePhrase}_KO_BODY`), `[${lang}] 非英文页不应输出韩文译文正文`);
       warnOrFail(theme, projectHtml.includes(`${fixturePhrase}_PROJECT_SECTION`), `[${lang}] 非英文页应使用主语言作品正文`);
       warnOrFail(theme, !projectHtml.includes(`${fixturePhrase}_EN_PROJECT_BODY`), `[${lang}] 非英文页不应输出英文译文正文`);
+      warnOrFail(theme, !projectHtml.includes(`${fixturePhrase}_KO_PROJECT_BODY`), `[${lang}] 非英文页不应输出韩文译文正文`);
       warnOrFail(theme, postListHtml.includes(fixtureProjectTitle), `[${lang}] /projects/ 列表应显示主语言作品标题`);
     }
     // Fallback: fixture B has no translation -> even the English shell shows primary content.
@@ -1675,19 +1764,21 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     }
     // Archive/list localize titles while keeping primary slug links.
     const arcHtml = fs.readFileSync(path.join(outDir, `${prefix}archive/index.html`), "utf8");
-    const expectedPostTitle = isEn ? fixtureTitleEn : "Colophon Check Fixture";
-    const expectedProjectTitle = isEn ? fixtureProjectTitleEn : fixtureProjectTitle;
+    const expectedPostTitle = isEn ? fixtureTitleEn : isKo ? fixtureTitleKo : "Colophon Check Fixture";
+    const expectedProjectTitle = isEn ? fixtureProjectTitleEn : isKo ? fixtureProjectTitleKo : fixtureProjectTitle;
     warnOrFail(theme, arcHtml.includes(expectedPostTitle), `[${lang}] 归档时间线未显示当前语言文章标题`);
     warnOrFail(theme, arcHtml.includes(expectedProjectTitle), `[${lang}] 归档时间线未显示当前语言作品标题`);
     warnOrFail(theme, arcHtml.includes(`data-project-period="${expectedProjectPeriod("2025-03", "present", lang)}"`), `[${lang}] 归档作品时段应来自主条目`);
     const rssFile = path.join(outDir, `${prefix}rss.xml`);
     if (fs.existsSync(rssFile)) {
       const rss = fs.readFileSync(rssFile, "utf8");
-      warnOrFail(theme, rss.includes(isEn ? fixtureTitleEn : "Colophon Check Fixture"), `[${lang}] RSS 未使用当前语言标题`);
-      warnOrFail(theme, !rss.includes(`${fixtureName}.en`), `[${lang}] RSS 不应包含译文文件路径`);
+      warnOrFail(theme, rss.includes(expectedPostTitle), `[${lang}] RSS 未使用当前语言标题`);
+      warnOrFail(theme, !rss.includes(`${fixtureName}.en`) && !rss.includes(`${fixtureName}.ko`), `[${lang}] RSS 不应包含译文文件路径`);
     }
-    warnOrFail(theme, !fs.existsSync(path.join(outDir, `${prefix}posts/${fixtureName}.en/index.html`)), `[${lang}] 不应为译文文件单独生成路由`);
-    warnOrFail(theme, !fs.existsSync(path.join(outDir, `${prefix}projects/${fixtureProjectName}.en/index.html`)), `[${lang}] 不应为译文文件单独生成路由`);
+    for (const localeSuffix of [".en", ".ko"]) {
+      warnOrFail(theme, !fs.existsSync(path.join(outDir, `${prefix}posts/${fixtureName}${localeSuffix}/index.html`)), `[${lang}] 不应为译文文件单独生成路由`);
+      warnOrFail(theme, !fs.existsSync(path.join(outDir, `${prefix}projects/${fixtureProjectName}${localeSuffix}/index.html`)), `[${lang}] 不应为译文文件单独生成路由`);
+    }
   }
 
   // Content card: SSR counts + base/language-aware archive links.
@@ -2027,6 +2118,8 @@ async function checkTheme(theme) {
     const projectFileB = path.join(themeDir, "src/content/projects", `${fixtureProjectNameB}.md`);
     const postFileEn = path.join(themeDir, "src/content/posts", `${fixtureName}.en.md`);
     const projectFileEn = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.en.md`);
+    const postFileKo = path.join(themeDir, "src/content/posts", `${fixtureName}.ko.md`);
+    const projectFileKo = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.ko.md`);
     const profileFile = path.join(themeDir, "src/data/profile.json");
     const profileBackup = fs.existsSync(profileFile) ? fs.readFileSync(profileFile, "utf8") : null;
     const siteFile = path.join(themeDir, "src/data/site.json");
@@ -2085,7 +2178,7 @@ ${fixtureNotePhrase}_C
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
-    for (const file of [postFile, postFileB, projectFile, projectFileB, postFileEn, projectFileEn, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
+    for (const file of [postFile, postFileB, projectFile, projectFileB, postFileEn, projectFileEn, postFileKo, projectFileKo, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
       if (fs.existsSync(file)) fail(theme, `fixture 文件名与主题已有文件冲突：${path.relative(themeDir, file)}`);
     }
     try {
@@ -2095,6 +2188,8 @@ ${fixtureNotePhrase}_C
     fs.writeFileSync(projectFileB, fixtureProjectMarkdownB);
     fs.writeFileSync(postFileEn, fixtureMarkdownEn);
     fs.writeFileSync(projectFileEn, fixtureProjectMarkdownEn);
+    fs.writeFileSync(postFileKo, fixtureMarkdownKo);
+    fs.writeFileSync(projectFileKo, fixtureProjectMarkdownKo);
     fs.mkdirSync(notesDirPath, { recursive: true });
     fs.writeFileSync(noteFileA, fixtureNoteMarkdownA);
     fs.writeFileSync(noteFileB, fixtureNoteMarkdownB);
@@ -2166,6 +2261,8 @@ ${fixtureNotePhrase}_C
       fs.rmSync(projectFileB, { force: true });
       fs.rmSync(postFileEn, { force: true });
       fs.rmSync(projectFileEn, { force: true });
+      fs.rmSync(postFileKo, { force: true });
+      fs.rmSync(projectFileKo, { force: true });
       fs.rmSync(noteFileA, { force: true });
       fs.rmSync(noteFileB, { force: true });
       fs.rmSync(noteFileC, { force: true });
