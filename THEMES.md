@@ -13,7 +13,7 @@
 | 路径 | 要求 |
 |---|---|
 | `src/content/posts/*.md` | 扁平文件；`title`、`published`、`description`、`tags`、`cover`；接受空字符串、未加引号 `YYYY-MM-DD`、tags trim 去空 |
-| `src/content/projects/*.md` | 扁平文件；`title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present`）、`lang`、`translationOf`；不要求 `published` / `tags` / `repoUrl`；正文为 Markdown（文字与多图可自由穿插，与文章能力对齐，必须在 `/projects/<slug>/` 详情页渲染） |
+| `src/content/projects/*.md` | 扁平文件；`title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present`）、`tags`（归档筛选用，不强制）、`lang`、`translationOf`；不要求 `published` / `repoUrl`；正文为 Markdown（文字与多图可自由穿插，与文章能力对齐，必须在 `/projects/<slug>/` 详情页渲染） |
 | `src/content/{posts,projects}/<slug>.<locale>.md` | 逐条译文：`translationOf: <slug>`、`lang: <locale>`、译文 `title` / `description` 与 Markdown 正文；共享字段（`published`、`tags`、`cover`、`link`、`order`、`start/end`、`draft` 等）始终以主条目为准；不单独生成路由或列表条目 |
 | `src/content/notes/*.md` | 小笺：`date`（`YYYY-MM-DD`）+ 正文 Markdown；无标题 / 摘要 / 描述 / 封面 / `tags`（旧残留忽略）；排序 date 倒序、同日 slug 倒序 |
 | `src/content/spec/about.md` | 关于页正文；允许空 frontmatter；缺失回退 `profile.bio \|\| profile.tagline`，不报错 |
