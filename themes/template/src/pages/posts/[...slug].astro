@@ -1,7 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
-import { siteBuildLang } from "../../site";
-import { localizeEntries } from "../../_colophon/localized-content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
 import { formatDate, t } from "../../i18n";
 import { tagSlug } from "../../i18n";
@@ -28,7 +28,7 @@ const published = post.data.published.toISOString().slice(0, 10);
   publishedDate={post.data.published}
   tags={post.data.tags}
 >
-  <article class="prose" lang={post.data.lang || undefined}>
+  <article class="prose" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
     <h1>{post.data.title}</h1>
     <p class="muted"><time datetime={published}>{formatDate(post.data.published)}</time></p>
     {post.data.tags.length > 0 && (

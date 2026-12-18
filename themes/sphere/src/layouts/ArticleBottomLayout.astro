@@ -1,7 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content"
-import { siteBuildLang } from "@consts"
-import { localizeEntries } from "@/_colophon/localized-content"
+import { siteBuildLang, siteDefaultLanguage } from "@consts"
+import { contentLangAttr, localizeEntries } from "@/_colophon/localized-content"
 import { t } from "../i18n"
 
 type Props = {
@@ -31,7 +31,7 @@ const next = hasNav ? items[(index + 1) % items.length] : null
 ---
 
 <div>
-  <article lang={entry.data.lang || undefined}>
+  <article lang={contentLangAttr(entry.data.lang, siteDefaultLanguage)}>
     <Content/>
   </article>
   {prev && next && (

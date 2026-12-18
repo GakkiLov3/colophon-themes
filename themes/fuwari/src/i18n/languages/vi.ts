@@ -14,7 +14,6 @@ export const vi: Translation = {
 	[Key.comments]: "Bình luận",
 
 	[Key.untitled]: "Không tiêu đề",
-	[Key.uncategorized]: "Chưa phân loại",
 	[Key.noTags]: "Chưa có thẻ",
 
 	[Key.wordCount]: "từ",

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
-import { findLocalizedEntry } from "../../_colophon/localized-content";
-import { siteBuildLang } from "../../site";
+import { contentLangAttr, findLocalizedEntry } from "../../_colophon/localized-content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
 import Base from "../../layouts/Base.astro";
 import SocialLinks from "../../_colophon/SocialLinks.astro";
 import { profileData } from "../../site";
@@ -14,7 +14,7 @@ const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? render
 
 <Base title={t("about")} description={profileData.bio || profileData.tagline}>
   <h1>{t("about")}</h1>
-  <div class="prose">
+  <div class="prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
     {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
   </div>
   <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />

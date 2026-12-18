@@ -14,7 +14,6 @@ export const ja: Translation = {
 	[Key.comments]: "コメント",
 
 	[Key.untitled]: "タイトルなし",
-	[Key.uncategorized]: "カテゴリなし",
 	[Key.noTags]: "タグなし",
 
 	[Key.wordCount]: "文字",

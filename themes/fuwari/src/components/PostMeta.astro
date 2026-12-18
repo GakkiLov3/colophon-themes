@@ -4,7 +4,7 @@ import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { siteConfig } from "../config";
 const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"), { year: "numeric", month: "2-digit", day: "2-digit" });
-import { getCategoryUrl, getTagUrl } from "../utils/url-utils";
+import { getTagUrl } from "../utils/url-utils";
 
 interface Props {
 	class: string;
@@ -19,7 +19,6 @@ const {
 	published,
 	updated,
 	tags,
-	category,
 	hideTagsForMobile = false,
 	hideUpdateDate = false,
 } = Astro.props;
@@ -45,23 +44,6 @@ const className = Astro.props.class;
             </div>
             <span class="text-50 text-sm font-medium">{dateFmt.format(updated)}</span>
         </div>
-    )}
-
-    <!-- 分类不做：Colophon 只用标签；空分类不再显示「未分类」 -->
-    {category && (
-    <div class="flex items-center">
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:book-2-outline-rounded" class="text-xl"></Icon>
-        </div>
-        <div class="flex flex-row flex-nowrap items-center">
-            <a href={getCategoryUrl(category)} aria-label={i18n(I18nKey.viewCategoryPosts).replace("{category}", category)}
-               class="link-lg transition text-50 text-sm font-medium
-                            hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                {category}
-            </a>
-        </div>
-    </div>
     )}
 
     <!-- tags -->

@@ -4,9 +4,9 @@ import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
-import "katex/dist/katex.css";
+import katexHref from "katex/dist/katex.css?url";
 import { isZh, t } from "@/i18n";
-import { siteAnalytics, siteBuildLang, siteConfig, siteThemeHue } from "@/site.config";
+import { siteAnalytics, siteBuildLang, siteConfig, siteFeatures, siteThemeHue } from "@/site.config";
 import type { SiteMeta } from "@/types";
 import Analytics from "../_colophon/analytics.astro";
 import CodeCopy from "../_colophon/CodeCopy.astro";
@@ -39,6 +39,7 @@ const {
 <html class="scroll-smooth" lang={toHtmlLang(siteConfig.lang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
 	<head>
 		<BaseHead articleDate={articleDate} updatedDate={updatedDate} tags={tags} isArticle={isArticle} description={description} ogImage={ogImage} title={title} noLanguageRedirect={noLanguageRedirect} prevUrl={prevUrl} nextUrl={nextUrl} />
+		{siteFeatures.katex && <link rel="stylesheet" href={katexHref} />}
 		<ThemeProvider />
 	</head>
 	<body

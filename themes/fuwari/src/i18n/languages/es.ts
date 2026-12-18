@@ -14,7 +14,6 @@ export const es: Translation = {
 	[Key.comments]: "Comentarios",
 
 	[Key.untitled]: "Sin título",
-	[Key.uncategorized]: "Sin categoría",
 	[Key.noTags]: "Sin etiquetas",
 
 	[Key.wordCount]: "palabra",

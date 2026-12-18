@@ -4,7 +4,7 @@
 	"demo": "https://gakkilov3.github.io/colophon-sphere/",
 	"build": {
 		"packageManager": "npm",
-		"node": "20",
+		"node": "22",
 		"command": "npm run build",
 		"output": "dist",
 		"rewriteBase": true

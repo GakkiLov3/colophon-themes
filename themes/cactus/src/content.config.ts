@@ -4,7 +4,17 @@ import { z } from "astro/zod";
 import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 
 function removeDupsAndLowerCase(array: string[]) {
-	return [...new Set(array.map((str) => str.trim().toLowerCase()).filter(Boolean))];
+	// URLs still lowercase via tagToSlug(); display labels keep the first authored casing.
+	const seen = new Set<string>();
+	const out: string[] = [];
+	for (const value of array) {
+		const trimmed = value.trim();
+		const key = trimmed.toLowerCase();
+		if (!key || seen.has(key)) continue;
+		seen.add(key);
+		out.push(trimmed);
+	}
+	return out;
 }
 
 const titleSchema = z.string();

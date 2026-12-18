@@ -1,8 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
-import { profileConfig, siteConfig } from "../config";
-import { findLocalizedEntry } from "../_colophon/localized-content";
+import { profileConfig, siteConfig, siteDefaultLanguage } from "../config";
+import { contentLangAttr, findLocalizedEntry } from "../_colophon/localized-content";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -18,9 +18,11 @@ const Content = aboutPost && aboutPost.body && aboutPost.body.trim() ? rendered?
                 {i18n(I18nKey.about)}
             </h1>
             {Content ? (
-                <Markdown class="mt-2">
-                    <Content />
-                </Markdown>
+                <div lang={contentLangAttr(aboutPost?.data.lang, siteDefaultLanguage)}>
+                    <Markdown class="mt-2">
+                        <Content />
+                    </Markdown>
+                </div>
             ) : (
                 <p class="mt-2 text-black/75 dark:text-white/75 leading-relaxed">
                     {profileConfig.bio || profileConfig.name}

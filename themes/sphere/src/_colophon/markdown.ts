@@ -16,13 +16,64 @@ let cardSeq = 0;
 
 interface MarkdownLabels {
   videoTitle: string;
+  githubLoading: string;
+  githubFailure: string;
+  githubNoDescription: string;
 }
 
-const DEFAULT_LABELS: MarkdownLabels = { videoTitle: "Embedded video" };
+const DEFAULT_LABELS: MarkdownLabels = {
+  videoTitle: "Embedded video",
+  githubLoading: "Loading repository…",
+  githubFailure: "Repository details are unavailable right now.",
+  githubNoDescription: "No description",
+};
 
-function markdownLabels(options: { videoTitle?: string } = {}): MarkdownLabels {
-  const title = String(options.videoTitle ?? "").trim();
-  return title ? { videoTitle: title } : DEFAULT_LABELS;
+function markdownLabels(options: Partial<MarkdownLabels> = {}): MarkdownLabels {
+  const out = { ...DEFAULT_LABELS };
+  for (const key of Object.keys(out) as Array<keyof MarkdownLabels>) {
+    const value = String(options[key] ?? "").trim();
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
+/** Localized labels for shared Markdown extensions (video iframe, GitHub cards, task checkboxes). */
+export function colophonMarkdownLabels(lang: string): MarkdownLabels {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  const videoTitle = colophonVideoTitle(lang);
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) {
+    return {
+      videoTitle,
+      githubLoading: "正在載入儲存庫…",
+      githubFailure: "儲存庫資訊暫時無法取得。",
+      githubNoDescription: "沒有描述",
+    };
+  }
+  if (key.startsWith("zh")) {
+    return {
+      videoTitle,
+      githubLoading: "正在加载仓库…",
+      githubFailure: "仓库信息暂时不可用。",
+      githubNoDescription: "暂无描述",
+    };
+  }
+  if (key.startsWith("ko")) {
+    return {
+      videoTitle,
+      githubLoading: "저장소를 불러오는 중…",
+      githubFailure: "저장소 정보를 지금 불러올 수 없습니다.",
+      githubNoDescription: "설명 없음",
+    };
+  }
+  if (key.startsWith("ja")) {
+    return {
+      videoTitle,
+      githubLoading: "リポジトリを読み込み中…",
+      githubFailure: "リポジトリ情報を一時的に取得できません。",
+      githubNoDescription: "説明なし",
+    };
+  }
+  return { ...DEFAULT_LABELS, videoTitle };
 }
 
 /** 共享 iframe 标题与 GFM 任务复选框标签，跟随站点构建语言。 */
@@ -160,7 +211,7 @@ function videoNode(src: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNod
   ]);
 }
 
-function githubCardNode(repoInput: string): AnyNode {
+function githubCardNode(repoInput: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode {
   let repo = String(repoInput || "").trim();
   repo = repo.replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
@@ -168,7 +219,7 @@ function githubCardNode(repoInput: string): AnyNode {
   }
   const uid = `cg${++cardSeq}-${repo.replace(/[^\w-]/g, "-")}`;
   const [owner, name] = repo.split("/");
-  const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||"No description").replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(root)root.classList.remove("cg-loading")})})();`;
+  const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};var labels=${JSON.stringify({ loading: labels.githubLoading, failure: labels.githubFailure, noDescription: labels.githubNoDescription })};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");root.classList.remove("cg-failed");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||labels.noDescription).replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");root.classList.add("cg-failed");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=labels.failure;var stats=root.querySelector(".cg-stats");if(stats)stats.style.display="none"})})();`;
 
   return element(
     "a",
@@ -188,7 +239,7 @@ function githubCardNode(repoInput: string): AnyNode {
         ]),
         element("span", { className: ["cg-arrow"] }, [textNode("↗")]),
       ]),
-      element("div", { className: ["cg-description"] }, [textNode("Loading repository…")]),
+      element("div", { className: ["cg-description"] }, [textNode(labels.githubLoading)]),
       element("div", { className: ["cg-stats"] }, [
         element("span", { className: ["cg-stars"] }, [textNode("★ …")]),
         element("span", { className: ["cg-forks"] }, [textNode("⑂ …")]),
@@ -293,7 +344,7 @@ function leafFromDirective(node: AnyNode, labels: MarkdownLabels = DEFAULT_LABEL
   const name = String(node?.name || "").toLowerCase();
   const attrs = (node.attributes || {}) as Record<string, string>;
   if (name === "github") {
-    return githubCardNode(attrs.repo ?? attrs.user ?? "");
+    return githubCardNode(attrs.repo ?? attrs.user ?? "", labels);
   }
   if (name === "video") {
     return videoNode(attrs.src ?? attrs.url ?? "", labels);
@@ -433,7 +484,7 @@ function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LAB
               }
             }
             const attrs = parseAttributes(m[2] ?? "");
-            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels) : videoNode(attrs.src ?? attrs.url ?? "", labels));
             last = m.index + m[0].length;
           }
           if (matched) {
@@ -453,7 +504,7 @@ function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LAB
           for (const line of lines) {
             const m = line.match(/^::(github|video)\{([\s\S]*)\}$/)!;
             const attrs = parseAttributes(m[2] ?? "");
-            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
+            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels) : videoNode(attrs.src ?? attrs.url ?? "", labels));
           }
           i += 1;
           continue;
@@ -461,7 +512,7 @@ function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LAB
         const leaf = raw.match(/^::(github|video)\{([\s\S]*)\}$/);
         if (leaf) {
           const attrs = parseAttributes(leaf[2] ?? "");
-          out.push(leaf[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "") : videoNode(attrs.src ?? attrs.url ?? "", labels));
+          out.push(leaf[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels) : videoNode(attrs.src ?? attrs.url ?? "", labels));
           i += 1;
           continue;
         }

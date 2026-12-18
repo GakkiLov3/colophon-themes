@@ -389,17 +389,22 @@ for (const target of targets) {
 mergeSitemaps(targets.filter((target) => target.code !== defaultLanguage).map((target) => target.code));
 
 function mergeSitemaps(codes) {
-  const main = path.join(outDir, "sitemap-0.xml");
+  const rootShards = fs.existsSync(outDir)
+    ? fs.readdirSync(outDir).filter((name) => /^sitemap-\d+\.xml$/.test(name)).sort()
+    : [];
+  const main = path.join(outDir, rootShards[0] ?? "sitemap-0.xml");
   if (!fs.existsSync(main)) return;
   let xml = fs.readFileSync(main, "utf8");
   for (const code of codes) {
     const dir = path.join(outDir, code);
-    const extra = path.join(dir, "sitemap-0.xml");
-    if (fs.existsSync(extra)) {
+    if (!fs.existsSync(dir)) continue;
+    const shards = fs.readdirSync(dir).filter((name) => /^sitemap-\d+\.xml$/.test(name)).sort();
+    for (const shard of shards) {
+      const extra = path.join(dir, shard);
       const urls = [...fs.readFileSync(extra, "utf8").matchAll(/<url>[\s\S]*?<\/url>/g)].map((match) => match[0]);
-      xml = xml.replace("</urlset>", `${urls.join("\n")}\n</urlset>`);
+      if (urls.length > 0) xml = xml.replace("</urlset>", `${urls.join("\n")}\n</urlset>`);
     }
-    for (const file of ["sitemap-0.xml", "sitemap-index.xml"]) {
+    for (const file of [...shards, "sitemap-index.xml"]) {
       fs.rmSync(path.join(dir, file), { force: true });
     }
   }

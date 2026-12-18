@@ -21,6 +21,7 @@ export const CORE_DICT: Record<string, DictionaryEntry> = {
   nextPage: ["下一页 →", "Next →"],
   previousPage: ["上一页", "Previous page"],
   nextPageAria: ["下一页", "Next page"],
+  pagination: ["分页", "Pagination"],
   readMore: ["了解更多", "Read more"],
   viewAll: ["查看全部", "View all"],
   viewProject: ["查看作品 ↗", "View project ↗"],

@@ -25,7 +25,7 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
-import "katex/dist/katex.css";
+import katexHref from "katex/dist/katex.css?url";
 
 interface Props {
 	title?: string;
@@ -92,6 +92,7 @@ const bannerOffset =
 <html lang={toHtmlLang(siteConfig.lang)} data-colophon-build-lang={siteConfig.lang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
 >
 	<head>
+		{siteFeatures.katex && <link rel="stylesheet" href={katexHref} />}
 		<Head
 			title={pageTitle}
 			headline={title}

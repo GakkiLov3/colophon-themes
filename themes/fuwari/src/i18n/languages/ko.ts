@@ -14,7 +14,6 @@ export const ko: Translation = {
 	[Key.comments]: "댓글",
 
 	[Key.untitled]: "제목 없음",
-	[Key.uncategorized]: "분류되지 않음",
 	[Key.noTags]: "태그 없음",
 
 	[Key.wordCount]: "단어",
@@ -72,7 +71,6 @@ export const ko: Translation = {
 	[Key.allRightsReserved]: "모든 권리 보유",
 	[Key.formulaScroller]: "가로로 스크롤할 수 있는 수식 컨테이너",
 	[Key.viewTagPosts]: "{tag} 태그가 있는 모든 게시물 보기",
-	[Key.viewCategoryPosts]: "{category} 카테고리의 모든 게시물 보기",
 	[Key.searchResults]: "{count}개의 결과를 찾았습니다",
 	[Key.searching]: "검색 중…",
 	[Key.noResults]: "검색 결과가 없습니다.",

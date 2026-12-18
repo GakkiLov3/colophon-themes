@@ -1,7 +1,4 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { getCategoryUrl } from "@utils/url-utils.ts";
 import { normalizeNotes } from "../_colophon/notes";
 import { localizeEntries } from "../_colophon/localized-content";
 import { siteConfig } from "../config";
@@ -93,46 +90,3 @@ export async function getContentCounts(): Promise<{ posts: number; projects: num
 	return { posts: posts.length, projects: projects.length, notes: notes.length };
 }
 
-export type Category = {
-	name: string;
-	count: number;
-	url: string;
-};
-
-export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = localizeEntries(
-		await getCollection<"posts">("posts", ({ data }) => {
-			return import.meta.env.PROD ? data.draft !== true : true;
-		}),
-		siteConfig.lang,
-	);
-	const count: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
-		if (!post.data.category) {
-			const ucKey = i18n(I18nKey.uncategorized);
-			count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-			return;
-		}
-
-		const categoryName =
-			typeof post.data.category === "string"
-				? post.data.category.trim()
-				: String(post.data.category).trim();
-
-		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-	});
-
-	const lst = Object.keys(count).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	const ret: Category[] = [];
-	for (const c of lst) {
-		ret.push({
-			name: c,
-			count: count[c],
-			url: getCategoryUrl(c),
-		});
-	}
-	return ret;
-}

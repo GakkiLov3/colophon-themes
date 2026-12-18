@@ -9,10 +9,10 @@ import remarkMath from "remark-math"
 import { rehypeImgMeta } from "./src/_colophon/images.ts"
 import { colophonKatexWoff2Plugin } from "./src/_colophon/katex.ts"
 import {
+  colophonMarkdownLabels,
   colophonRemarkPlugin,
   colophonTaskCheckboxRehype,
   colophonTaskLabels,
-  colophonVideoTitle,
 } from "./src/_colophon/markdown.ts"
 
 const basePath = process.env.BASE_PATH || "/"
@@ -20,7 +20,7 @@ const basePrefix = basePath.replace(/\/+$/, "")
 const siteJson = JSON.parse(fs.readFileSync(new URL("./src/data/site.json", import.meta.url), "utf8"))
 const buildLang = process.env.SITE_LANG || siteJson.lang || "zh_CN"
 const taskLabels = colophonTaskLabels(buildLang)
-const videoTitle = colophonVideoTitle(buildLang)
+const labels = colophonMarkdownLabels(buildLang)
 const katex = siteJson?.features?.katex !== false
 
 // https://astro.build/config
@@ -46,7 +46,7 @@ export default defineConfig({
   ],
   markdown: {
     smartypants: false,
-    remarkPlugins: [remarkMath, [colophonRemarkPlugin, { videoTitle }]],
+    remarkPlugins: [remarkMath, [colophonRemarkPlugin, labels]],
     rehypePlugins: [...(katex ? [rehypeKatex] : []), [colophonTaskCheckboxRehype, taskLabels], rehypeImgMeta],
   },
   vite: {

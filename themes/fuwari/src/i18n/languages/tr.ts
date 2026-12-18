@@ -14,7 +14,6 @@ export const tr: Translation = {
 	[Key.comments]: "Yorumlar",
 
 	[Key.untitled]: "Başlıksız",
-	[Key.uncategorized]: "Katagorisiz",
 	[Key.noTags]: "Tag Bulunamadı",
 
 	[Key.wordCount]: "kelime",

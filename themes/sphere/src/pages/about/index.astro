@@ -1,10 +1,10 @@
 ---
 import { getCollection } from "astro:content"
-import { findLocalizedEntry } from "@/_colophon/localized-content"
+import { contentLangAttr, findLocalizedEntry } from "@/_colophon/localized-content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
-import { ABOUT, siteBuildLang } from "@consts"
+import { ABOUT, siteBuildLang, siteDefaultLanguage } from "@consts"
 import profile from "../../data/profile.json"
 
 const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang)
@@ -28,7 +28,7 @@ const Content = hasBody ? rendered?.Content : undefined
   </TopLayout>
   <BottomLayout>
     <div class="animate">
-      <article>
+      <article lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
         {Content ? (
           <Content />
         ) : (

@@ -11,8 +11,8 @@ import webmanifest from "astro-webmanifest";
 import { satteriImgMetaPlugin } from "./src/_colophon/images";
 import { colophonKatexWoff2Plugin } from "./src/_colophon/katex";
 import {
+	colophonMarkdownLabels,
 	colophonTaskLabels,
-	colophonVideoTitle,
 	satteriColophonMdastPlugins,
 } from "./src/_colophon/markdown";
 import { robotsPolicy } from "./src/_colophon/robots";
@@ -28,7 +28,7 @@ import {
 import { expressiveCodeOptions, siteBuildLang, siteConfig, siteFeatures } from "./src/site.config";
 
 const taskLabels = colophonTaskLabels(siteBuildLang);
-const videoTitle = colophonVideoTitle(siteBuildLang);
+const labels = colophonMarkdownLabels(siteBuildLang);
 
 // https://astro.build/config
 export default defineConfig({
@@ -88,7 +88,7 @@ export default defineConfig({
 			mdastPlugins: [
 				satteriUnwrapImagesPlugin(),
 				satteriReadingTimePlugin(),
-				...satteriColophonMdastPlugins({ videoTitle }),
+				...satteriColophonMdastPlugins(labels),
 			],
 			hastPlugins: [
 				...(siteFeatures.katex ? [satteriKatexPlugin()] : []),

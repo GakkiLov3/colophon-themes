@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import TopLayout from "@layouts/TopLayout.astro";
 import BottomLayout from "@layouts/BottomLayout.astro";
-import { siteBuildLang } from "@consts";
+import { siteBuildLang, siteDefaultLanguage } from "@consts";
+import { contentLangAttr } from "../../_colophon/localized-content";
 import "../../_colophon/notes.css";
 import {
 	buildNoteHeatmap,
@@ -126,7 +127,7 @@ const countLabel = (count: number) =>
 												{day.notes.map((note) => {
 													const Content = rendered.get(note.slug);
 													return (
-														<article class="notes-entry" data-note-slug={note.slug} data-note-day={note.date}>
+														<article class="notes-entry" lang={contentLangAttr(undefined, siteDefaultLanguage)} data-note-slug={note.slug} data-note-day={note.date}>
 															{Content && (
 																<div class="note-body prose dark:prose-invert prose-sm max-w-none">
 																	<Content />

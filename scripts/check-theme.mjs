@@ -88,7 +88,7 @@ console.log("${fixturePhrase}_PROJECT_CODE");
 `;
 const fixtureProjectMarkdownB = `---
 title: ${fixtureProjectTitleB}
-cover: ""
+cover: "/${fixtureShareImage}"
 link: "https://example.com/colophon-check-project"
 description: ${fixturePhrase} project finished
 tags:
@@ -942,8 +942,8 @@ function checkPagination(theme, themeDir, manifest, outDir, { basePath, expected
     );
   };
   const checkShell = (shell, lang) => {
-    const prefixDir = shell === "en" ? "en/" : "";
-    const expectedPrefix = `${rootBase}${shell === "en" ? "en/" : ""}`;
+    const prefixDir = shell === "default" ? "" : `${lang}/`;
+    const expectedPrefix = `${rootBase}${shell === "default" ? "" : `${lang}/`}`;
     const candidates = [`${prefixDir}index.html`, `${prefixDir}posts/index.html`].filter((rel) =>
       fs.existsSync(path.join(outDir, rel)),
     );
@@ -962,9 +962,21 @@ function checkPagination(theme, themeDir, manifest, outDir, { basePath, expected
     );
     checkChain("主列表 ", lang, expectedPrefix, page1Html, expectedCounts.posts);
   };
-  checkShell("default", defaultLang);
-  const otherLang = manifest.languages.includes("en") ? "en" : manifest.languages[1];
-  if (otherLang) checkShell("en", "en");
+  const seenShells = [];
+  for (const lang of manifest.languages) {
+    checkShell(lang === defaultLang ? "default" : lang, lang);
+    seenShells.push({ lang, shell: lang === defaultLang ? "default" : lang });
+  }
+  // Catchunresolved raw `pagination` key leaking into the nav aria-label.
+  for (const { shell, lang } of seenShells) {
+    const prefixDir = shell === "default" ? "" : `${lang}/`;
+    for (const rel of [`${prefixDir}index.html`, `${prefixDir}posts/index.html`]) {
+      const file = path.join(outDir, rel);
+      if (!fs.existsSync(file)) continue;
+      const html = fs.readFileSync(file, "utf8");
+      warnOrFail(theme, !/aria-label=["']pagination["']/.test(html), `[${lang}] 分页导航 aria-label 仍是未翻译的原始 key pagination`);
+    }
+  }
 
   // Paginated tag routes (e.g. Cactus tags/[tag]/[...page].astro):
   // 2 injected fixture posts share tag `check`, postsPerPage=1 -> exactly 2 pages.
@@ -972,10 +984,9 @@ function checkPagination(theme, themeDir, manifest, outDir, { basePath, expected
     /(^|\/)tags\/.*\[\.\.\.page\]\.astro$/.test(rel),
   );
   if (hasTagPagination) {
-    for (const shell of ["default", "en"]) {
-      const prefixDir = shell === "en" ? "en/" : "";
-      const expectedPrefix = `${rootBase}${shell === "en" ? "en/" : ""}`;
-      const lang = shell === "en" ? "en" : defaultLang;
+    for (const { shell, lang } of seenShells) {
+      const prefixDir = shell === "default" ? "" : `${lang}/`;
+      const expectedPrefix = `${rootBase}${shell === "default" ? "" : `${lang}/`}`;
       const page1File = path.join(outDir, `${prefixDir}tags/check/index.html`);
       const page2File = path.join(outDir, `${prefixDir}tags/check/2/index.html`);
       warnOrFail(theme, fs.existsSync(page1File), `标签分页 [${lang}] 缺少 ${prefixDir}tags/check/index.html`);
@@ -1666,6 +1677,40 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       !!externalLink && /\btarget="_blank"/.test(externalLink) && /\brel="noopener noreferrer"/.test(externalLink),
       `[${lang}] 作品详情页未保留外链或缺少 target=_blank + rel="noopener noreferrer"`,
     );
+    const ogImageMatch = detailBHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+    const expectedProjectCoverUrl = `https://example.github.io${expectedBase}${fixtureShareImage}`;
+    warnOrFail(
+      theme,
+      !!ogImageMatch && ogImageMatch[1] === expectedProjectCoverUrl,
+      `[${lang}] 作品详情页 og:image 应优先使用作品封面 ${expectedProjectCoverUrl}，实际 ${ogImageMatch?.[1] ?? "(缺失)"}`,
+    );
+    const contentLang = lang === "en" ? "en" : lang === "ko" ? "ko" : String(defaultLang).replace(/_/g, "-");
+    const langAttrCount = (html, value) => [...html.matchAll(new RegExp(`\\blang=["']${value}["']`, "g"))].length;
+    const expectedLangCount = lang === defaultLang || lang === "en" || lang === "ko" ? 2 : 1;
+    warnOrFail(
+      theme,
+      langAttrCount(detailHtml, contentLang) >= expectedLangCount,
+      `[${lang}] 作品详情正文主体缺少内容语言标注 lang="${contentLang}"`,
+    );
+    const fallbackProjectLang = String(defaultLang).replace(/_/g, "-");
+    if (lang !== defaultLang) {
+      warnOrFail(
+        theme,
+        detailBHtml.includes(`lang="${fallbackProjectLang}"`),
+        `[${lang}] 无译文作品回退主语言时正文主体应标注 lang="${fallbackProjectLang}"`,
+      );
+    }
+  }
+
+  // Content-language annotation also applies to About and primary/fallback post bodies.
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const expectedLang = String(defaultLang).replace(/_/g, "-");
+    const aboutHtml = fs.readFileSync(path.join(outDir, `${prefix}about/index.html`), "utf8");
+    const aboutLang = lang === "en" && fs.existsSync(path.join(themeDir, "src/content/spec/about.en.md")) ? "en" : expectedLang;
+    const aboutMinimum = lang === defaultLang || (lang === "en" && aboutLang === "en") ? 2 : 1;
+    const aboutHasLang = [...aboutHtml.matchAll(new RegExp(`\\blang=["']${aboutLang}["']`, "g"))].length >= aboutMinimum;
+    warnOrFail(theme, aboutHasLang, `[${lang}] 关于页正文主体缺少内容语言标注 lang="${aboutLang}"`);
   }
 
   // 0.5.5 per-entry translations: current build language selects translation, otherwise fallback to primary.
@@ -1770,6 +1815,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       const rss = fs.readFileSync(rssFile, "utf8");
       warnOrFail(theme, rss.includes(expectedPostTitle), `[${lang}] RSS 未使用当前语言标题`);
       warnOrFail(theme, !rss.includes(`${fixtureName}.en`) && !rss.includes(`${fixtureName}.ko`), `[${lang}] RSS 不应包含译文文件路径`);
+      const rssItemLinks = [...rss.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)].map((match) => match[1].trim());
+      const rssPrefix = `https://example.github.io${rootBase}${prefix}`;
+      warnOrFail(
+        theme,
+        rssItemLinks.length > 0 && rssItemLinks.every((link) => link.startsWith(rssPrefix)),
+        `[${lang}] RSS <item><link> 应全部指向 ${rssPrefix}，实际 ${rssItemLinks.join(" | ") || "(无条目链接)"}`,
+      );
     }
     for (const localeSuffix of [".en", ".ko"]) {
       warnOrFail(theme, !fs.existsSync(path.join(outDir, `${prefix}posts/${fixtureName}${localeSuffix}/index.html`)), `[${lang}] 不应为译文文件单独生成路由`);
@@ -2019,7 +2071,14 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const sitemap = fs.readFileSync(sitemapFile, "utf8");
     warnOrFail(theme, sitemap.includes(`${rootBase}notes/`), `sitemap 缺少 ${rootBase}notes/`);
     warnOrFail(theme, !sitemap.includes(`${rootBase}notes/tag/`), `sitemap 不应包含 notes/tag/（小笺不支持标签）`);
+    for (const other of manifest.languages.filter((lang) => lang !== defaultLang)) {
+      warnOrFail(theme, sitemap.includes(`${rootBase}${other}/`), `sitemap 缺少 ${other} 语言页面 ${rootBase}${other}/`);
+    }
   }
+  const orphanLangSitemaps = relList(outDir).filter((rel) =>
+    manifest.languages.some((lang) => lang !== defaultLang && (rel === `${lang}/sitemap-index.xml` || new RegExp(`^${lang}/sitemap-\\d+\\.xml$`).test(rel))),
+  );
+  warnOrFail(theme, orphanLangSitemaps.length === 0, `不应残留非默认语言 sitemap 分片：${orphanLangSitemaps.join(", ")}`);
   if (theme === "fuwari") {
     warnOrFail(theme, /id="tags"/.test(rootIndexHtml), 'Fuwari 首页缺少独立的 Tags 卡片（id="tags"）');
     warnOrFail(theme, /id="tags"/.test(archiveHtml), 'Fuwari 归档页缺少独立的 Tags 卡片（id="tags"）');
@@ -2037,6 +2096,28 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   if (expectRoot) {
     const canonicalMatch = rootIndexHtml.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/);
     warnOrFail(theme, !!canonicalMatch && canonicalMatch[1].includes(basePath), `子路径构建 canonical 未包含 ${basePath}`);
+  }
+}
+
+function checkKatexOff(theme, themeDir, manifest) {
+  const siteFile = path.join(themeDir, "src/data/site.json");
+  const backup = fs.existsSync(siteFile) ? fs.readFileSync(siteFile, "utf8") : null;
+  try {
+    const site = backup ? JSON.parse(backup) : {};
+    site.features = { ...(site.features && typeof site.features === "object" ? site.features : {}), katex: false };
+    fs.writeFileSync(siteFile, JSON.stringify(site, null, 2) + "\n");
+    runBuild(theme, themeDir, manifest, { SITE_URL: "https://example.github.io", BASE_PATH: "/" });
+    const outDir = path.join(themeDir, manifest.build.output || "dist");
+    const linked = [];
+    for (const rel of walkHtml(outDir)) {
+      const html = fs.readFileSync(path.join(outDir, rel), "utf8");
+      const tags = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
+      if (tags.some((tag) => /rel=["']stylesheet["']/i.test(tag) && /katex/i.test(tag))) linked.push(rel);
+    }
+    warnOrFail(theme, linked.length === 0, `features.katex=false 时仍加载 KaTeX 样式表：${linked.slice(0, 3).join(", ")}`);
+    console.log(`✓ [${theme}] katex-disabled build (CSS link omitted)`);
+  } finally {
+    if (backup !== null) fs.writeFileSync(siteFile, backup);
   }
 }
 
@@ -2251,6 +2332,7 @@ ${fixtureNotePhrase}_C
       checkBuilt(theme, themeDir, manifest, build);
       console.log(`✓ [${theme}] ${build.label} build (${build.basePath}) head / multilingual / markdown / social / timeline / notes / share / pagination`);
     }
+    checkKatexOff(theme, themeDir, manifest);
     checkNotesEmpty(theme, themeDir, manifest);
     } finally {
       fs.rmSync(aboutFileEn, { force: true });

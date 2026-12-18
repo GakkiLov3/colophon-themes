@@ -9,6 +9,8 @@ import { getDir, getPostUrlBySlug } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
+import { siteDefaultLanguage } from "../../config";
+import { contentLangAttr } from "../../_colophon/localized-content";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
@@ -77,7 +79,7 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
             }
 
 
-            <div lang={entry.data.lang || undefined}>
+            <div lang={contentLangAttr(entry.data.lang, siteDefaultLanguage)}>
                 <Markdown class="mb-6 markdown-content onload-animation">
                     <Content />
                 </Markdown>

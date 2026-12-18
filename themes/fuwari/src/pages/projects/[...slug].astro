@@ -7,8 +7,8 @@ import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { isSafeLink } from "../../_colophon/social";
-import { siteConfig } from "../../config";
-import { localizeEntries } from "../../_colophon/localized-content";
+import { siteConfig, siteDefaultLanguage } from "../../config";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
 import { getProjectUrlBySlug } from "../../utils/url-utils";
 
 export async function getStaticPaths() {
@@ -60,7 +60,7 @@ const externalLink = entry.data.link && isSafeLink(entry.data.link) ? entry.data
                 )}
             </div>
 
-            <div lang={entry.data.lang || undefined}>
+            <div lang={contentLangAttr(entry.data.lang, siteDefaultLanguage)}>
                 <Markdown class="mb-6 markdown-content onload-animation">
                     <Content />
                 </Markdown>

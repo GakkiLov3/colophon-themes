@@ -14,7 +14,6 @@ export const en: Translation = {
 	[Key.comments]: "Comments",
 
 	[Key.untitled]: "Untitled",
-	[Key.uncategorized]: "Uncategorized",
 	[Key.noTags]: "No Tags",
 
 	[Key.wordCount]: "word",
@@ -72,7 +71,6 @@ export const en: Translation = {
 	[Key.allRightsReserved]: "All rights reserved",
 	[Key.formulaScroller]: "Scrollable container for formulas",
 	[Key.viewTagPosts]: "View all posts with the {tag} tag",
-	[Key.viewCategoryPosts]: "View all posts in the {category} category",
 	[Key.searchResults]: "{count} results found",
 	[Key.searching]: "Searching…",
 	[Key.noResults]: "No results found.",

@@ -143,9 +143,9 @@ export function buildHead(input: HeadInput): HeadResult {
   const themeDefaultShare = safeShare(input.defaultShareImage);
   const effectiveDefaultShare = safeShare(input.siteShareImage) || themeDefaultShare;
   const suppliedShare = safeShare(input.shareImage);
-  // og:image priority: article cover -> site.json#shareImage -> theme default.
-  // Non-article pages always use the effective default share image.
-  const rawShare = (input.isArticle && suppliedShare) || effectiveDefaultShare;
+  // og:image priority: supplied article/project cover -> site.json#shareImage -> theme default.
+  // isArticle now only controls JSON-LD type and og:type; project details also pass their cover.
+  const rawShare = suppliedShare || effectiveDefaultShare;
   const shareImageUrl = resolveAbsoluteUrl(rawShare, siteOrigin, base);
   const siteRootUrl = resolveAbsoluteUrl("/", siteOrigin, base);
   const rssUrl = resolveAbsoluteUrl(input.rssPath || "/rss.xml", siteOrigin, base);

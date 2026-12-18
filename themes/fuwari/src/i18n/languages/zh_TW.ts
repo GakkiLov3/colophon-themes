@@ -14,7 +14,6 @@ export const zh_TW: Translation = {
 	[Key.comments]: "評論",
 
 	[Key.untitled]: "無標題",
-	[Key.uncategorized]: "未分類",
 	[Key.noTags]: "無標籤",
 
 	[Key.wordCount]: "字",
@@ -72,7 +71,6 @@ export const zh_TW: Translation = {
 	[Key.allRightsReserved]: "保留所有權利",
 	[Key.formulaScroller]: "可橫向捲動的公式容器",
 	[Key.viewTagPosts]: "查看「{tag}」標籤下的全部文章",
-	[Key.viewCategoryPosts]: "查看「{category}」分類下的全部文章",
 	[Key.searchResults]: "找到 {count} 筆結果",
 	[Key.searching]: "搜尋中…",
 	[Key.noResults]: "沒有找到相關結果。",

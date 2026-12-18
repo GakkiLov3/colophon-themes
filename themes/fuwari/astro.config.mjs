@@ -19,13 +19,13 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { rehypeImgMeta } from "./src/_colophon/images.ts";
 import {
+	colophonMarkdownLabels,
 	colophonRemarkPlugin,
 	colophonTaskCheckboxRehype,
 	colophonTaskLabels,
-	colophonVideoTitle,
 } from "./src/_colophon/markdown.ts";
 const taskLabels = colophonTaskLabels(String(siteConfig.lang));
-const videoTitle = colophonVideoTitle(String(siteConfig.lang));
+const labels = colophonMarkdownLabels(String(siteConfig.lang));
 import { colophonKatexWoff2Plugin } from "./src/_colophon/katex.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
@@ -114,7 +114,7 @@ export default defineConfig({
 			remarkReadingTime,
 			remarkExcerpt,
 			remarkDirective,
-			[colophonRemarkPlugin, { videoTitle }],
+			[colophonRemarkPlugin, labels],
 			remarkSectionize,
 		],
 		rehypePlugins: [

@@ -99,3 +99,9 @@ export function findLocalizedEntry<T extends AnyEntry>(entries: T[], slug: strin
   const localized = localizeEntries(entries, buildLang);
   return localized.find((entry) => primarySlugOf(entry) === slug || entry.id === slug);
 }
+
+/** 内容语言属性：译文用译文语言，主语言缺省时回退站点默认语言，并转为 BCP-47（zh_CN → zh-CN）。 */
+export function contentLangAttr(lang: string | undefined | null, fallback: string): string {
+  const value = (lang && lang.trim()) || (fallback && fallback.trim()) || "zh_CN";
+  return value.replace(/_/g, "-");
+}

@@ -11,7 +11,6 @@ enum I18nKey {
 	comments = "comments",
 
 	untitled = "untitled",
-	uncategorized = "uncategorized",
 	noTags = "noTags",
 
 	wordCount = "wordCount",
@@ -69,7 +68,6 @@ enum I18nKey {
 	allRightsReserved = "allRightsReserved",
 	formulaScroller = "formulaScroller",
 	viewTagPosts = "viewTagPosts",
-	viewCategoryPosts = "viewCategoryPosts",
 	searchResults = "searchResults",
 	searching = "searching",
 	noResults = "noResults",
