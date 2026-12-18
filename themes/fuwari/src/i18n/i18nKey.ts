@@ -31,7 +31,6 @@ enum I18nKey {
 
 	author = "author",
 	publishedAt = "publishedAt",
-	license = "license",
 
 	projects = "projects",
 	posts = "posts",

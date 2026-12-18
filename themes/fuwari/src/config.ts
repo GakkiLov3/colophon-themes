@@ -4,7 +4,6 @@ import { resolveBuildLang } from "./_colophon/i18n";
 import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 import type {
 	ExpressiveCodeConfig,
-	LicenseConfig,
 	NavBarConfig,
 	ProfileConfig,
 	SiteConfig,
@@ -188,11 +187,6 @@ export const profileConfig: ProfileConfig = {
 		})),
 };
 
-export const licenseConfig: LicenseConfig = {
-	enable: true,
-	name: "CC BY-NC-SA 4.0",
-	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-};
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	theme: "github-dark",
