@@ -23,6 +23,7 @@ export function pluginCustomCopyButton(copyLabel = "Copy code") {
 						type: "element" as const,
 						tagName: "button",
 						properties: {
+							type: "button",
 							className: ["copy-btn"],
 							"aria-label": copyLabel,
 						},

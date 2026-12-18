@@ -12,7 +12,7 @@ const links = Astro.props.links;
 const currentPath = Astro.url.pathname;
 const baseUrl = import.meta.env.BASE_URL;
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
+<div id="nav-menu-panel" inert aria-hidden="true" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
     {links.map((link) => {
         const openBlank = Boolean(link.external && !/^mailto:/i.test(link.url));
         const href = link.external ? link.url : url(link.url);

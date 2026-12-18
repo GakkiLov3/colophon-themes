@@ -19,8 +19,6 @@ const tags = [
   ...new Set(projects.flatMap((project) => project.data.tags)),
 ].sort((a, b) => a.localeCompare(b));
 
-const estimated_initial_size =
-  28 + projects.length * 158 + (projects.length - 1) * 12;
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
@@ -35,11 +33,7 @@ const estimated_initial_size =
     </div>
   </TopLayout>
   <BottomLayout>
-    <div
-      id="search-collection-wrapper"
-      class="animate"
-      style={{ minHeight: `${estimated_initial_size}px` }}
-    >
+    <div id="search-collection-wrapper" class="animate">
       <SearchCollection
         client:load
         entry_name={"projects"}

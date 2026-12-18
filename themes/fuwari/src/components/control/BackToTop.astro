@@ -6,7 +6,7 @@ import { i18n } from "../../i18n/translation";
 
 <!-- There can't be a filter on parent element, or it will break `fixed` -->
 <div class="back-to-top-wrapper hidden lg:block">
-    <button id="back-to-top-btn" type="button" aria-label={i18n(I18nKey.backToTop)} class="back-to-top-btn btn-card hide flex items-center justify-center rounded-2xl overflow-hidden transition">
+    <button id="back-to-top-btn" type="button" aria-label={i18n(I18nKey.backToTop)} aria-hidden="true" inert class="back-to-top-btn btn-card hide flex items-center justify-center rounded-2xl overflow-hidden transition">
         <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto" aria-hidden="true"></Icon>
     </button>
 </div>
@@ -36,6 +36,7 @@ import { i18n } from "../../i18n/translation";
     &.hide
         transform: translateX(5rem) scale(0.9)
         opacity: 0
+        visibility: hidden
         pointer-events: none
     &:active
       transform: translateX(5rem) scale(0.9)

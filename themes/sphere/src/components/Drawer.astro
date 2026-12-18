@@ -16,7 +16,7 @@ const isActive = (href: string) => {
 }
 ---
 
-<div id="drawer" aria-hidden="true" inert class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900 transition-[height] duration-300 ease-in-out">
+<div id="drawer" aria-hidden="true" inert class="fixed inset-0 h-full z-40 overflow-hidden flex flex-col items-center justify-center md:hidden bg-neutral-100 dark:bg-neutral-900">
   <nav class="flex flex-col items-center space-y-2">
     {
       LINKS.map((LINK) => (
@@ -46,7 +46,7 @@ const isActive = (href: string) => {
         isActive("/search") ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black" : "",
       )}
     >
-      <svg class="size-full">
+      <svg class="size-full" focusable="false" aria-hidden="true">
         <use href="/ui.svg#search"></use>
       </svg>
     </a>
@@ -59,7 +59,7 @@ const isActive = (href: string) => {
         aria-label={t("rssAria")}
         class="size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out"
       >
-        <svg class="size-full">
+        <svg class="size-full" focusable="false" aria-hidden="true">
           <use href="/ui.svg#rss"></use>
         </svg>
       </a>
@@ -70,10 +70,10 @@ const isActive = (href: string) => {
       aria-label={t("toggleTheme")}
       class="size-9 rounded-full p-2 items-center justify-center bg-transparent hover:bg-black/5 dark:hover:bg-white/20 stroke-current hover:stroke-black hover:dark:stroke-white border border-black/10 dark:border-white/25 transition-colors duration-300 ease-in-out"
     >
-      <svg class="block dark:hidden size-full">
+      <svg class="block dark:hidden size-full" focusable="false" aria-hidden="true">
         <use href="/ui.svg#sun"></use>
       </svg>
-      <svg class="hidden dark:block size-full">
+      <svg class="hidden dark:block size-full" focusable="false" aria-hidden="true">
         <use href="/ui.svg#moon"></use>
       </svg>
     </button>
@@ -81,7 +81,20 @@ const isActive = (href: string) => {
 </div>
 
 <style>
+  #drawer {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  }
   #drawer.open {
-    @apply h-full;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #drawer {
+      transition: none;
+    }
   }
 </style>

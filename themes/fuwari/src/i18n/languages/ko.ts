@@ -68,4 +68,13 @@ export const ko: Translation = {
 	[Key.searchPanel]: "검색 패널",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.viewSource]: "이미지 출처 보기",
+	[Key.sitemap]: "사이트맵",
+	[Key.allRightsReserved]: "모든 권리 보유",
+	[Key.formulaScroller]: "가로로 스크롤할 수 있는 수식 컨테이너",
+	[Key.viewTagPosts]: "{tag} 태그가 있는 모든 게시물 보기",
+	[Key.viewCategoryPosts]: "{category} 카테고리의 모든 게시물 보기",
+	[Key.searchResults]: "{count}개의 결과를 찾았습니다",
+	[Key.searching]: "검색 중…",
+	[Key.noResults]: "검색 결과가 없습니다.",
+
 };

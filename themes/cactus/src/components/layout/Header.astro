@@ -82,15 +82,15 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 	<mobile-button>
 		<button
 			aria-expanded="false"
-			aria-haspopup="menu"
-			class="group relative ms-4 h-7 w-7 sm:invisible sm:hidden"
+			aria-controls="navigation-menu"
+			class="group relative ms-4 inline-flex h-11 w-11 items-center justify-center rounded sm:invisible sm:hidden"
 			id="toggle-navigation-menu"
 			type="button"
 		>
 			<span class="sr-only">{t("openMenu")}</span>
 			<svg
 				aria-hidden="true"
-				class="absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 transition-[transform,opacity] motion-reduce:transition-none group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
+				class="absolute start-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 transition-[transform,opacity] motion-reduce:transition-none group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
 				fill="none"
 				focusable="false"
 				id="line-svg"
@@ -104,7 +104,7 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 			</svg>
 			<svg
 				aria-hidden="true"
-				class="text-accent absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-[transform,opacity] motion-reduce:transition-none group-aria-expanded:scale-100 group-aria-expanded:opacity-100"
+				class="text-accent absolute start-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-[transform,opacity] motion-reduce:transition-none group-aria-expanded:scale-100 group-aria-expanded:opacity-100"
 				fill="none"
 				focusable="false"
 				id="cross-svg"
@@ -120,22 +120,51 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 </header>
 
 <script>
-	import { toggleClass } from "@/utils/domElement";
-
 	class MobileNavBtn extends HTMLElement {
 		#menuOpen: boolean = false;
+		#button: HTMLButtonElement | null = null;
+		#onKeydown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || !this.#menuOpen) return;
+			this.#setMenuOpen(false);
+			this.#button?.focus();
+		};
+		#onOutsideClick = (event: MouseEvent) => {
+			if (!this.#menuOpen) return;
+			const target = event.target;
+			if (target instanceof Node && this.contains(target)) return;
+			const nav = document.getElementById("navigation-menu");
+			if (target instanceof Node && nav?.contains(target)) return;
+			this.#setMenuOpen(false);
+		};
+
+		#setMenuOpen(open: boolean) {
+			const headerEl = document.getElementById("main-header");
+			if (headerEl) headerEl.classList.toggle("menu-open", open);
+			this.#menuOpen = open;
+			this.#button?.setAttribute("aria-expanded", String(open));
+			if (open) {
+				const nav = document.getElementById("navigation-menu");
+				nav?.querySelector<HTMLAnchorElement>("a")?.focus();
+			}
+		}
 
 		connectedCallback() {
-			const headerEl = document.getElementById("main-header")!;
 			const mobileButtonEl = this.querySelector<HTMLButtonElement>("button");
-
+			this.#button = mobileButtonEl;
 			mobileButtonEl?.addEventListener("click", () => {
-				if (headerEl) toggleClass(headerEl, "menu-open");
-				this.#menuOpen = !this.#menuOpen;
-				mobileButtonEl.setAttribute("aria-expanded", this.#menuOpen.toString());
+				this.#setMenuOpen(!this.#menuOpen);
 			});
+			document.addEventListener("keydown", this.#onKeydown);
+			document.addEventListener("pointerdown", this.#onOutsideClick);
+		}
+
+		disconnectedCallback() {
+			document.removeEventListener("keydown", this.#onKeydown);
+			document.removeEventListener("pointerdown", this.#onOutsideClick);
 		}
 	}
 
-	customElements.define("mobile-button", MobileNavBtn);
+	if (!customElements.get("mobile-button")) {
+		customElements.define("mobile-button", MobileNavBtn);
+	}
 </script>

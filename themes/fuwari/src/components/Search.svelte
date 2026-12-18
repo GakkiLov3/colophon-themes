@@ -31,25 +31,31 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
-const togglePanel = () => {
+const setPanelVisibility = (show: boolean): void => {
 	const panel = document.getElementById("search-panel");
-	panel?.classList.toggle("float-panel-closed");
+	if (!panel) return;
+
+	panel.classList.toggle("float-panel-closed", !show);
+	panel.toggleAttribute("inert", !show);
+	panel.setAttribute("aria-hidden", String(!show));
+	document.getElementById("search-switch")?.setAttribute("aria-expanded", String(show));
 };
 
-const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
+const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
-	if (!panel || !isDesktop) return;
-
+	if (!panel) return;
+	const show = panel.classList.contains("float-panel-closed");
+	setPanelVisibility(show);
 	if (show) {
-		panel.classList.remove("float-panel-closed");
-	} else {
-		panel.classList.add("float-panel-closed");
+		requestAnimationFrame(() => {
+			panel.querySelector<HTMLInputElement>("#search-bar-inside input")?.focus();
+		});
 	}
 };
 
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
-		setPanelVisibility(false, isDesktop);
+const search = async (keyword: string, _isDesktop: boolean): Promise<void> => {
+	if (!keyword.trim()) {
+		setPanelVisibility(false);
 		result = [];
 		return;
 	}
@@ -76,11 +82,11 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 		}
 
 		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
+		setPanelVisibility(keyword.trim().length > 0);
 	} catch (error) {
 		console.error("Search error:", error);
 		result = [];
-		setPanelVisibility(false, isDesktop);
+		setPanelVisibility(keyword.trim().length > 0);
 	} finally {
 		isSearching = false;
 	}
@@ -143,21 +149,21 @@ $: if (initialized && keywordMobile) {
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
-    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input type="search" name="q" autocomplete="off" aria-label={i18n(I18nKey.search)} placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/50 dark:text-white/50" aria-hidden="true"></Icon>
+    <input type="search" name="q" autocomplete="off" spellcheck="false" aria-label={i18n(I18nKey.search)} placeholder={`${i18n(I18nKey.search)}…`} bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
            class="search-input transition-all pl-10 text-sm bg-transparent
          h-full w-40 active:w-60 focus:w-60 text-black/70 dark:text-white/70"
     >
 </div>
 
 <!-- toggle btn for phone/tablet view -->
-<button on:click={togglePanel} aria-label={i18n(I18nKey.searchPanel)} id="search-switch"
+<button type="button" on:click={togglePanel} aria-label={i18n(I18nKey.searchPanel)} aria-controls="search-panel" aria-expanded="false" id="search-switch"
         class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 active:scale-90">
-    <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+    <Icon icon="material-symbols:search" class="text-[1.25rem]" aria-hidden="true"></Icon>
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[30rem]
+<div id="search-panel" inert aria-hidden="true" role="region" aria-label={i18n(I18nKey.searchPanel)} class="float-panel float-panel-closed search-panel absolute md:w-[30rem]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 
     <!-- search bar inside panel for phone/tablet -->
@@ -165,11 +171,21 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
-        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input type="search" name="q" autocomplete="off" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
+        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/50 dark:text-white/50" aria-hidden="true"></Icon>
+        <input type="search" name="q" autocomplete="off" spellcheck="false" aria-label={i18n(I18nKey.search)} placeholder={`${i18n(I18nKey.search)}…`} bind:value={keywordMobile}
                class="search-input pl-10 absolute inset-0 text-sm bg-transparent
                focus:w-60 text-black/70 dark:text-white/70"
         >
+    </div>
+
+    <div role="status" aria-live="polite" class="px-3 py-2 text-sm text-50">
+        {#if isSearching}
+            {i18n(I18nKey.searching)}
+        {:else if result.length > 0}
+            {i18n(I18nKey.searchResults).replace("{count}", String(result.length))}
+        {:else if (keywordDesktop.trim().length > 0 || keywordMobile.trim().length > 0)}
+            {i18n(I18nKey.noResults)}
+        {/if}
     </div>
 
     <!-- search results -->
@@ -178,7 +194,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
        rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">
-                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
+                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]" aria-hidden="true"></Icon>
             </div>
             <div class="transition text-sm text-50">
                 {@html item.excerpt}

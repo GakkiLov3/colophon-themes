@@ -7,7 +7,7 @@
  */
 ---
 
-<div id="meteors">
+<div id="meteors" class="pointer-events-none" aria-hidden="true">
   <!-- rotations defined in base.css & tailwind.config.mjs -->
   <div class="shower ur" />
   <div class="shower dr" /> 
@@ -15,29 +15,45 @@
   <div class="shower ul" />
 </div>
 
-<script>
-  function createMeteor () {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden || !document.documentElement.classList.contains("dark")) return
-  // create a meteor
-  let meteor = document.createElement("div");
-  meteor.setAttribute("class", "meteor");
-  meteor.style.left = Math.round(Math.random() * window.innerWidth) + "px";
-  meteor.style.top  = Math.round(Math.random() * window.innerHeight) + "px";
-  
-  // append the meteor to a random meteor shower (direction)
-  const showers = document.querySelectorAll(".shower");
-  if (showers.length > 0) {
-    const random = Math.floor(Math.random() * showers.length);
-    const shower = showers[random];
-    shower.append(meteor);
-  }
-
-  // remove the meteor after the animation duration
-  setTimeout(() => {
-    meteor.remove();
-  }, 3500);
-}
-
-// Create meteors on interval on two (2) seconds
-setInterval(createMeteor, 1500);
+<script is:inline>
+  (() => {
+    const stateKey = "__colophonMeteorState";
+    const previous = window[stateKey];
+    if (previous) {
+      if (previous.timer) clearInterval(previous.timer);
+      previous.mq.removeEventListener("change", previous.sync);
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = null;
+    function createMeteor() {
+      if (mq.matches || document.hidden || !document.documentElement.classList.contains("dark")) return;
+      const meteor = document.createElement("div");
+      meteor.setAttribute("class", "meteor");
+      meteor.style.left = Math.round(Math.random() * window.innerWidth) + "px";
+      meteor.style.top = Math.round(Math.random() * window.innerHeight) + "px";
+      const showers = document.querySelectorAll(".shower");
+      if (showers.length > 0) {
+        const shower = showers[Math.floor(Math.random() * showers.length)];
+        shower?.append(meteor);
+      }
+      setTimeout(() => meteor.remove(), 3500);
+    }
+    function sync() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (!mq.matches) timer = setInterval(createMeteor, 1500);
+    }
+    const cleanup = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      mq.removeEventListener("change", sync);
+      window.removeEventListener("pagehide", cleanup);
+    };
+    mq.addEventListener("change", sync);
+    window.addEventListener("pagehide", cleanup, { once: true });
+    window[stateKey] = { timer, mq, sync, cleanup };
+    sync();
+  })();
 </script>

@@ -78,8 +78,6 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
   }
 
   onMount(() => {
-    const wrapper = document.getElementById("search-collection-wrapper")
-    if (wrapper) wrapper.style.minHeight = "unset"
     try {
       const params = new URLSearchParams(window.location.search)
       const q = params.get("q")
@@ -110,7 +108,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
                 aria-label={t("clearFilters")}
                 class="absolute flex justify-center items-center h-full w-10 right-0 top-0 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300"
               >
-                <svg class="size-5">
+                <svg class="size-5" aria-hidden="true">
                   <use href={`${base}/ui.svg#x`} />
                 </svg>
               </button>
@@ -138,8 +136,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
                         "shrink-0 size-5 fill-black/50 dark:fill-white/50",
                         "transition-colors duration-300 ease-in-out",
                         filter().has(tag) && "fill-black dark:fill-white"
-                      )}
-                    >
+                      )} aria-hidden="true">
                       <use
                         href={`${base}/ui.svg#square`}
                         class={cn(!filter().has(tag) ? "block" : "hidden")}
@@ -163,21 +160,21 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
       <div class="col-span-3 sm:col-span-2">
         <div class="flex flex-col">
           <div class="flex justify-between flex-row mb-2">
-            <div class="text-sm">
+            <div class="text-sm" role="status" aria-live="polite">
               {formatShowingCount(collection().length, data.length, entry_name)}
             </div>
             <button type="button" aria-label={`${t("ascending")} / ${t("descending")}`} aria-pressed={descending()} onClick={toggleDescending} class="flex flex-row gap-1 stroke-neutral-400 dark:stroke-neutral-500 hover:stroke-neutral-600 hover:dark:stroke-neutral-300 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 hover:dark:text-neutral-300">
               <div class="text-sm">
                 {descending() ? t("descending") : t("ascending")}
               </div>
-              <svg class="size-5 left-2 top-[0.45rem]">
+              <svg class="size-5 left-2 top-[0.45rem]" aria-hidden="true">
                 <use href={`${base}/ui.svg#sort-descending`} class={descending() ? "block" : "hidden"}></use>
                 <use href={`${base}/ui.svg#sort-ascending`} class={descending() ? "hidden" : "block"}></use>
               </svg>
             </button>
           </div>
           {collection().length === 0 ? (
-            <p class="text-sm opacity-75 py-4">
+            <p class="text-sm opacity-75 py-4" role="status" aria-live="polite">
               {entry_name === "posts" ? t("noPosts") : t("noProjects")}
             </p>
           ) : (

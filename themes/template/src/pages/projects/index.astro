@@ -38,6 +38,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
                 height={coverSize?.height}
                 loading="lazy"
                 decoding="async"
+                style={coverSize ? undefined : "aspect-ratio: 16 / 9; object-fit: cover; width: 100%; height: auto;"}
               />
             </a>
           )}

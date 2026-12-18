@@ -1,6 +1,8 @@
 ---
 
 import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages } from "../config";
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
 import ColophonCredit from "../_colophon/ColophonCredit.astro";
 import Analytics from "../_colophon/analytics.astro";
@@ -39,14 +41,14 @@ const viewsSuffix = (() => {
         {siteIdentity.footer ? (
             <>{siteIdentity.footer} /</>
         ) : (
-            <>&copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /</>
+            <>&copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. {i18n(I18nKey.allRightsReserved)} /</>
         )}
         {siteFeatures.rss && (
             <>
                 <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={url('rss.xml')}>RSS</a> /
             </>
         )}
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={sitemapHref}>Sitemap</a><br>
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={sitemapHref}>{i18n(I18nKey.sitemap)}</a><br>
         <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="views" path={Astro.url.pathname} suffix={viewsSuffix} />
         <ColophonCredit />
     </div>

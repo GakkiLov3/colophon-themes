@@ -93,6 +93,19 @@
     }
   }
 
+  function clearBG() {
+    for (const id of ['particles1', 'particles2', 'particles3', 'stars1', 'stars2', 'stars3']) {
+      const el = document.getElementById(id);
+      if (el) el.style.cssText = '';
+    }
+  }
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onMotionChange = () => {
+    if (motionQuery.matches) clearBG();
+    else initBG();
+  };
   document.addEventListener('astro:after-swap', initBG);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) initBG(); });
+  motionQuery.addEventListener('change', onMotionChange);
+  window.addEventListener('pagehide', () => motionQuery.removeEventListener('change', onMotionChange), { once: true });
   initBG();

@@ -7,15 +7,15 @@
  */
 ---
 
-<svg 
-  id="twinkle-star" 
-  class="template" 
-  width="149" 
-  height="149" 
-  viewBox="0 0 149 149" 
-  fill="none" 
+<svg id="twinkle-star"
+  class="template absolute left-full animate-twinkle pointer-events-none"
+  width="149"
+  height="149"
+  viewBox="0 0 149 149"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
   xmlns="http://www.w3.org/2000/svg"
-  class="absolute left-full animate-twinkle"
 >
   <circle cx="74" cy="74" r="11" fill="white"/>
   <rect y="141.421" width="200" height="10" transform="rotate(-45 0 141.421)" fill="url(#paint0_linear_4_2)"/>
@@ -37,27 +37,48 @@
 </svg>
 
 <script is:inline>
-  // Generate a twinkle star and append it to the galaxy, remove it after animation.
-  function generateTwinkleStar() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden || !document.documentElement.classList.contains("dark")) return
-    const twinkleStarTemplate = document.getElementById("twinkle-star")
-    if (!twinkleStarTemplate) { return; }
-    // Clone the twinkle star template and set its attributes.
-    const twinkleStar = twinkleStarTemplate.cloneNode(true);
-    twinkleStar.style.position = "absolute";
-    twinkleStar.style.left = Math.floor(Math.random() * window.innerWidth) + "px";
-    twinkleStar.style.top = Math.floor(Math.random() * (window.innerHeight/3)) + "px";
-    twinkleStar.style.width = window.innerWidth < 768 ? Math.floor(Math.random() * (15 - 7.5 + 1) + 7.5) : Math.floor(Math.random() * (30 - 15 + 1) + 15) + "px";
-    twinkleStar.style.height = twinkleStar.style.width;
-    twinkleStar.classList.add("twinkle");
-    document.getElementById("galaxy").appendChild(twinkleStar);
-
-    // Remove the twinkle star after the animation is completed.
-    setTimeout(() => {
-      twinkleStar.remove();
-    }, 2500);
-  }
-
-  setInterval(generateTwinkleStar, 5000);
+  (() => {
+    const stateKey = "__colophonTwinkleState";
+    const previous = window[stateKey];
+    if (previous) {
+      if (previous.timer) clearInterval(previous.timer);
+      previous.mq.removeEventListener("change", previous.sync);
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = null;
+    function generateTwinkleStar() {
+      if (mq.matches || document.hidden || !document.documentElement.classList.contains("dark")) return;
+      const template = document.getElementById("twinkle-star");
+      const galaxy = document.getElementById("galaxy");
+      if (!template || !galaxy) return;
+      const twinkleStar = template.cloneNode(true);
+      twinkleStar.removeAttribute("id");
+      twinkleStar.style.position = "absolute";
+      twinkleStar.style.left = Math.floor(Math.random() * window.innerWidth) + "px";
+      twinkleStar.style.top = Math.floor(Math.random() * (window.innerHeight / 3)) + "px";
+      twinkleStar.style.width = window.innerWidth < 768 ? Math.floor(Math.random() * (15 - 7.5 + 1) + 7.5) + "px" : Math.floor(Math.random() * (30 - 15 + 1) + 15) + "px";
+      twinkleStar.style.height = twinkleStar.style.width;
+      twinkleStar.classList.add("twinkle");
+      galaxy.appendChild(twinkleStar);
+      setTimeout(() => twinkleStar.remove(), 2500);
+    }
+    function sync() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (!mq.matches) timer = setInterval(generateTwinkleStar, 5000);
+    }
+    const cleanup = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      mq.removeEventListener("change", sync);
+      window.removeEventListener("pagehide", cleanup);
+    };
+    mq.addEventListener("change", sync);
+    window.addEventListener("pagehide", cleanup, { once: true });
+    window[stateKey] = { timer, mq, sync, cleanup };
+    sync();
+  })();
 </script>
   

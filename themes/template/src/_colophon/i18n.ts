@@ -101,7 +101,6 @@ export function isChineseLang(lang: LanguageCode): boolean {
 }
 
 const PROJECT_MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
-const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function parseProjectMonth(value: string | null | undefined): { year: string; month: string } | null {
   const match = String(value ?? "").trim().match(PROJECT_MONTH_RE);
@@ -109,10 +108,32 @@ function parseProjectMonth(value: string | null | undefined): { year: string; mo
   return { year: match[1]!, month: match[2]! };
 }
 
+function intlLocaleForPeriod(langKey: string): string {
+  if (langKey === "zh_tw" || langKey === "zh_hk") return "zh-TW";
+  if (langKey.startsWith("zh")) return "zh-CN";
+  return "en-US";
+}
+
+function formatProjectMonth(parts: { year: string; month: string }, langKey: string): string {
+  const zh = langKey.startsWith("zh");
+  const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, 1));
+  const formatter = new Intl.DateTimeFormat(intlLocaleForPeriod(langKey), {
+    year: "numeric",
+    month: zh ? "2-digit" : "short",
+    timeZone: "UTC",
+  });
+  if (!zh) return formatter.format(date).replace(",", "");
+  const formatted = Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
+  const year = formatted.year ?? parts.year;
+  const month = formatted.month ?? parts.month;
+  return `${year}.${String(month).padStart(2, "0")}`;
+}
+
 /**
  * Localized project period: zh → `2024.09 — 至今` / `2024.09 — 2025.06`,
  * non-zh → `Sep 2024 — Present` / `Sep 2024 — Jun 2025`.
- * zh_TW uses 迄今 for `end: present`; missing/invalid start returns "".
+ * Uses Intl.DateTimeFormat for month/year formatting; zh_TW uses 迄今 for `end: present`;
+ * missing/invalid start returns "".
  */
 export function formatProjectPeriod(
   start: string | null | undefined,
@@ -123,8 +144,6 @@ export function formatProjectPeriod(
   if (!startParts) return "";
   const langKey = normalizeLangKey(String(lang ?? "zh_CN"));
   const zh = langKey.startsWith("zh");
-  const formatMonth = (parts: { year: string; month: string }): string =>
-    zh ? `${parts.year}.${parts.month}` : `${EN_MONTHS[Number(parts.month) - 1]} ${parts.year}`;
   const rawEnd = String(end ?? "").trim();
   let endText = "";
   if (rawEnd.toLowerCase() === "present") {
@@ -132,9 +151,10 @@ export function formatProjectPeriod(
     else endText = langKey === "zh_tw" || langKey === "zh_hk" ? "迄今" : "至今";
   } else {
     const endParts = parseProjectMonth(rawEnd);
-    if (endParts) endText = formatMonth(endParts);
+    if (endParts) endText = formatProjectMonth(endParts, langKey);
   }
-  return endText ? `${formatMonth(startParts)} — ${endText}` : formatMonth(startParts);
+  const startText = formatProjectMonth(startParts, langKey);
+  return endText ? `${startText} — ${endText}` : startText;
 }
 
 export function createI18n<K extends string = string>(options: I18nOptions<K>): I18nResult<K> {

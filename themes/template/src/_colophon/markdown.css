@@ -207,8 +207,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: fine) {
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 a, button, input, select, textarea, [role="button"] {
   touch-action: manipulation;

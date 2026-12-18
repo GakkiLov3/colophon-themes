@@ -68,4 +68,13 @@ export const zh_CN: Translation = {
 	[Key.searchPanel]: "搜索面板",
 	[Key.resetToDefault]: "恢复默认",
 	[Key.viewSource]: "查看图片出处",
+	[Key.sitemap]: "站点地图",
+	[Key.allRightsReserved]: "保留所有权利",
+	[Key.formulaScroller]: "可横向滚动的公式容器",
+	[Key.viewTagPosts]: "查看「{tag}」标签下的全部文章",
+	[Key.viewCategoryPosts]: "查看「{category}」分类下的全部文章",
+	[Key.searchResults]: "找到 {count} 条结果",
+	[Key.searching]: "搜索中…",
+	[Key.noResults]: "没有找到相关结果。",
+
 };

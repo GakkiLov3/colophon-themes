@@ -24,7 +24,7 @@
         @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-xl dark:shadow-none
     }
     .float-panel-closed {
-        @apply -translate-y-1 opacity-0 pointer-events-none
+        @apply -translate-y-1 opacity-0 pointer-events-none invisible
     }
     .search-panel mark {
         @apply bg-transparent text-[var(--primary)]
@@ -84,10 +84,10 @@
         @apply text-black/75 dark:text-white/75
     }
     .text-50 {
-        @apply text-black/50 dark:text-white/50
+        @apply text-black/65 dark:text-white/65
     }
     .text-30 {
-        @apply text-black/30 dark:text-white/30
+        @apply text-black/55 dark:text-white/55
     }
     .text-25 {
         @apply text-black/25 dark:text-white/25
@@ -132,7 +132,7 @@
     left: calc(50% - 1px);
     border-left: 2px dashed var(--line-color);
     pointer-events: none;
-    transition: all 0.3s;
+    transition: border-color 0.3s, background-color 0.3s;
     transform: translateY(-50%);
 }
 

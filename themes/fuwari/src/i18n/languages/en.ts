@@ -68,4 +68,13 @@ export const en: Translation = {
 	[Key.searchPanel]: "Search panel",
 	[Key.resetToDefault]: "Reset to default",
 	[Key.viewSource]: "View image source",
+	[Key.sitemap]: "Sitemap",
+	[Key.allRightsReserved]: "All rights reserved",
+	[Key.formulaScroller]: "Scrollable container for formulas",
+	[Key.viewTagPosts]: "View all posts with the {tag} tag",
+	[Key.viewCategoryPosts]: "View all posts in the {category} category",
+	[Key.searchResults]: "{count} results found",
+	[Key.searching]: "Searching…",
+	[Key.noResults]: "No results found.",
+
 };

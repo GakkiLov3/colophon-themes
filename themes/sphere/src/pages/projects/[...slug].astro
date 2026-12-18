@@ -37,8 +37,10 @@ const coverSize = cover && cover.startsWith("/") ? readImageSize(publicDir, cove
             alt={title}
             width={coverSize?.width}
             height={coverSize?.height}
-            loading="lazy"
+            loading="eager"
+            fetchpriority="high"
             decoding="async"
+            style={coverSize ? undefined : "aspect-ratio: 16 / 9; object-fit: cover;"}
             class="block h-auto w-full object-cover"
           />
         </div>

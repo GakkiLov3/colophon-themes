@@ -90,7 +90,6 @@ const bannerOffset =
 
 <!DOCTYPE html>
 <html lang={toHtmlLang(siteConfig.lang)} data-colophon-build-lang={siteConfig.lang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
-	  data-overlayscrollbars-initialize
 >
 	<head>
 		<Head
@@ -159,8 +158,7 @@ const bannerOffset =
 		</Head>
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
-		  data-overlayscrollbars-initialize
-	>
+		>
 		<a class="skip-link" href="#swup-container">{i18n(I18nKey.skipToContent)}</a>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
@@ -224,6 +222,8 @@ import {
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
 } from "../constants/constants";
 import { siteConfig } from '../config';
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
 
 /* Preload fonts */
 // (async function() {
@@ -271,9 +271,53 @@ function disableAnimation() {
 
 const bannerEnabled = !!document.getElementById('banner-wrapper')
 
+const PANEL_TRIGGERS: Record<string, string> = {
+	"display-setting": "display-settings-switch",
+	"nav-menu-panel": "nav-menu-switch",
+	"search-panel": "search-switch",
+};
+const observedPanels = new WeakSet<Element>();
+
+function syncPanelState(panel: Element) {
+	const closed = panel.classList.contains("float-panel-closed");
+	panel.toggleAttribute("inert", closed);
+	panel.setAttribute("aria-hidden", String(closed));
+	const trigger = document.getElementById(PANEL_TRIGGERS[panel.id] ?? "");
+	trigger?.setAttribute("aria-expanded", String(!closed));
+}
+
+function observePanels() {
+	for (const [panelId, triggerId] of Object.entries(PANEL_TRIGGERS)) {
+		const panel = document.getElementById(panelId);
+		const trigger = document.getElementById(triggerId);
+		if (trigger && !trigger.hasAttribute("aria-controls")) trigger.setAttribute("aria-controls", panelId);
+		if (!panel) continue;
+		syncPanelState(panel);
+		if (!observedPanels.has(panel)) {
+			observedPanels.add(panel);
+			new MutationObserver(() => syncPanelState(panel)).observe(panel, {
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+		}
+	}
+}
+
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Escape") return;
+	for (const [panelId, triggerId] of Object.entries(PANEL_TRIGGERS)) {
+		const panel = document.getElementById(panelId);
+		if (!panel || panel.classList.contains("float-panel-closed")) continue;
+		const hadFocus = panel.contains(document.activeElement);
+		panel.classList.add("float-panel-closed");
+		if (hadFocus) document.getElementById(triggerId)?.focus();
+	}
+});
+
 function setClickOutsideToClose(panel: string, ignores: string[]) {
 	document.addEventListener("click", event => {
 		let panelDom = document.getElementById(panel);
+		if (!panelDom || panelDom.classList.contains("float-panel-closed")) return;
 		let tDom = event.target;
 		if (!(tDom instanceof Node)) return;		// Ensure the event target is an HTML Node
 		for (let ig of ignores) {
@@ -282,7 +326,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
@@ -300,26 +344,12 @@ function loadHue() {
 	if (r) r.style.setProperty("--hue", String(getHue()))
 }
 
-function initCustomScrollbar() {
-	const bodyElement = document.querySelector('body');
-	if (!bodyElement) return;
-	OverlayScrollbars(
-		// docs say that a initialization to the body element would affect native functionality like window.scrollTo
-		// but just leave it here for now
-		{
-			target: bodyElement,
-			cancel: {
-				nativeScrollbarsOverlaid: true,    // don't initialize the overlay scrollbar if there is a native one
-			}
-		}, {
-		scrollbars: {
-			theme: 'scrollbar-base scrollbar-auto py-1',
-			autoHide: 'move',
-			autoHideDelay: 500,
-			autoHideSuspend: false,
-		},
-	});
+let katexObserver: IntersectionObserver | null = null;
 
+function initCustomScrollbar() {
+	// Only enhance horizontal KaTeX overflow; never wrap <body> (it hijacks window.scrollTo).
+	katexObserver?.disconnect();
+	katexObserver = null;
 	const katexElements = document.querySelectorAll('.katex-display') as NodeListOf<HTMLElement>;
 
 	const katexObserverOptions = {
@@ -334,7 +364,7 @@ function initCustomScrollbar() {
 
 		const container = document.createElement('div');
 		container.className = 'katex-display-container';
-		container.setAttribute('aria-label', 'scrollable container for formulas');
+		container.setAttribute('aria-label', i18n(I18nKey.formulaScroller));
 
 		element.parentNode.insertBefore(container, element);
 		container.appendChild(element);
@@ -351,17 +381,18 @@ function initCustomScrollbar() {
 		element.setAttribute('data-scrollbar-initialized', 'true');
 	};
 
-	const katexObserver = new IntersectionObserver((entries, observer) => {
+	const observer = new IntersectionObserver((entries, obs) => {
 		entries.forEach(entry => {
 			if (entry.isIntersecting) {
 			processKatexElement(entry.target as HTMLElement);
-			observer.unobserve(entry.target);
+			obs.unobserve(entry.target);
 			}
 		});
 	}, katexObserverOptions);
+	katexObserver = observer;
 
 	katexElements.forEach(element => {
-		katexObserver.observe(element);
+		observer.observe(element);
 	});
 }
 
@@ -381,6 +412,7 @@ function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
+	observePanels();
 	initCustomScrollbar();
 	showBanner();
 }
@@ -414,11 +446,15 @@ const setup = () => {
 		if (!navbar || !document.body.classList.contains('lg:is-home')) {
 			return
 		}
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
+		const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
+		if (scrollTop >= threshold) {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', initCustomScrollbar)
+	window.swup.hooks.on('content:replace', () => {
+		observePanels()
+		initCustomScrollbar()
+	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')
@@ -468,26 +504,24 @@ if (window?.swup?.hooks) {
 	document.addEventListener('swup:enable', setup)
 }
 
-let backToTopBtn = document.getElementById('back-to-top-btn');
-let toc = document.getElementById('toc-wrapper');
-let navbar = document.getElementById('navbar-wrapper')
+const backToTopBtn = document.getElementById('back-to-top-btn');
+const toc = document.getElementById('toc-wrapper');
+const navbar = document.getElementById('navbar-wrapper');
+
 function scrollFunction() {
-	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
+	const viewportHeight = window.innerHeight
+	const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
+	const bannerHeight = viewportHeight * (BANNER_HEIGHT / 100)
 
 	if (backToTopBtn) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
-			backToTopBtn.classList.remove('hide')
-		} else {
-			backToTopBtn.classList.add('hide')
-		}
+		const hidden = scrollTop <= bannerHeight
+		backToTopBtn.classList.toggle('hide', hidden)
+		backToTopBtn.toggleAttribute('inert', hidden)
+		backToTopBtn.setAttribute('aria-hidden', String(hidden))
 	}
 
 	if (bannerEnabled && toc) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
-			toc.classList.remove('toc-hide')
-		} else {
-			toc.classList.add('toc-hide')
-		}
+		toc.classList.toggle('toc-hide', scrollTop <= bannerHeight)
 	}
 
 	if (!bannerEnabled) return
@@ -495,26 +529,39 @@ function scrollFunction() {
 		const NAVBAR_HEIGHT = 72
 		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16			// The height the main panel overlaps the banner
 
-		let bannerHeight = BANNER_HEIGHT
+		let thresholdBanner = BANNER_HEIGHT
 		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerHeight = BANNER_HEIGHT_HOME
+			thresholdBanner = BANNER_HEIGHT_HOME
 		}
-		let threshold = window.innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
-			navbar.classList.add('navbar-hidden')
-		} else {
-			navbar.classList.remove('navbar-hidden')
-		}
+		const threshold = viewportHeight * (thresholdBanner / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
+		navbar.classList.toggle('navbar-hidden', scrollTop >= threshold)
 	}
 }
-window.onscroll = scrollFunction
 
-window.onresize = () => {
-	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
-	offset = offset - offset % 4;
-	document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
-}
+let scrollTicking = false
+window.addEventListener('scroll', () => {
+	if (scrollTicking) return
+	scrollTicking = true
+	requestAnimationFrame(() => {
+		scrollTicking = false
+		scrollFunction()
+	})
+}, { passive: true })
+
+let resizeTicking = false
+window.addEventListener('resize', () => {
+	if (resizeTicking) return
+	resizeTicking = true
+	requestAnimationFrame(() => {
+		resizeTicking = false
+		// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
+		let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
+		offset = offset - offset % 4;
+		document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+		scrollFunction()
+	})
+}, { passive: true })
+scrollFunction()
 
 </script>
 

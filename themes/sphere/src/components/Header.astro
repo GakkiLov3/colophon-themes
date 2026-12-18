@@ -25,7 +25,7 @@ const isActive = (href: string) => {
           {siteIdentity.logo ? (
             <img src={siteIdentity.logo} alt="" width="24" height="24" class="size-6 rounded object-contain" />
           ) : (
-            <svg class="size-6 fill-current">
+            <svg class="size-6 fill-current" focusable="false" aria-hidden="true">
               <use href="/brand.svg#brand"></use>
             </svg>
           )}
@@ -72,7 +72,7 @@ const isActive = (href: string) => {
             isActive("/search") ? "pointer-events-none bg-black dark:bg-white text-white dark:text-black" : "",
           )}
         >
-          <svg class="size-full">
+          <svg class="size-full" focusable="false" aria-hidden="true">
             <use href="/ui.svg#search"></use>
           </svg>
         </a>
@@ -92,7 +92,7 @@ const isActive = (href: string) => {
               "transition-colors duration-300 ease-in-out",
             )}
           >
-            <svg class="size-full">
+            <svg class="size-full" focusable="false" aria-hidden="true">
               <use href="/ui.svg#rss"></use>
             </svg>
           </a>
@@ -110,10 +110,10 @@ const isActive = (href: string) => {
             "transition-colors duration-300 ease-in-out",
           )}
         >
-          <svg class="size-full block dark:hidden">
+          <svg class="size-full block dark:hidden" focusable="false" aria-hidden="true">
             <use href="/ui.svg#sun"></use>
           </svg>
-          <svg class="size-full hidden dark:block">
+          <svg class="size-full hidden dark:block" focusable="false" aria-hidden="true">
             <use href="/ui.svg#moon"></use>
           </svg>
         </button>
@@ -132,10 +132,10 @@ const isActive = (href: string) => {
             "transition-colors duration-300 ease-in-out",
           )}
         >
-          <svg id="drawer-open" class="size-full">
+          <svg id="drawer-open" class="size-full" focusable="false" aria-hidden="true">
             <use href="/ui.svg#menu"></use>
           </svg>
-          <svg id="drawer-close" class="size-full">
+          <svg id="drawer-close" class="size-full" focusable="false" aria-hidden="true">
             <use href="/ui.svg#x"></use>
           </svg>
         </button>

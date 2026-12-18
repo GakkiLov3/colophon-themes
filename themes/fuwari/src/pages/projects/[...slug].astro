@@ -38,6 +38,8 @@ const externalLink = entry.data.link && isSafeLink(entry.data.link) ? entry.data
                     src={entry.data.cover}
                     alt={entry.data.title}
                     class="w-full aspect-[16/9] mb-8 rounded-xl onload-animation"
+                    loading="eager"
+                    fetchpriority="high"
                 />
             )}
 

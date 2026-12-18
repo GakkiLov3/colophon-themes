@@ -9,6 +9,7 @@ import type { LIGHT_DARK_MODE } from "@/types/config";
 
 export function getDefaultHue(): number {
 	const fallback = "250";
+	if (typeof document === "undefined") return Number.parseInt(fallback, 10);
 	const configCarrier = document.getElementById("config-carrier");
 	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
 }
@@ -18,12 +19,14 @@ function validHue(value: number): number {
 }
 
 export function getHue(): number {
+	if (typeof localStorage === "undefined") return getDefaultHue();
 	let stored: string | null = null;
 	try { stored = localStorage.getItem("hue"); } catch {}
 	return stored ? validHue(Number.parseInt(stored, 10)) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
+	if (typeof document === "undefined") return;
 	const safe = validHue(hue);
 	try { localStorage.setItem("hue", String(safe)); } catch {}
 	const r = document.querySelector(":root") as HTMLElement;

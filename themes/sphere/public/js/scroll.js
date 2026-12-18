@@ -1,10 +1,20 @@
-function onScroll() {
+let scrollTicking = false
+
+function applyScrollState() {
   const header = document.getElementById("header")
-  if (window.scrollY > 0) {
-    header.classList.add("scrolled")
-  } else {
-    header.classList.remove("scrolled")
-  }
+  if (!header) return
+  header.classList.toggle("scrolled", window.scrollY > 0)
 }
 
-document.addEventListener("scroll", onScroll)
+function onScroll() {
+  if (scrollTicking) return
+  scrollTicking = true
+  requestAnimationFrame(() => {
+    scrollTicking = false
+    applyScrollState()
+  })
+}
+
+document.addEventListener("scroll", onScroll, { passive: true })
+window.addEventListener("resize", onScroll, { passive: true })
+applyScrollState()

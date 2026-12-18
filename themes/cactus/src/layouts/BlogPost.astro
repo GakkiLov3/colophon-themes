@@ -43,8 +43,11 @@ const readingTime: string = remarkPluginFrontmatter.readingTime;
 		</div>
 	</article>
 	<button
-		class="hover:border-link fixed end-4 bottom-8 z-90 flex h-10 w-10 translate-y-28 cursor-pointer items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 transition-all transition-discrete duration-300 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-12 sm:w-12 dark:bg-zinc-700"
+		type="button"
+		class="hover:border-link fixed end-4 bottom-8 z-90 flex h-11 w-11 translate-y-28 cursor-pointer items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 invisible transition-all transition-discrete duration-300 data-[show=true]:visible data-[show=true]:translate-y-0 data-[show=true]:opacity-100 motion-reduce:transition-none sm:end-8 sm:h-12 sm:w-12 dark:bg-zinc-700"
 		data-show="false"
+		aria-hidden="true"
+		inert
 		id="to-top-btn"
 	>
 		<span class="sr-only">{t("backToTop")}</span>
@@ -62,21 +65,31 @@ const readingTime: string = remarkPluginFrontmatter.readingTime;
 		</svg>
 	</button>
 <script>
-	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
-	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
+	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement | null;
+	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement | null;
+
+	function setScrollButtonVisible(visible: boolean) {
+		if (!scrollBtn) return;
+		scrollBtn.dataset.show = visible.toString();
+		scrollBtn.toggleAttribute("inert", !visible);
+		scrollBtn.setAttribute("aria-hidden", String(!visible));
+	}
 
 	function callback(entries: IntersectionObserverEntry[]) {
 		entries.forEach((entry) => {
 			// only show the scroll to top button when the heading is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+			setScrollButtonVisible(!entry.isIntersecting);
 		});
 	}
 
-	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
+	scrollBtn?.addEventListener("click", () => {
+		const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		document.documentElement.scrollTo({ behavior: reduceMotion ? "auto" : "smooth", top: 0 });
 	});
 
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
+	if (targetHeader) {
+		const observer = new IntersectionObserver(callback);
+		observer.observe(targetHeader);
+	}
 </script>
 </BaseLayout>

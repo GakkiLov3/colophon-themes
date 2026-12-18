@@ -37,23 +37,25 @@ export default function Search({ data }: Props) {
     <div class="flex flex-col">
       <SearchBar onSearchInput={onSearchInput} query={query} setQuery={setQuery} placeholderText={t("searchPlaceholder")} />
 
-      {(query().trim().length >= 1 && results().length === 0) && (
-        <p class="mt-4 text-sm opacity-75">{t("noResults")}</p>
-      )}
-      {(query().trim().length >= 1 && results().length >= 1) && (
-        <div class="mt-12">
-          <div class="text-sm mb-2">
-            {formatFoundResults(results().length, query())}
+      <div role="status" aria-live="polite">
+        {(query().trim().length >= 1 && results().length === 0) && (
+          <p class="mt-4 text-sm opacity-75">{t("noResults")}</p>
+        )}
+        {(query().trim().length >= 1 && results().length >= 1) && (
+          <div class="mt-12">
+            <div class="text-sm mb-2">
+              {formatFoundResults(results().length, query())}
+            </div>
+            <ul class="flex flex-col gap-3">
+              {results().map(result => (
+                <li>
+                  <ArrowCard entry={result} pill={true} />
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul class="flex flex-col gap-3">
-            {results().map(result => (
-              <li>
-                <ArrowCard entry={result} pill={true} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

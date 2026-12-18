@@ -65,6 +65,14 @@ enum I18nKey {
 	searchPanel = "searchPanel",
 	resetToDefault = "resetToDefault",
 	viewSource = "viewSource",
+	sitemap = "sitemap",
+	allRightsReserved = "allRightsReserved",
+	formulaScroller = "formulaScroller",
+	viewTagPosts = "viewTagPosts",
+	viewCategoryPosts = "viewCategoryPosts",
+	searchResults = "searchResults",
+	searching = "searching",
+	noResults = "noResults",
 }
 
 export default I18nKey;
