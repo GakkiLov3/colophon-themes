@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content"
+import path from "node:path"
+import { readImageSize } from "@/_colophon/images"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
@@ -19,11 +21,26 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"projects">
 const project = Astro.props
 const { title, description, cover } = project.data
+const publicDir = path.resolve(process.cwd(), "public")
+const coverSize = cover && cover.startsWith("/") ? readImageSize(publicDir, cover) : null
 ---
 
 <PageLayout title={title} description={description} image={cover || undefined}>
   <TopLayout>
     <div class="animate">
+      {cover && (
+        <div class="mb-8 overflow-hidden rounded-xl border border-black/10 dark:border-white/20">
+          <img
+            src={cover}
+            alt={title}
+            width={coverSize?.width}
+            height={coverSize?.height}
+            loading="lazy"
+            decoding="async"
+            class="block h-auto w-full object-cover"
+          />
+        </div>
+      )}
       <ArticleTopLayout entry={project} />
     </div>
   </TopLayout>

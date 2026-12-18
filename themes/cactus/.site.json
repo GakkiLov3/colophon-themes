@@ -111,7 +111,8 @@
 			"shareImage",
 			"themeColor",
 			"katex",
-			"notes"
+			"notes",
+			"projects.detail"
 		]
 	}
 }

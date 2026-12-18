@@ -36,6 +36,8 @@ export const en: Translation = {
 	[Key.publishedAt]: "Published at",
 
 	[Key.projects]: "Projects",
+	[Key.backToProjects]: "Back to projects",
+	[Key.readMore]: "Read more",
 	[Key.posts]: "Posts",
 	[Key.noProjects]: "No projects yet. Add a .md file under src/content/projects to list one here.",
 	[Key.noPosts]: "No posts yet.",

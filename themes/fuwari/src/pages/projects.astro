@@ -7,6 +7,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { formatProjectPeriod } from "../_colophon/i18n";
 import { siteConfig } from "../config";
 import { isSafeLink } from "../_colophon/social";
+import { getProjectUrlBySlug } from "../utils/url-utils";
 
 const projects = (await getCollection("projects")).sort(
 	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
@@ -30,16 +31,25 @@ const pageTitle = i18n(I18nKey.projects);
                     <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9]" />
                 )}
                 <div class="p-5">
-                    <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">{project.data.title}</h2>
+                    <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">
+                        <a href={getProjectUrlBySlug(project.slug)} class="hover:text-[var(--primary)] transition-colors">
+                            {project.data.title}
+                        </a>
+                    </h2>
                     {period && <p class="text-neutral-500 dark:text-neutral-400 text-xs font-mono mb-2">{period}</p>}
                     {project.data.description && (
                         <p class="text-neutral-500 dark:text-neutral-400 text-sm mb-3">{project.data.description}</p>
                     )}
-                    {project.data.link && isSafeLink(project.data.link) && (
-                        <a href={project.data.link.trim()} target="_blank" rel="noopener noreferrer" class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
-                            {i18n(I18nKey.viewProject)}
+                    <div class="flex flex-wrap gap-2">
+                        <a href={getProjectUrlBySlug(project.slug)} class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
+                            {i18n(I18nKey.readMore)}
                         </a>
-                    )}
+                        {project.data.link && isSafeLink(project.data.link) && (
+                            <a href={project.data.link.trim()} target="_blank" rel="noopener noreferrer" class="btn-card rounded-lg px-3 py-2 text-sm inline-block">
+                                {i18n(I18nKey.viewProject)}
+                            </a>
+                        )}
+                    </div>
                 </div>
             </article>
             );

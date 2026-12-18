@@ -36,6 +36,8 @@ export const zh_TW: Translation = {
 	[Key.publishedAt]: "發佈於",
 
 	[Key.projects]: "作品",
+	[Key.backToProjects]: "返回作品列表",
+	[Key.readMore]: "閱讀全文",
 	[Key.posts]: "文章",
 	[Key.noProjects]: "還沒有作品。在 src/content/projects 新增一個 .md 就會出現在這裡。",
 	[Key.noPosts]: "還沒有文章。",

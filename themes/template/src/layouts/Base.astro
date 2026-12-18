@@ -5,6 +5,7 @@ import Head from "../_colophon/Head.astro";
 import CodeCopy from "../_colophon/CodeCopy.astro";
 import Analytics from "../_colophon/analytics.astro";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
 import SocialLinks from "../_colophon/SocialLinks.astro";
 import { toHtmlLang } from "../_colophon/head";
 import { siteRootBase } from "../_colophon/multilingual";
@@ -161,6 +162,7 @@ const labels: Record<string, string> = {
       />
       {siteRss && <a href="/rss.xml">RSS</a>}
       <a href={sitemapHref}>{t("sitemap")}</a>
+      <ColophonCredit />
       <nav data-content-card aria-label={t("content")} class="content-card">
         <span class="content-card-title">{t("content")}</span>
         <a data-content-link="posts" href={`${base}archive/#posts`}>

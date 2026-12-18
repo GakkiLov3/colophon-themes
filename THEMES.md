@@ -4,16 +4,16 @@
 
 ## 换主题只换外观
 
-**允许差异**：配色、字体、字号、间距、圆角、卡片形态、明暗细节、首页排布、搜索交互、阅读时间 / 目录 / 置顶 / 上下篇 / 作品详情 / 评论位、小笺热力图配色细节。
+**允许差异**：配色、字体、字号、间距、圆角、卡片形态、明暗细节、首页排布、搜索交互、阅读时间 / 目录 / 置顶 / 上下篇 / 作品列表卡片形态与详情页题图、标题排版 / 评论位、小笺热力图配色细节。
 
-**不允许差异**：内容路径、必需路由、设置项行为、头部标签、语言覆盖、多语言外壳与切换、通用 Markdown 渲染结果、小笺热力图 / 点击跳转 / 聚合 / 排序与标记契约。
+**不允许差异**：内容路径、必需路由、设置项行为、头部标签、语言覆盖、多语言外壳与切换、通用 Markdown 渲染结果、作品详情页与正文 Markdown 渲染、Colophon 页脚署名、小笺热力图 / 点击跳转 / 聚合 / 排序与标记契约。
 
 ## 内容契约（不可变）
 
 | 路径 | 要求 |
 |---|---|
 | `src/content/posts/*.md` | 扁平文件；`title`、`published`、`description`、`tags`、`cover`；接受空字符串、未加引号 `YYYY-MM-DD`、tags trim 去空 |
-| `src/content/projects/*.md` | 扁平文件；`title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present`）；不要求 `published` / `tags` / `repoUrl` |
+| `src/content/projects/*.md` | 扁平文件；`title`、`cover`、`link`、`description`、`order`；可选 `start` / `end`（`YYYY-MM`，`end: present`）；不要求 `published` / `tags` / `repoUrl`；正文为 Markdown（文字与多图可自由穿插，与文章能力对齐，必须在 `/projects/<slug>/` 详情页渲染） |
 | `src/content/notes/*.md` | 小笺：`date`（`YYYY-MM-DD`）+ 正文 Markdown；无标题 / 摘要 / 描述 / 封面 / `tags`（旧残留忽略）；排序 date 倒序、同日 slug 倒序 |
 | `src/content/spec/about.md` | 关于页正文；允许空 frontmatter；缺失回退 `profile.bio \|\| profile.tagline`，不报错 |
 | `src/data/profile.json` | `name`、`tagline`、`avatar`、`bio`、`email`、`social[{name,url}]`；禁止写死上游姓名 |
@@ -21,13 +21,14 @@
 
 扩展字段（如 `draft`、`pinned`）必须可选且有默认值；warning 级校验（如标题超长）不能拒绝构建。换主题 / 更新主题文件时只补缺省、保留用户已有值（含 `false` / `0` / `""` / 数组），保护 `site.json`、`spec/about.md` 与已发布小笺；存在未发布小笺草稿时先阻止并提示。
 
-## 必需路由（11 条 + 404）
+## 必需路由（12 条 + 404）
 
 | 路由 | 要点 |
 |---|---|
 | `/` | `h1=1`；有空文章 / 空作品态；无上游样板文案 |
 | `/posts/<slug>/` | 标题 `<h1>`；草稿不生成公开页 |
-| `/projects/` | `h1=1`；按 `order` 升序 SSR 输出；有 `start`/`end` 显示本地化时段（`2024.09 — 至今` / `Sep 2024 — Present`） |
+| `/projects/` | `h1=1`；按 `order` 升序 SSR 输出；有 `start`/`end` 显示本地化时段（`2024.09 — 至今` / `Sep 2024 — Present`）；卡片标题链接到 `/projects/<slug>/` |
+| `/projects/<slug>/` | 作品详情页：`h1=1`，用共享 Markdown 渲染作品正文（文字、图片穿插、标题、列表、代码、Admonitions、GitHub 卡片、Spoiler、`::video`、KaTeX），展示题图 / 描述 / 本地化时段 / 安全外链（`target="_blank"` + `rel="noopener noreferrer"`）并返回列表；见下节 |
 | `/about/` | `h1=1`；读 `spec/about.md` |
 | `/archive/` | 文章 + 作品双时间线：`data-timeline="posts"` / `"projects"`，锚点 `#posts` / `#projects`；文章按 `published` 倒序；作品按 `start` 倒序、`end: present` 标至今 / Present、无日期作品按 `order` 末尾 |
 | `/tags/` | `h1=1`；只收文章标签；安全单段 slug（`A/B` 与 `A B` 规范化合并） |
@@ -38,6 +39,19 @@
 | `/sitemap-index.xml` | 自动生成；过滤规则先剥 `BASE_PATH` 再锚定根路径；含小笺、无 `/notes/tag/` |
 
 旧路径（如 `/blog/`）保留带 `BASE_URL` 的静态重定向页（`canonical` + `meta refresh` + `location.replace` + `noindex`），不进 sitemap。
+
+## 作品详情：所有主题的地板能力
+
+- 作品与文章的内容能力对齐：`src/content/projects/<slug>.md` 的 Markdown 正文必须被完整渲染，可包含多段文字、穿插多张图片、`##` 及以下标题（页面标题独占唯一 `h1`）、列表、引用、代码块、Admonitions、`::github{repo=...}`、Spoiler、`::video{src=...}` 与 KaTeX 公式；渲染统一走 `_shared/markdown.ts` + `.css`，图片带 `loading="lazy"` + `decoding="async"`，本地 `public/` 图片读取真实宽高。
+- `.site.json#capabilities.provides` 必须含 `projects.detail`；`src/pages/projects/[...slug].astro` 必须存在并渲染正文。`/projects/` 列表卡片标题链接到详情页，详情页有返回 `/projects/` 的链接；`link` 外链继续保留为 `target="_blank" rel="noopener noreferrer"`。
+- 详情页与列表页在所有声明语言、根路径 `/` 与子路径 `/demo/` 下都要输出完整页面外壳（canonical / hreflang / 语言切换器 / 单条 `WebSite` JSON-LD / `og:image` 优先作品 `cover` / 明暗 / `theme-color` / `data-colophon-credit`）；每页 `h1=1`。
+- 题图可以像 Fuwari 作品页那样更突出、标题层级可以更轻，但这是呈现差异；**内容展示能力不允许缩水**。checker 会注入带图片、标题、公式、Admonition、Spoiler、代码与外链的作品 fixture，在根路径与子路径、默认语言与 `en` 壳中逐项验证。
+
+## 页脚 Colophon 署名：地板能力
+
+- 每个通过 Colophon 生成的站点，每一页（含 `/404`、小笺与作品详情）页脚都必须有 `data-colophon-credit` 容器，显示 `Powered by Colophon`，其中 `Colophon` 链接到 `https://colophonapp.pages.dev/`，带 `target="_blank"` 与 `rel="noopener noreferrer"`。
+- 统一使用 `_shared/ColophonCredit.astro`（`pnpm sync:kit` 同步到各主题 `src/_colophon/`）；不要把上游的 `Powered by Astro & Fuwari` 等旧署名保留成第二条署名。品牌文字固定为英文 `Powered by Colophon`，样式可随主题调整，但标记与链接必须存在。
+- checker 在所有页面检查（含 404、小笺空状态、作品详情与多语言壳）该署名及链接属性。
 
 ## 小笺：四主题地板（无标签）
 
@@ -55,7 +69,7 @@
 - `options[]`：`key`、`label`、`labelEn?`、`type`（`number` / `boolean` / `string` / `select` / `image`）、`default`、可选 `min/max/step/choices/group/hint/requires`。`type: "image"` 渲染为路径 + 上传 + 清除；`select` 用 `choices: [{value,label,labelEn?}]`；工作台只显示 `group` 为 `look/content/features` 且所需能力已提供的项（未声明不显示，不是置灰）。
 - 内置选项：`themeColorHue`（0–360）、`postsPerPage`、`features.rss`、`features.katex`、`banner.src` / `banner.position`（Fuwari）。站点级设置：`lang`、`shareImage`、`identity.{logo,favicon,footer}`、`menu[{label,href}]`、`features.robots`、`analytics.{id,showOnSite}`、`verification.{google,bing}`。
 - **能力必须对应可见效果**：不能只把变量接到 `accent-color` / `:focus-visible` / `::selection`。`themeColor` 仅当主色明显随 `themeColorHue` 变化时声明；黑白极简主题（Sphere）不得声明 `themeColorHue` / `themeColor`。checker 校验 `themeColor` 主题的构建 CSS 把色相变量用于可见主色。
-- 天花板能力：`search`、`archive`、`tags`、`pagination`、`toc`、`readingTime`、`projects.detail`、`comments`、`jsonld`、`shareImage`、`themeColor`、`banner`；`katex` 已是地板要求（`features.katex` 默认 `true`、`requires: "katex"`）；`banner` 目前由 Fuwari 提供。
+- 天花板能力：`search`、`archive`、`tags`、`pagination`、`toc`、`readingTime`、`comments`、`jsonld`、`shareImage`、`themeColor`、`banner`；地板能力为 `notes`、`projects.detail`、`katex`（`features.katex` 默认 `true`、`requires: "katex"`）；`banner` 目前由 Fuwari 提供。
 
 ## 头部、安全、多语言与图片
 
@@ -91,11 +105,11 @@ pnpm sync:kit:check
 pnpm check:theme all        # 或 fuwari / cactus / sphere / template
 ```
 
-`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致；必需页面文件；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入 fixture 文章 / 作品 / 标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
+`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致（含 `projects.detail`）；必需页面文件（含 `src/pages/projects/[...slug].astro`）；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入 fixture 文章 / 作品（含图文 Markdown 正文）/ 标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、作品列表到详情链接 / 详情正文渲染 / 正文图片无重复 base 且懒加载 / 外链与返回列表、每页 `Powered by Colophon` 署名与链接属性、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
 
 新增主题步骤：
 
 1. 复制 `themes/template` 为 `themes/<id>/`（或在 GitHub 用 `colophon-theme-template` 仓库），修改 `.site.json#id/name/demo` 与视觉，保留内容契约与 `src/_colophon/`。
 2. 补齐 starter 内容：`posts/hello-world.md`、`projects/sample-project.md`、`notes/*.md`、`spec/about.md`、`data/profile.json`、`data/site.json`；运行 `pnpm sync:kit && pnpm check:theme <id>` 与 `astro check`。
 3. 在 `themes.json` 加一行（`id/name/description/descriptionEn/demo/dir/thumb`）并推送 `main`。
-4. 在 `https://colophonapp.pages.dev/app/` 用该主题新建测试站并发布一次，逐条 `curl` 验收 `/`、`/posts/hello-world/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml` 与 `og:image`。
+4. 在 `https://colophonapp.pages.dev/app/` 用该主题新建测试站并发布一次，逐条 `curl` 验收 `/`、`/posts/hello-world/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/projects/sample-project/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`、`og:image` 与页脚 `Powered by Colophon` 署名。

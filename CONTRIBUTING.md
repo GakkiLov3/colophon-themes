@@ -23,11 +23,13 @@ cp -R themes/template themes/<id>
 cd themes/<id> && pnpm install && pnpm dev
 ```
 
-1. **Content and routes**: keep the fixed content paths and 11 required routes from [THEMES.md](./THEMES.md). Starter content must include `posts/hello-world.md`, `projects/sample-project.md`, `notes/*.md`, `spec/about.md`, `data/profile.json` and `data/site.json`.
-2. **`.site.json`**: declare `id`, `build` (`packageManager`, `node`, `command`, `output`, `rewriteBase`), `content`, `postFields`, `projectFields`, `languages`, `options` and `routes`, plus `capabilities` (`catalog: 1`, `provides` includes `notes` and `katex`). For pnpm, set `"packageManager": "pnpm@<ver>"` in `package.json`. Read `SITE_URL` and `BASE_PATH` in `astro.config.*`.
+1. **Content and routes**: keep the fixed content paths and 12 required routes from [THEMES.md](./THEMES.md). Starter content must include `posts/hello-world.md`, `projects/sample-project.md`, `notes/*.md`, `spec/about.md`, `data/profile.json` and `data/site.json`.
+2. **`.site.json`**: declare `id`, `build` (`packageManager`, `node`, `command`, `output`, `rewriteBase`), `content`, `postFields`, `projectFields`, `languages`, `options` and `routes`, plus `capabilities` (`catalog: 1`, `provides` includes `notes`, `projects.detail` and `katex`). For pnpm, set `"packageManager": "pnpm@<ver>"` in `package.json`. Read `SITE_URL` and `BASE_PATH` in `astro.config.*`.
 3. **Notes are floor capability**: every theme and the template must implement `/notes/` with the 365-day heatmap, clickable days jumping to the month/day timeline, localized empty state and no tags. Use `_shared/notes.ts` and `_shared/notes.css`; do not copy the logic.
-4. **Head, security, i18n, images**: follow [THEMES.md](./THEMES.md#头部安全多语言与图片). All user-controlled URLs go through the shared allowlist helpers; every public page has one `<h1>` and full head metadata; `zh_CN` and `en` UI strings are complete; every declared language builds its own shell.
-5. **Theme options must be visible**: `capabilities.provides` and `options[].requires` mean users can see the setting working, not just that the theme reads a field. Minimal monochrome themes such as Sphere must not declare `themeColorHue` / `themeColor`.
+4. **Project detail is floor capability**: every theme and the template must implement `/projects/<slug>/` and render the project's full Markdown body (text and images interleaved) with the same Markdown pipeline as posts; list cards link to the detail page, external links are preserved and the page links back to `/projects/`. Do not reduce projects to a single cover and description.
+5. **Footer credit is floor capability**: every page (including 404, notes and project detail) must render `_shared/ColophonCredit.astro` so `Powered by Colophon` links to <https://colophonapp.pages.dev/> with `target="_blank"` and `rel="noopener noreferrer"`; remove upstream `Powered by …` credits.
+6. **Head, security, i18n, images**: follow [THEMES.md](./THEMES.md#头部安全多语言与图片). All user-controlled URLs go through the shared allowlist helpers; every public page has one `<h1>` and full head metadata; `zh_CN` and `en` UI strings are complete; every declared language builds its own shell.
+7. **Theme options must be visible**: `capabilities.provides` and `options[].requires` mean users can see the setting working, not just that the theme reads a field. Minimal monochrome themes such as Sphere must not declare `themeColorHue` / `themeColor`.
 
 ## Verify locally
 
@@ -51,7 +53,7 @@ cd themes/cactus && pnpm biome check
 
 1. Add the registration row (`id`, `name`, `description`, `descriptionEn`, `demo`, `dir`, `thumb`) to `themes.json` and push `main`.
 2. Create a test site in <https://colophonapp.pages.dev/app/> with the theme and publish once.
-3. `curl` every required route (`/`, `/posts/hello-world/`, `/about/`, `/archive/`, `/tags/`, `/projects/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`) and `og:image`; confirm `</html>` ending, one `<h1>`, clickable heatmap days and no `/notes/tag/`.
+3. `curl` every required route (`/`, `/posts/hello-world/`, `/projects/sample-project/`, `/about/`, `/archive/`, `/tags/`, `/projects/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`), `og:image` and the `Powered by Colophon` footer credit; confirm `</html>` ending, one `<h1>`, project detail renders its Markdown body and linked images, clickable heatmap days and no `/notes/tag/`.
 4. Confirm the change in a real browser (desktop light/dark, declared languages, notes heatmap on a narrow viewport if touched).
 
 ## Pull requests

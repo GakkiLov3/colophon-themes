@@ -23,11 +23,13 @@ cp -R themes/template themes/<id>
 cd themes/<id> && pnpm install && pnpm dev
 ```
 
-1. **内容与路由**：保持 [THEMES.md](./THEMES.md) 的固定内容路径与 11 条必需路由；starter 必须含 `posts/hello-world.md`、`projects/sample-project.md`、`notes/*.md`、`spec/about.md`、`data/profile.json` 与 `data/site.json`。
-2. **`.site.json`**：声明 `id`、`build`（`packageManager`、`node`、`command`、`output`、`rewriteBase`）、`content`、`postFields`、`projectFields`、`languages`、`options`、`routes` 与 `capabilities`（`catalog: 1`，`provides` 含 `notes`、`katex`）。用 pnpm 时 `package.json` 写 `"packageManager": "pnpm@<ver>"`；`astro.config.*` 读 `SITE_URL` 与 `BASE_PATH`。
+1. **内容与路由**：保持 [THEMES.md](./THEMES.md) 的固定内容路径与 12 条必需路由；starter 必须含 `posts/hello-world.md`、`projects/sample-project.md`、`notes/*.md`、`spec/about.md`、`data/profile.json` 与 `data/site.json`。
+2. **`.site.json`**：声明 `id`、`build`（`packageManager`、`node`、`command`、`output`、`rewriteBase`）、`content`、`postFields`、`projectFields`、`languages`、`options`、`routes` 与 `capabilities`（`catalog: 1`，`provides` 含 `notes`、`projects.detail`、`katex`）。用 pnpm 时 `package.json` 写 `"packageManager": "pnpm@<ver>"`；`astro.config.*` 读 `SITE_URL` 与 `BASE_PATH`。
 3. **小笺是地板能力**：所有主题与模板必须实现 `/notes/`：365 天热力图、点击有内容的日期跳到月→日时间线、本地化空状态、无标签；使用 `_shared/notes.ts` 与 `_shared/notes.css`，不要复制逻辑。
-4. **头部、安全、多语言、图片**：遵循 [THEMES.md](./THEMES.md) 相应小节；所有用户可控 URL 走共享白名单；每页单一 `<h1>` 与完整 head；`zh_CN` / `en` 界面文案完整；每种声明语言构建独立外壳。
-5. **能力必须可见**：`capabilities.provides` 与 `options[].requires` 表示用户在成品站上能看到设置生效，不是“主题读了字段”。黑白极简主题（如 Sphere）不得声明 `themeColorHue` / `themeColor`。
+4. **作品详情是地板能力**：所有主题与模板必须实现 `/projects/<slug>/`，用与文章相同的 Markdown 管线渲染作品完整正文（文字、多图自由穿插）；列表卡片链接到详情，保留外链，详情页有返回 `/projects/` 的链接。不得把作品缩水成一张封面加一句描述。
+5. **页脚署名是地板能力**：每一页（含 404、小笺与作品详情）都必须通过 `_shared/ColophonCredit.astro` 输出 `Powered by Colophon`，链接到 <https://colophonapp.pages.dev/> 且带 `target="_blank"` 与 `rel="noopener noreferrer"`；移除上游 `Powered by …` 署名。
+6. **头部、安全、多语言、图片**：遵循 [THEMES.md](./THEMES.md) 相应小节；所有用户可控 URL 走共享白名单；每页单一 `<h1>` 与完整 head；`zh_CN` / `en` 界面文案完整；每种声明语言构建独立外壳。
+7. **能力必须可见**：`capabilities.provides` 与 `options[].requires` 表示用户在成品站上能看到设置生效，不是“主题读了字段”。黑白极简主题（如 Sphere）不得声明 `themeColorHue` / `themeColor`。
 
 ## 本地验证
 
@@ -51,7 +53,7 @@ cd themes/cactus && pnpm biome check
 
 1. 在 `themes.json` 增加一行（`id`、`name`、`description`、`descriptionEn`、`demo`、`dir`、`thumb`），推送 `main`。
 2. 在 <https://colophonapp.pages.dev/app/> 用该主题新建测试站并发布一次。
-3. 逐条 `curl` 必需路由（`/`、`/posts/hello-world/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`）与 `og:image`；确认以 `</html>` 收尾、单一 `<h1>`、热力图日期可点击跳转、无 `/notes/tag/`。
+3. 逐条 `curl` 必需路由（`/`、`/posts/hello-world/`、`/projects/sample-project/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`）、`og:image` 与页脚 `Powered by Colophon` 署名；确认以 `</html>` 收尾、单一 `<h1>`、作品详情渲染 Markdown 正文与图片、热力图日期可点击跳转、无 `/notes/tag/`。
 4. 再用真实浏览器核对（桌面明暗、声明语言；若改了热力图再看窄屏）。
 
 ## Pull Request

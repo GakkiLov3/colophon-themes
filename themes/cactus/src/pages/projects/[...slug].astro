@@ -1,0 +1,92 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import path from "node:path";
+import { readImageSize } from "@/_colophon/images";
+import { isSafeAssetUrl, isSafeLink } from "@/_colophon/social";
+import PageLayout from "@/layouts/Base.astro";
+import { siteBuildLang } from "@/site.config";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { t } from "../../i18n";
+
+export async function getStaticPaths() {
+	const projects = await getCollection("projects");
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+interface Props {
+	project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const cover = (project.data.cover || "").trim();
+const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
+const coverSize =
+	coverSafe.startsWith("/")
+		? readImageSize(path.resolve(process.cwd(), "public"), coverSafe)
+		: null;
+const safeLink =
+	project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
+const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+const meta = {
+	title: project.data.title,
+	description: project.data.description,
+	ogImage: coverSafe || undefined,
+};
+---
+
+<PageLayout meta={meta}>
+	<article class="grow break-words" data-pagefind-body>
+		<a class="cactus-link mb-6 inline-block text-sm" href="/projects/">← {t("backToProjects")}</a>
+
+		{
+			coverSafe && (
+				<div class="mb-6 aspect-video">
+					<img
+						alt={project.data.title}
+						src={coverSafe}
+						width={coverSize?.width}
+						height={coverSize?.height}
+						loading="lazy"
+						decoding="async"
+						class="h-full w-full rounded object-cover"
+					/>
+				</div>
+			)
+		}
+
+		{
+			period && (
+				<p class="text-muted mb-1 font-mono text-xs">{period}</p>
+			)
+		}
+		<h1 class="title">{project.data.title}</h1>
+		{
+			project.data.description && (
+				<p class="text-muted mt-1">{project.data.description}</p>
+			)
+		}
+		{
+			safeLink && (
+				<p class="mt-3">
+					<a class="cactus-link" href={safeLink} target="_blank" rel="noopener noreferrer">
+						{t("viewProject")}
+					</a>
+				</p>
+			)
+		}
+
+		<div
+			class="prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-muted prose-headings:hover:before:text-accent mt-8 sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none"
+		>
+			<Content />
+		</div>
+	</article>
+
+	<p class="mt-10">
+		<a class="cactus-link text-sm" href="/projects/">← {t("backToProjects")}</a>
+	</p>
+</PageLayout>

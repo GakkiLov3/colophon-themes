@@ -73,6 +73,6 @@
   ],
   "capabilities": {
     "catalog": 1,
-    "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "themeColor", "katex", "notes"]
+    "provides": ["archive", "tags", "pagination", "jsonld", "shareImage", "themeColor", "katex", "notes", "projects.detail"]
   }
 }

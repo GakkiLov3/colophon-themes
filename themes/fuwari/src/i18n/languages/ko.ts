@@ -36,6 +36,8 @@ export const ko: Translation = {
 	[Key.publishedAt]: "게시일",
 
 	[Key.projects]: "프로젝트",
+	[Key.backToProjects]: "작품 목록으로 돌아가기",
+	[Key.readMore]: "자세히 보기",
 	[Key.posts]: "게시물",
 	[Key.noProjects]: "아직 프로젝트가 없습니다. src/content/projects에 .md 파일을 추가하세요.",
 	[Key.noPosts]: "아직 게시물이 없습니다.",

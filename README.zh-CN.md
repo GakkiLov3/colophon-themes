@@ -41,7 +41,9 @@ _shared/          head / i18n / Markdown / 小笺 / 多语言共享实现的唯�
 每套主题都必须满足同一套契约（详情见 [THEMES.md](./THEMES.md)）：
 
 - 固定路径：扁平 `src/content/{posts,projects,notes}/*.md`、`src/content/spec/about.md`、`src/data/{profile,site}.json`。
-- 11 条必需路由：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`。
+- 12 条必需路由：`/`、`/posts/<slug>/`、`/projects/`、`/projects/<slug>/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`。
+- 作品详情是所有主题的地板能力：`/projects/<slug>/` 用与文章相同的 Markdown 管线渲染完整正文（文字与多图自由穿插），列表卡片链接到详情并保留外链；`capabilities.provides` 必含 `projects.detail`。
+- 页脚署名是地板能力：每一页（含 404、小笺与作品详情）通过 `_shared/ColophonCredit.astro` 显示 `Powered by Colophon` 并链接到 <https://colophonapp.pages.dev/>，替换上游旧的 `Powered by …` 署名。
 - `/notes/` 是所有主题的地板能力：365 天热力图、点击有内容的日期跳到月→日时间线、本地化空状态、无标签；小笺不进归档、RSS、标签与搜索。
 - 多语言外壳与 head / Markdown / analytics / social 共享实现来自 `_shared/`；用 `pnpm sync:kit` 同步，禁止手改 `src/_colophon/`。
 - 质量基线：每页单一 `<h1>`、canonical / JSON-LD / OG / Twitter、URL 白名单、`zh_CN` + `en` 界面文案、本地图片真实宽高 + 懒加载。

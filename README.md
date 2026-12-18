@@ -41,7 +41,9 @@ _shared/          single source for head / i18n / Markdown / notes / multilingua
 Every theme follows the same contract (details in [THEMES.md](./THEMES.md)):
 
 - Fixed paths: flat `src/content/{posts,projects,notes}/*.md`, `src/content/spec/about.md`, `src/data/{profile,site}.json`.
-- 11 required routes: `/`, `/posts/<slug>/`, `/projects/`, `/about/`, `/archive/`, `/tags/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`.
+- 12 required routes: `/`, `/posts/<slug>/`, `/projects/`, `/projects/<slug>/`, `/about/`, `/archive/`, `/tags/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`.
+- Project detail is a floor capability for every theme: `/projects/<slug>/` renders the full Markdown body (text and multiple images interleaved) with the same Markdown pipeline as posts; list cards link to it and external links are preserved. `capabilities.provides` includes `projects.detail`.
+- Footer credit is a floor capability: every page (including 404, notes and project details) shows `Powered by Colophon` linked to <https://colophonapp.pages.dev/> via `_shared/ColophonCredit.astro`; upstream `Powered by …` credits are replaced.
 - `/notes/` is a floor capability for every theme: 365-day heatmap, click a populated day to jump to the month/day timeline, localized empty state, no tags; notes stay out of archive, RSS, tags and search.
 - Multilingual shells and shared head / Markdown / analytics / social helpers come from `_shared/`; copy with `pnpm sync:kit` and never edit `src/_colophon/` by hand.
 - Quality baseline: one `<h1>` per page, canonical / JSON-LD / OG / Twitter, URL allowlists, `zh_CN` + `en` UI strings, real image sizes + lazy loading.

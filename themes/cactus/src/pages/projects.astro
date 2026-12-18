@@ -43,16 +43,22 @@ const meta = { title: t("projects"), description: t("projectsDesc") };
 								/>
 							)}
 							<h2 class="text-lg font-semibold">
-								{safeLink ? (
-									<a class="cactus-link" href={safeLink} target="_blank" rel="noopener noreferrer">
-										{project.data.title}
-									</a>
-								) : (
-									project.data.title
-								)}
+								<a class="cactus-link" href={`/projects/${project.id}/`}>
+									{project.data.title}
+								</a>
 							</h2>
 							{period && <p class="text-muted mt-1 font-mono text-xs">{period}</p>}
 							{project.data.description && <p class="text-muted mt-1">{project.data.description}</p>}
+							<div class="mt-3 flex flex-wrap items-center gap-4">
+								<a class="cactus-link text-sm" href={`/projects/${project.id}/`}>
+									{t("readMore")}
+								</a>
+								{safeLink && (
+									<a class="cactus-link text-sm" href={safeLink} target="_blank" rel="noopener noreferrer">
+										{t("viewProject")}
+									</a>
+								)}
+							</div>
 						</li>
 					);
 				})}

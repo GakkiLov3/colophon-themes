@@ -3,6 +3,7 @@ import { getCollection } from "astro:content"
 import { t } from "../i18n"
 import { SITE, siteBuildLang, siteDefaultLanguage, siteIdentity, siteLanguages } from "@consts"
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro"
+import ColophonCredit from "../_colophon/ColophonCredit.astro"
 import { normalizeNotes, noteHref } from "../_colophon/notes"
 import SocialLinks from "../_colophon/SocialLinks.astro"
 import profile from "../data/profile.json"
@@ -87,6 +88,9 @@ const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL :
             />
             <div class="text-sm mt-1">
               {siteIdentity.footer ? siteIdentity.footer : <>© {year} {SITE.TITLE} · {t("allRightsReserved")}</>}
+            </div>
+            <div class="text-xs">
+              <ColophonCredit />
             </div>
           </div>
 

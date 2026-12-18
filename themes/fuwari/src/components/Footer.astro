@@ -2,6 +2,7 @@
 
 import { profileConfig, siteAnalytics, siteConfig, siteDefaultLanguage, siteFeatures, siteIdentity, siteLanguages } from "../config";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
 import Analytics from "../_colophon/analytics.astro";
 import { url } from "../utils/url-utils";
 
@@ -47,8 +48,6 @@ const viewsSuffix = (() => {
         )}
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href={sitemapHref}>Sitemap</a><br>
         <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="views" path={Astro.url.pathname} suffix={viewsSuffix} />
-        Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
+        <ColophonCredit />
     </div>
 </div>

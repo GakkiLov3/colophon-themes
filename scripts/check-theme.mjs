@@ -57,16 +57,34 @@ order: 99
 start: "2025-03"
 end: present
 ---
+## ${fixturePhrase}_PROJECT_SECTION
+
+${fixturePhrase}_PROJECT_BODY paragraph with **${fixturePhrase}_PROJECT_BOLD** and [${fixturePhrase}_PROJECT_LINK](https://example.com/${fixturePhrase}_PROJECT_LINK).
+
+![${fixturePhrase}_PROJECT_IMAGE](/uploads/colophon-project-check.png)
+
+:::note
+${fixturePhrase}_PROJECT_ADMONITION
+:::
+
+:spoiler[${fixturePhrase}_PROJECT_SPOILER]
+
+Inline math: $a^2 + b^2 = c^2$.
+
+\`\`\`js
+console.log("${fixturePhrase}_PROJECT_CODE");
+\`\`\`
 `;
 const fixtureProjectMarkdownB = `---
 title: ${fixtureProjectTitleB}
 cover: ""
-link: ""
+link: "https://example.com/colophon-check-project"
 description: ${fixturePhrase} project finished
 order: 98
 start: "2024-01"
 end: "2024-06"
 ---
+${fixturePhrase}_PROJECT_BODY_B
 `;
 const fixtureMarkdown = `---
 title: Colophon Check Fixture
@@ -487,6 +505,7 @@ function staticChecks(theme, themeDir) {
   const provided = new Set(manifest.capabilities.provides);
   warnOrFail(theme, provided.has("katex"), "capabilities.provides 缺少 katex（KaTeX 为基础能力）");
   warnOrFail(theme, provided.has("notes"), "capabilities.provides 缺少 notes（0.4 起小笺是所有主题的地板能力）");
+  warnOrFail(theme, provided.has("projects.detail"), "capabilities.provides 缺少 projects.detail（作品详情页与 Markdown 正文是所有主题的地板能力）");
   const notesSourceFiles = relList(path.join(themeDir, "src/pages"));
   warnOrFail(
     theme,
@@ -560,6 +579,7 @@ function staticChecks(theme, themeDir) {
     ["src/pages/archive.astro", "src/pages/archive/index.astro"],
     ["src/pages/about.astro", "src/pages/about/index.astro"],
     ["src/pages/projects.astro", "src/pages/projects/index.astro"],
+    ["src/pages/projects/[...slug].astro"],
     ["src/pages/tags.astro", "src/pages/tags/index.astro"],
     ["src/pages/404.astro"],
     ["src/pages/rss.xml.ts"],
@@ -570,6 +590,14 @@ function staticChecks(theme, themeDir) {
     const found = alternatives.find((rel) => fs.existsSync(path.join(themeDir, rel)));
     warnOrFail(theme, !!found, `缺少必需页面文件：${alternatives.join(" 或 ")}`);
   }
+  const projectDetailFile = path.join(themeDir, "src/pages/projects/[...slug].astro");
+  warnOrFail(
+    theme,
+    /(render\s*\(|Content\b|ArticleBottomLayout|Markdown)/.test(
+      fs.readFileSync(projectDetailFile, "utf8"),
+    ),
+    "src/pages/projects/[...slug].astro 必须渲染作品 Markdown 正文",
+  );
   for (const field of ["title", "cover", "link", "description", "order", "start", "end"]) {
     warnOrFail(
       theme,
@@ -629,6 +657,22 @@ function checkHead(theme, file, label, { is404 = false, basePath = "/", expected
     warnOrFail(theme, ogMatch[1].includes(basePath.replace(/\/+$/, "") + "/"), `${label}: 子路径 og:image 未包含 ${basePath}`);
   }
   warnOrFail(theme, /name="theme-color"/.test(html), `${label}: 缺少 theme-color`);
+  const credit = html.match(/<[^>]*\bdata-colophon-credit\b[^>]*>[\s\S]*?<\/[^>]+>/i)?.[0] ?? "";
+  warnOrFail(
+    theme,
+    !!credit && /Powered by/i.test(credit) && /Colophon/.test(credit),
+    `${label}: 缺少页脚 Powered by Colophon 品牌署名`,
+  );
+  const creditLink = credit.match(/<a\b[^>]*>[\s\S]*?<\/a>/i)?.[0] ?? "";
+  warnOrFail(
+    theme,
+    !!creditLink &&
+      /\bhref="https:\/\/colophonapp\.pages\.dev\/?"/i.test(creditLink) &&
+      /\btarget="_blank"/i.test(creditLink) &&
+      /\brel="noopener noreferrer"/i.test(creditLink) &&
+      /Colophon/.test(creditLink),
+    `${label}: Powered by Colophon 署名需要链接到 https://colophonapp.pages.dev/ 并带 target=_blank + rel="noopener noreferrer"`,
+  );
   const h1 = html.match(/<h1(?:\s|>)/g) ?? [];
   warnOrFail(theme, h1.length === 1, `${label}: <h1> 数量应为 1，实际 ${h1.length}`);
   if (is404) {
@@ -906,6 +950,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     ["index.html", "首页"],
     ["posts/" + fixtureName + "/index.html", "示例文章"],
     ["projects/index.html", "作品列表"],
+    ["projects/" + fixtureProjectName + "/index.html", "作品详情"],
+    ["projects/" + fixtureProjectNameB + "/index.html", "作品详情 B"],
     ["about/index.html", "关于页"],
     ["archive/index.html", "归档页"],
     ["tags/index.html", "标签索引"],
@@ -1404,6 +1450,84 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     idxSample < idxFinished && idxFinished < idxPresent,
     "/projects/ 仍应按 order 升序（示例 order 1 → 98 → 99）",
   );
+
+  // Project detail floor: every language shell links list cards to detail pages,
+  // renders the Markdown body with shared extensions/images and preserves external links.
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const expectedBase = `${rootBase}${prefix}`;
+    const listHtml = fs.readFileSync(path.join(outDir, `${prefix}projects/index.html`), "utf8");
+    for (const slug of [fixtureProjectName, fixtureProjectNameB]) {
+      const href = `${expectedBase}projects/${slug}/`;
+      warnOrFail(theme, hasAnchor(listHtml, href), `[${lang}] /projects/ 列表缺少作品详情链接 ${href}`);
+    }
+    const detailHtml = fs.readFileSync(
+      path.join(outDir, `${prefix}projects/${fixtureProjectName}/index.html`),
+      "utf8",
+    );
+    for (const needle of [
+      `${fixturePhrase}_PROJECT_SECTION`,
+      `${fixturePhrase}_PROJECT_BODY`,
+      `<strong>${fixturePhrase}_PROJECT_BOLD</strong>`,
+      `href="https://example.com/${fixturePhrase}_PROJECT_LINK"`,
+      `${fixturePhrase}_PROJECT_ADMONITION`,
+      `${fixturePhrase}_PROJECT_SPOILER`,
+      "colophon-admonition",
+      "colophon-spoiler",
+      `${fixturePhrase}_PROJECT_CODE`,
+      "data-colophon-code-copy",
+    ]) {
+      warnOrFail(theme, detailHtml.includes(needle), `[${lang}] 作品详情页缺少 Markdown 正文内容：${needle}`);
+    }
+    warnOrFail(
+      theme,
+      /class="[^"]*\bkatex\b[^"]*"/.test(detailHtml),
+      `[${lang}] 作品详情页正文里的行内公式未经过 KaTeX`,
+    );
+    const expectedImage = `${expectedBase}uploads/colophon-project-check.png`;
+    const projectImageTag =
+      [...detailHtml.matchAll(/<img\b[^>]*>/gi)]
+        .map((m) => m[0])
+        .find((tag) => tag.includes(`src="${expectedImage}"`)) ?? "";
+    warnOrFail(
+      theme,
+      !!projectImageTag,
+      `[${lang}] 作品详情页正文图片未按 BASE_PATH / 语言前缀输出（期望 src="${expectedImage}"）`,
+    );
+    warnOrFail(
+      theme,
+      /loading="lazy"/.test(projectImageTag) && /decoding="async"/.test(projectImageTag),
+      `[${lang}] 作品详情页正文图片缺少 loading="lazy" / decoding="async"`,
+    );
+    warnOrFail(
+      theme,
+      hasAnchor(detailHtml, `${expectedBase}projects/`),
+      `[${lang}] 作品详情页缺少返回作品列表链接 ${expectedBase}projects/`,
+    );
+    warnOrFail(
+      theme,
+      !detailHtml.includes("evil.example"),
+      `[${lang}] 作品详情页仍输出不安全的外链 / 封面 fixture`,
+    );
+    const detailBHtml = fs.readFileSync(
+      path.join(outDir, `${prefix}projects/${fixtureProjectNameB}/index.html`),
+      "utf8",
+    );
+    warnOrFail(
+      theme,
+      detailBHtml.includes(`${fixturePhrase}_PROJECT_BODY_B`),
+      `[${lang}] 作品详情页 B 未渲染 Markdown 正文`,
+    );
+    const externalLink =
+      [...detailBHtml.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)]
+        .map((m) => m[0])
+        .find((tag) => tag.includes('href="https://example.com/colophon-check-project"')) ?? "";
+    warnOrFail(
+      theme,
+      !!externalLink && /\btarget="_blank"/.test(externalLink) && /\brel="noopener noreferrer"/.test(externalLink),
+      `[${lang}] 作品详情页未保留外链或缺少 target=_blank + rel="noopener noreferrer"`,
+    );
+  }
 
   // Content card: SSR counts + base/language-aware archive links.
   const assertContentCard = (label, html, expectedBase) => {
