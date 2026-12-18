@@ -540,14 +540,26 @@ function assertI18n(theme, themeDir) {
     warnOrFail(theme, source.includes("_colophon/i18n") && source.includes("createI18n"), "src/i18n.ts 必须使用 _colophon/i18n 的 createI18n");
     const dictStart = source.indexOf("const dict = {");
     const dictEnd = Math.max(source.indexOf("} as const;", dictStart), source.indexOf("} as const", dictStart));
+    const themeKeys = new Set();
     if (dictStart >= 0 && dictEnd > dictStart) {
       // Ensure every theme-owned key is a complete [zh_CN, en] pair.
       const lines = source.slice(dictStart, dictEnd).split(/\r?\n/);
       for (const line of lines) {
         const m = line.match(/^\s*([A-Za-z0-9_]+)\s*:\s*\[(.*)\]/);
         if (!m) continue;
+        themeKeys.add(m[1]);
         const quoted = [...m[2].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((x) => x[1]);
         warnOrFail(theme, quoted.length === 2 && quoted[0].trim() && quoted[1].trim(), `i18n 键 ${m[1]} 的 zh_CN / en 不完整`);
+      }
+    }
+    // Every literal t("key") call must resolve in CORE_DICT or the theme dictionary (catches raw keys like "pagination").
+    const coreKeys = new Set(Object.keys(core));
+    for (const rel of relList(path.join(themeDir, "src"))) {
+      if (!/\.(?:astro|ts|tsx|js|mjs)$/.test(rel) || rel.startsWith("_colophon/")) continue;
+      const fileSource = fs.readFileSync(path.join(themeDir, "src", rel), "utf8");
+      for (const call of fileSource.matchAll(/\bt\(\s*["']([A-Za-z0-9_]+)["']\s*\)/g)) {
+        const key = call[1];
+        warnOrFail(theme, coreKeys.has(key) || themeKeys.has(key), `${rel} 调用了未定义的 i18n key：${key}`);
       }
     }
   } else {
