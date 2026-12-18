@@ -2,6 +2,8 @@
 
 这是 Colophon 的默认主题。[Fuwari](https://github.com/saicaca/fuwari)（MIT）的改造版：内容目录统一到 Colophon 的约定，其余视觉与交互保持原样。
 
+- 项目与更新：[Colophon](https://github.com/GakkiLov3/colophon) · [Releases](https://github.com/GakkiLov3/colophon/releases)
+
 ## 内容放在哪
 
 ```

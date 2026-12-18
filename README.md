@@ -9,7 +9,8 @@ Each theme lives in its own directory under `themes/` and is registered with a s
 
 - App: <https://colophonapp.pages.dev> (`/` landing page, `/app/` Studio)
 - Main repository: <https://github.com/GakkiLov3/colophon>
-- Contributing & theme contract: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Releases: <https://github.com/GakkiLov3/colophon/releases>
+- Contributing & theme contract: [CONTRIBUTING.md](./CONTRIBUTING.md) · [THEMES.md](./THEMES.md)
 
 ---
 
@@ -72,8 +73,8 @@ Since Colophon v0.3.4, every theme in this repository follows one shared contrac
   - `src/data/site.json` (site-level settings & theme options)
 - **11 required routes**: `/`, `/posts/<slug>/`, `/projects/`, `/about/`, `/archive/`, `/tags/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, and `/sitemap-index.xml` (legacy routes such as `/blog/` redirect via static `noindex` pages). Notes are a floor capability for every theme since 0.4: year activity heatmap, click-to-jump month/day timeline, empty state, nav entry, content-card counts, and no tags.
 - **Consistent settings**: accent hue, pagination size, RSS toggle, site language, `robots` switch, site identity (`logo` / `favicon` / `footer`), custom navigation menu, search-engine verification metas, and self-hosted/personal GoatCounter analytics.
-- **Multilingual shells**: every language in `.site.json#languages` is built as its own shell (default language at the root, others under `/<code>/`); visitors are routed by browser language before first paint and can switch manually in the footer. User content stays in one language. Required from Colophon v0.3.5; Cactus, Sphere and the starter template are fully covered by the 0.4 floor contract.
-- **Demo sites**: `colophon-demo` is the Fuwari product demo / testing site; `colophon-cactus` and `colophon-sphere` are refreshed from the current Colophon themes with starter content so every theme has a live 0.4 `/notes/` demo. Upstream snapshots such as `colophon-fuwari` are historical forks and are not linked from `themes.json`.
+- **Multilingual shells**: every language in `.site.json#languages` is built as its own shell (default language at the root, others under `/<code>/`); visitors are routed by browser language before first paint and can switch manually in the footer. User content stays in one language. Required from Colophon v0.3.5; Cactus, Sphere and the starter template are fully covered by the 0.4+ floor contract.
+- **Demo sites**: `colophon-demo` is the Fuwari product demo / testing site; `colophon-cactus` and `colophon-sphere` are refreshed from the current Colophon themes with starter content so every theme has a live `/notes/` demo (current Colophon release: 0.5.3). Upstream snapshots such as `colophon-fuwari` are archived historical forks and are not linked from `themes.json`.
 - **Quality & security baseline**: single `<h1>` per page, absolute `canonical`, JSON-LD, Open Graph / Twitter Card with a real default share image, `theme-color`, full `zh_CN` + `en` shell translations, URL protocol allowlists, and real `width`/`height` + `loading="lazy"` on local images.
 
 ---

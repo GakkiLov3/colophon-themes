@@ -9,7 +9,8 @@
 
 - 应用：<https://colophonapp.pages.dev>（`/` 落地页，`/app/` 工作台）
 - 主仓库：<https://github.com/GakkiLov3/colophon>
-- 贡献与主题契约：[CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)
+- 版本更新：[GitHub Releases](https://github.com/GakkiLov3/colophon/releases)
+- 贡献与主题契约：[CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) · [THEMES.md](./THEMES.md)
 
 ---
 
@@ -72,8 +73,8 @@
   - `src/data/site.json`（站点级设置与主题选项）
 - **11 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。自 0.4 起小笺是所有主题的地板能力：最近一年活动热力图、点击日期格跳到当天条目的月 / 日聚合时间线、空状态、导航入口与内容卡片计数；不支持标签。
 - **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与用户自接 GoatCounter 统计。
-- **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。用户正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4 地板契约。
-- **演示站分工**：`colophon-demo` 是 Fuwari 产品演示 / 测试站；`colophon-cactus`、`colophon-sphere` 由当前 Colophon 主题与 starter 内容刷新，确保每套主题都有可访问的 0.4 `/notes/` 演示站。`colophon-fuwari` 等上游 snapshot 仅作历史 fork 保留，不再由 `themes.json` 链接。
+- **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。用户正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4+ 地板契约。
+- **演示站分工**：`colophon-demo` 是 Fuwari 产品演示 / 测试站；`colophon-cactus`、`colophon-sphere` 由当前 Colophon 主题与 starter 内容刷新，确保每套主题都有可访问的 `/notes/` 演示站（当前 Colophon 版本：0.5.3）。`colophon-fuwari` 等上游 snapshot 已归档，仅作历史 fork 保留，不再由 `themes.json` 链接。
 - **质量与安全基线**：每页单一 `<h1>`、绝对 `canonical`、JSON-LD、Open Graph / Twitter Card 及默认分享图、`theme-color`、`zh_CN` + `en` 完整外壳文案、URL 协议白名单、正文与本地图片真实宽高 + `loading="lazy"`。
 
 ---

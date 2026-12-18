@@ -20,4 +20,4 @@ cp -R themes/template themes/<id>
 cd .. && pnpm sync:kit && pnpm check:theme <id>
 ```
 
-然后在 `colophon-themes/themes.json` 增加一行即可出现在应用主题列表。契约总表见仓库根 `THEMES.md`。
+然后在 `colophon-themes/themes.json` 增加一行即可出现在应用主题列表。契约总表见 [THEMES.md](https://github.com/GakkiLov3/colophon-themes/blob/main/THEMES.md)；项目与版本见 [Colophon](https://github.com/GakkiLov3/colophon) 与 [Releases](https://github.com/GakkiLov3/colophon/releases)。
