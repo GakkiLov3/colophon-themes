@@ -35,7 +35,8 @@
 ├── themes/
 │   ├── fuwari/           # 完整 Astro 项目 + .site.json + 示例内容
 │   ├── sphere/           # 完整 Astro 项目 + .site.json + 示例内容
-│   └── cactus/           # 完整 Astro 项目 + .site.json + 示例内容
+│   ├── cactus/           # 完整 Astro 项目 + .site.json + 示例内容
+│   └── template/         # 最小合规主题模板（不在面向用户的 themes.json 中）
 ├── README.md             # 英文主说明
 ├── README.zh-CN.md       # 中文说明
 ├── CONTRIBUTING.md       # 主题契约与贡献指南（英文）
@@ -46,15 +47,15 @@
 
 ## 工作原理
 
-主题不会被当成 npm 包引用，而是**复制**进学生自己的 GitHub 仓库：
+主题不会被当成 npm 包引用，而是**复制**进用户自己的 GitHub 仓库：
 
 1. **新建站点**：Colophon 先从骨架仓 `colophon-template` 生成含通用 `.github/workflows/deploy.yml` 的仓库，再把本仓库 `themes/<id>/` 的文件一次性提交进去（自动跳过 `.github/`、`node_modules/`、`dist/`、`.astro/`、`.git/`）。
 2. **切换主题 / 更新主题文件**：Colophon 读取目标主题的 `.site.json`，在单次 commit 内完成：
    - 写入目标主题源码，清理其他已注册主题及历史遗留文件；
-   - **原样保留**学生的文章、作品、个人资料与 `src/content/spec/*`；
-   - 深合并 `src/data/site.json`（保留学生已有设置，只用新主题默认值补齐缺省键，并按新主题 `routes` 自动裁剪无效菜单项）；
+   - **原样保留**用户的文章、作品、个人资料与 `src/content/spec/*`；
+   - 深合并 `src/data/site.json`（保留用户已有设置，只用新主题默认值补齐缺省键，并按新主题 `routes` 自动裁剪无效菜单项）；
    - 如果老站点的内容目录与新主题声明不同（例如早期 Sphere 的 `src/content/blog/`），自动按原始 git blob 逐字节搬迁到 `src/content/posts/`。
-3. **自动构建**：学生仓库里的 GitHub Actions 读取 `.site.json#build` 声明的包管理器、Node 版本、构建命令与输出目录，注入 `SITE_URL` 和 `BASE_PATH`，必要时按 `rewriteBase` 重写站内根路径，最后部署到 GitHub Pages。
+3. **自动构建**：用户仓库里的 GitHub Actions 读取 `.site.json#build` 声明的包管理器、Node 版本、构建命令与输出目录，注入 `SITE_URL` 和 `BASE_PATH`，必要时按 `rewriteBase` 重写站内根路径，最后部署到 GitHub Pages。
 
 ---
 
@@ -70,8 +71,8 @@
   - `src/data/profile.json`（个人资料）
   - `src/data/site.json`（站点级设置与主题选项）
 - **11 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。自 0.4 起小笺是所有主题的地板能力：最近一年活动热力图、点击日期格跳到当天条目的月 / 日聚合时间线、空状态、导航入口与内容卡片计数；不支持标签。
-- **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与学生自接 GoatCounter 统计。
-- **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。学生正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4 地板契约。
+- **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与用户自接 GoatCounter 统计。
+- **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。用户正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4 地板契约。
 - **演示站分工**：`colophon-demo` 是 Fuwari 产品演示 / 测试站；`colophon-cactus`、`colophon-sphere` 由当前 Colophon 主题与 starter 内容刷新，确保每套主题都有可访问的 0.4 `/notes/` 演示站。`colophon-fuwari` 等上游 snapshot 仅作历史 fork 保留，不再由 `themes.json` 链接。
 - **质量与安全基线**：每页单一 `<h1>`、绝对 `canonical`、JSON-LD、Open Graph / Twitter Card 及默认分享图、`theme-color`、`zh_CN` + `en` 完整外壳文案、URL 协议白名单、正文与本地图片真实宽高 + `loading="lazy"`。
 

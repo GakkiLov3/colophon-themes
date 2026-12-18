@@ -273,13 +273,13 @@ Additional requirements:
 
 ### 7.1 Multilingual Shells (Required)
 
-Every language declared in `.site.json#languages` (at least `zh_CN` and `en`) must be built as its own shell from one shared content source. The default language (`src/data/site.json#lang`) lives at the site root; other languages live under `/<code>/` (for example `/repo/en/posts/hello-world/`). Student content is never translated.
+Every language declared in `.site.json#languages` (at least `zh_CN` and `en`) must be built as its own shell from one shared content source. The default language (`src/data/site.json#lang`) lives at the site root; other languages live under `/<code>/` (for example `/repo/en/posts/hello-world/`). User content is never translated.
 
 - Default-language pages pick a visitor language before first paint: `localStorage["colophon-lang"]` (manual choice wins) → exact `navigator.languages` match → primary-language fallback → default language. Non-default language builds never redirect.
 - The footer language switcher lists every declared language, marks the current one, writes `colophon-lang`, and links using the site-root base (for example `/repo/zh_TW/about/`). Never emit a doubled base such as `/repo/en/repo/...`.
 - Every page emits `<link rel="alternate" hreflang="...">` for all declared languages.
 - The 404 page must not run the language redirect: an arbitrary missing path must never get another language prefix, or it loops forever.
-- Builds must work at both `BASE_PATH=/` and a project subpath (`/repo/`). Only root-relative links written by the student (`/uploads/...`, `/posts/...`) get the current language prefix; links already carrying the site-root base stay unchanged.
+- Builds must work at both `BASE_PATH=/` and a project subpath (`/repo/`). Only root-relative links written by the user (`/uploads/...`, `/posts/...`) get the current language prefix; links already carrying the site-root base stay unchanged.
 - Switching language changes only the URL prefix and shell copy; it never touches Markdown content.
 
 ### 7.2 Minimum i18n Coverage

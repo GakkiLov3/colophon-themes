@@ -5,7 +5,7 @@
 欢迎向 `colophon-themes` 提交新主题或修复现有主题。
 
 Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外链、不丢设置。**
-每套合入本仓库的主题都必须满足本文档中的统一契约，确保任意学生站点在主题之间自由切换时不会构建失败、不会丢文章、不会断外链。
+每套合入本仓库的主题都必须满足本文档中的统一契约，确保任意用户站点在主题之间自由切换时不会构建失败、不会丢文章、不会断外链。
 
 ---
 
@@ -50,7 +50,7 @@ Colophon 的核心承诺是：**换主题只换外观，不换内容、不丢外
 
 1. `<id>` 使用小写字母、数字和连字符（如 `fuwari`、`sphere`、`cactus`），与根目录 `themes.json` 中的 `id` 完全一致。
 2. 保留上游项目的 `LICENSE` 文件（仅接收 MIT / Apache-2.0 / BSD 等宽松开源协议主题）。
-3. **不要**在 `themes/<id>/` 中放入 `.github/`、`node_modules/`、`dist/`、`.astro/`（复制进学生仓库时会被跳过，也不应进入 git 历史）。
+3. **不要**在 `themes/<id>/` 中放入 `.github/`、`node_modules/`、`dist/`、`.astro/`（复制进用户仓库时会被跳过，也不应进入 git 历史）。
 4. 必须自带可独立构建通过的 starter 内容，且**不得残留**上游作者姓名、演示站 `localhost` 链接或示例垃圾文章：
    - `src/content/posts/hello-world.md`
    - `src/content/projects/sample-project.md`
@@ -80,7 +80,7 @@ Colophon 工作台只读写以下内容位置与字段。任何主题的 Content
 
 - 主题自定义扩展字段（如 `draft`、`pinned`、`repoUrl`、`category` 等）必须全部为**可选且带默认值**。
 - 不能因为 Colophon `validate()` 只发 warning 的合法输入（例如标题超过 120 字符、摘要为空、无标签、无封面）而拒绝构建。
-- 切换主题时，Colophon 会按原始字节保留学生文章和 `src/content/spec/*`，并对 `src/data/site.json` 做深合并（保留学生已有值含 `false` / `0` / `""` / 数组，仅补缺省键）。主题代码不得假设 `site.json` 一定与默认模板完全同构。
+- 切换主题时，Colophon 会按原始字节保留用户文章和 `src/content/spec/*`，并对 `src/data/site.json` 做深合并（保留用户已有值含 `false` / `0` / `""` / 数组，仅补缺省键）。主题代码不得假设 `site.json` 一定与默认模板完全同构。
 
 ---
 
@@ -185,7 +185,7 @@ Colophon 工作台只读写以下内容位置与字段。任何主题的 Content
 | `shareImage` | 站点级 | 站点级分享图路径或 URL：支持 `/...`、`http://` 与 `https://`（资源白名单拒绝 `//`、`javascript:`、`data:`、`mailto:`）。`og:image` 优先级：文章 `cover` → `site.json#shareImage` → 主题默认分享图；非文章页使用 `shareImage` → 主题默认。清空/为空回退主题默认；不安全地址被忽略。必须拼成带 `BASE_PATH` 与语言前缀的绝对地址。 |
 | `features.robots` | 站点级 | 为 `false` 时 `robots.txt` 输出 `Disallow: /` 且不附带 `Sitemap:`，同时公开页面输出 `<meta name="robots" content="noindex, nofollow">`。 |
 | `lang` | 站点级 | 驱动 `<html lang>`、`og:locale`、日期格式与全部界面文案；取值受 `.site.json#languages` 限制。 |
-| `analytics.id` / `analytics.showOnSite` | 站点级 | **仅当** `analytics.id` 匹配 `/^[a-z0-9-]+$/i` 时才注入学生自己的 GoatCounter 公开脚本；禁止任何 Colophon 服务端代理或读取 API key。 |
+| `analytics.id` / `analytics.showOnSite` | 站点级 | **仅当** `analytics.id` 匹配 `/^[a-z0-9-]+$/i` 时才注入用户自己的 GoatCounter 公开脚本；禁止任何 Colophon 服务端代理或读取 API key。 |
 | `identity.logo` / `favicon` / `footer` | 站点级 | 支持站内路径与 `https://` 外链（经过资源白名单校验）；非空时覆盖默认图标/页脚。 |
 | `menu[]` | 站点级 | 非空时覆盖主题默认导航；`href` 经过导航白名单校验，站内路径自动拼接 `BASE_URL`。 |
 | `verification.google` / `bing` | 站点级 | 非空时输出对应 `google-site-verification` / `msvalidate.01` meta 标签。 |
@@ -273,19 +273,19 @@ export default defineConfig({
 
 ### 7.1 多语言外壳（硬要求）
 
-`.site.json#languages` 声明的每种语言（至少 `zh_CN` 与 `en`）都必须从同一份内容构建一套外壳。默认语言（`src/data/site.json#lang`）在站点根路径，其余语言在 `/<code>/`（例如 `/repo/en/posts/hello-world/`）。学生正文永远不翻译。
+`.site.json#languages` 声明的每种语言（至少 `zh_CN` 与 `en`）都必须从同一份内容构建一套外壳。默认语言（`src/data/site.json#lang`）在站点根路径，其余语言在 `/<code>/`（例如 `/repo/en/posts/hello-world/`）。用户正文永远不翻译。
 
 - 默认语言页面在首屏前选访客语言：`localStorage["colophon-lang"]`（手动选择优先）→ `navigator.languages` 精确匹配 → 主语言回退 → 默认语言；非默认语言构建不跳转。
 - 页脚语言切换器列出全部声明语言、弱化当前语言、切换时写入 `colophon-lang`，链接带站点根 base（例如 `/repo/zh_TW/about/`）。**不得**出现重复拼接的 base（如 `/repo/en/repo/...`）。
 - 每张页面为全部声明语言输出 `<link rel="alternate" hreflang="...">`。
 - 404 页面**不得**执行语言重定向：任意不存在的路径不能再被加语言前缀，否则会无限循环。
-- 根路径（`BASE_PATH=/`）与项目子路径（`/repo/`）构建都必须通过。只有学生写的根相对链接（`/uploads/...`、`/posts/...`）才补当前语言前缀；已经带站点根 base 的链接原样保留。
+- 根路径（`BASE_PATH=/`）与项目子路径（`/repo/`）构建都必须通过。只有用户写的根相对链接（`/uploads/...`、`/posts/...`）才补当前语言前缀；已经带站点根 base 的链接原样保留。
 - 切换语言只改 URL 前缀与外壳文案，绝不改动 Markdown 正文。
 
 ### 7.2 i18n 最低要求
 
 - 至少完整覆盖 `zh_CN` 与 `en`，包括：导航栏、首页区块标题、文章/作品列表、分页控件、归档、标签、搜索框与空结果、关于页回退文案、页脚、日期格式、空状态提示、404 页面以及按钮的 `aria-label`。
-- 切换 `site.json#lang` 只改变外壳语言，不改动学生 Markdown 正文。
+- 切换 `site.json#lang` 只改变外壳语言，不改动用户 Markdown 正文。
 - `<html lang>` 将下划线转为连字符（`zh_CN` → `zh-CN`，`en` → `en`）；`og:locale` 将 `en` 映射为 `en_US`。
 
 ### 7.3 图片规则
@@ -295,7 +295,7 @@ export default defineConfig({
   - 先对路径 `decodeURIComponent`（兼容中文与空格文件名）；
   - 通过 `fs.realpathSync` 校验路径未越界出 `public/`；
   - 远程图片或读取不到尺寸的本地图片只保留 `loading="lazy"` 和 `decoding="async"`，**不得**伪造固定宽高。
-- **禁止**在构建期改写学生 Markdown 里的图片 `src` 或自动转成 WebP。
+- **禁止**在构建期改写用户 Markdown 里的图片 `src` 或自动转成 WebP。
 
 ---
 
