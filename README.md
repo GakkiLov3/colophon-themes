@@ -14,7 +14,7 @@ Each theme lives in its own directory under `themes/` and is registered with one
 
 | ID | Name | Style | Runtime | Shells | Live demo | Upstream (MIT) |
 |---|---|---|---|---|---|---|
-| `fuwari` | **Fuwari** | Sidebar cards for portfolios & essays | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `fuwari` | **Fuwari** | Sidebar cards for portfolios & essays | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-fuwari/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
 | `sphere` | **Astro Sphere** | Bold hero, single-page narrative | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | Minimal single-column reading | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
