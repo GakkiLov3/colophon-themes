@@ -18,7 +18,7 @@ Each theme lives in its own directory under `themes/` and is registered with one
 | `sphere` | **Astro Sphere** | Bold hero, single-page narrative | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | Minimal single-column reading | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` is the minimal contract-compliant template for theme authors; it is **not** a user-selectable theme in `themes.json`. `colophon-demo`, `colophon-cactus` and `colophon-sphere` are the live demos (current Colophon release: 0.5.3).
+`themes/template` is the minimal contract-compliant template for theme authors; it is **not** a user-selectable theme in `themes.json`. `colophon-demo`, `colophon-fuwari`, `colophon-cactus` and `colophon-sphere` are the live demos (same persona and content across all four; current Colophon release: 0.5.3).
 
 ## Layout
 
