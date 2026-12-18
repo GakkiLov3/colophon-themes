@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content"
+import { siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import { t } from "../i18n"
 
 type Props = {
@@ -12,7 +14,7 @@ const { collection } = entry
 const { Content } = await entry.render()
 
 // Get the next and prev entries (modulo to wrap index; hide on 0/1-item or draft pages)
-const items = (await getCollection(collection))
+const items = localizeEntries(await getCollection(collection), siteBuildLang)
   .filter(post => !post.data.draft)
   .sort((a, b) => {
     if (collection === "projects") {
@@ -29,7 +31,7 @@ const next = hasNav ? items[(index + 1) % items.length] : null
 ---
 
 <div>
-  <article>
+  <article lang={entry.data.lang || undefined}>
     <Content/>
   </article>
   {prev && next && (

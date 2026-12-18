@@ -37,7 +37,6 @@ export const ko: Translation = {
 
 	[Key.projects]: "프로젝트",
 	[Key.backToProjects]: "작품 목록으로 돌아가기",
-	[Key.readMore]: "자세히 보기",
 	[Key.posts]: "게시물",
 	[Key.noProjects]: "아직 프로젝트가 없습니다. src/content/projects에 .md 파일을 추가하세요.",
 	[Key.noPosts]: "아직 게시물이 없습니다.",
@@ -69,4 +68,9 @@ export const ko: Translation = {
 	[Key.searchPanel]: "검색 패널",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.viewSource]: "이미지 출처 보기",
+	[Key.all]: "전체",
+	[Key.clearFilter]: "필터 지우기",
+	[Key.tagFilter]: "태그",
+	[Key.noTagResults]: "이 태그와 일치하는 항목이 없습니다.",
+	[Key.archiveFilter]: "아카이브 필터",
 };

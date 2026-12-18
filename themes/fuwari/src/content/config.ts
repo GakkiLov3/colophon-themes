@@ -23,6 +23,7 @@ const postsCollection = defineCollection({
 			.transform((tags) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
+		translationOf: z.string().optional().default(""),
 
 		/* For internal use */
 		prevTitle: z.string().default(""),
@@ -47,6 +48,8 @@ const projectsCollection = defineCollection({
 		order: z.number().optional().default(0),
 		start: projectMonth,
 		end: projectMonth,
+		lang: z.string().optional().default(""),
+		translationOf: z.string().optional().default(""),
 	}),
 });
 

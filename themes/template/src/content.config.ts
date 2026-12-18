@@ -14,6 +14,8 @@ const posts = defineCollection({
       .transform((tags) => [...new Set(tags.map((tag) => tag.trim()).filter(Boolean))]),
     cover: z.string().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
     draft: z.boolean().optional(),
+    lang: z.string().optional(),
+    translationOf: z.string().optional(),
   }),
 });
 
@@ -33,6 +35,8 @@ const projects = defineCollection({
     order: z.number().default(0),
     start: projectMonth,
     end: projectMonth,
+    lang: z.string().optional(),
+    translationOf: z.string().optional(),
   }),
 });
 

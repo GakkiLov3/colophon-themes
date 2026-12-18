@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss"
 import { getCollection } from "astro:content"
-import { SITE, siteFeatures } from "@consts"
+import { SITE, siteBuildLang, siteFeatures } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 
 type Context = {
   site: string
@@ -9,8 +10,8 @@ type Context = {
 export async function GET(context: Context) {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
   const feedSite = new URL(import.meta.env.BASE_URL, context.site).href
-  const posts = siteFeatures.rss ? (await getCollection("posts")).filter((item) => !item.data.draft) : []
-  const projects = siteFeatures.rss ? (await getCollection("projects")).filter((item) => !item.data.draft) : []
+  const posts = siteFeatures.rss ? localizeEntries(await getCollection("posts"), siteBuildLang).filter((item) => !item.data.draft) : []
+  const projects = siteFeatures.rss ? localizeEntries(await getCollection("projects"), siteBuildLang).filter((item) => !item.data.draft) : []
 
   const items = [...posts, ...projects]
 

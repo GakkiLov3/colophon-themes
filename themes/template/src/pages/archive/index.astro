@@ -1,11 +1,13 @@
 ---
 import { getCollection } from "astro:content";
+import { localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { siteBuildLang } from "../../site";
 import { formatDate, formatPostCount, t } from "../../i18n";
+import ArchiveFilter from "../../_colophon/ArchiveFilter.astro";
 
-const posts = (await getCollection("posts"))
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 const byYear = new Map<number, typeof posts>();
@@ -20,7 +22,7 @@ const projectStart = (value: unknown): string => {
   const clean = String(value ?? "").trim();
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
 };
-const projects = [...(await getCollection("projects"))].sort((a, b) => {
+const projects = [...localizeEntries(await getCollection("projects"), siteBuildLang)].sort((a, b) => {
   const startA = projectStart(a.data.start);
   const startB = projectStart(b.data.start);
   if (startA && startB) {
@@ -36,17 +38,27 @@ const projects = [...(await getCollection("projects"))].sort((a, b) => {
 
 <Base title={t("archive")}>
   <h1>{t("archive")}</h1>
+  <ArchiveFilter
+    base="/archive/"
+    allLabel={t("all")}
+    postsLabel={t("posts")}
+    projectsLabel={t("projects")}
+    clearLabel={t("clearFilter")}
+    tagLabel={t("tagFilter")}
+    emptyLabel={t("noTagResults")}
+    ariaLabel={t("archiveFilter")}
+  />
   <section id="posts" data-timeline="posts">
     <h2>{t("posts")}</h2>
     {years.length === 0 ? (
       <p class="muted">{t("noPosts")}</p>
     ) : (
       years.map(([year, list]) => (
-        <div>
+        <div data-archive-group>
           <h3>{year} <span class="muted">{formatPostCount(list.length)}</span></h3>
           <ul class="post-list">
             {list.map((post) => (
-              <li>
+              <li data-tag-item data-tags={JSON.stringify(post.data.tags ?? [])}>
                 <a href={`/posts/${post.id}/`}>{post.data.title}</a>
                 <span class="muted"><time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time></span>
               </li>
@@ -65,9 +77,9 @@ const projects = [...(await getCollection("projects"))].sort((a, b) => {
         {projects.map((project) => {
           const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
           return (
-            <li data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+            <li data-project-period={period} data-project-order={String(project.data.order ?? 0)} data-tag-item data-tags={JSON.stringify((project.data as { tags?: string[] }).tags ?? [])}>
               <span class="muted">{period || `#${project.data.order ?? 0}`}</span>
-              <span>{project.data.title}</span>
+              <a href={`/projects/${project.id}/`}>{project.data.title}</a>
             </li>
           );
         })}

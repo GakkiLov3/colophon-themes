@@ -1,5 +1,7 @@
 ---
 import { getCollection } from "astro:content"
+import { siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
@@ -7,7 +9,7 @@ import { TAGS } from "@consts"
 import { tagHref, tagToSlug } from "@lib/utils"
 import { formatPostCount, t } from "../../i18n"
 
-const posts = (await getCollection("posts")).filter((post) => !post.data.draft)
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft)
 const counts = new Map<string, { label: string; count: number }>()
 for (const post of posts) {
   for (const rawTag of post.data.tags ?? []) {

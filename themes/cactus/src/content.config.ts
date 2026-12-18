@@ -38,6 +38,8 @@ const post = defineCollection({
 			.optional()
 			.transform((str) => (str ? new Date(str) : undefined)),
 		pinned: z.boolean().default(false),
+		lang: z.string().optional(),
+		translationOf: z.string().optional(),
 	}),
 });
 
@@ -66,6 +68,8 @@ const projects = defineCollection({
 		order: z.number().default(0),
 		start: projectMonth,
 		end: projectMonth,
+		lang: z.string().optional(),
+		translationOf: z.string().optional(),
 	}),
 });
 

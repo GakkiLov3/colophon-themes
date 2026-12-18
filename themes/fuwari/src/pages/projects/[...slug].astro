@@ -8,10 +8,11 @@ import MainGridLayout from "../../layouts/MainGridLayout.astro";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { isSafeLink } from "../../_colophon/social";
 import { siteConfig } from "../../config";
+import { localizeEntries } from "../../_colophon/localized-content";
 import { getProjectUrlBySlug } from "../../utils/url-utils";
 
 export async function getStaticPaths() {
-	const projects = await getCollection("projects");
+	const projects = localizeEntries(await getCollection("projects"), siteConfig.lang);
 	return projects.map((entry) => ({
 		params: { slug: entry.slug },
 		props: { entry },
@@ -57,9 +58,11 @@ const externalLink = entry.data.link && isSafeLink(entry.data.link) ? entry.data
                 )}
             </div>
 
-            <Markdown class="mb-6 markdown-content onload-animation">
-                <Content />
-            </Markdown>
+            <div lang={entry.data.lang || undefined}>
+                <Markdown class="mb-6 markdown-content onload-animation">
+                    <Content />
+                </Markdown>
+            </div>
         </div>
     </div>
 

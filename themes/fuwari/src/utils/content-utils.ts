@@ -3,6 +3,8 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 import { normalizeNotes } from "../_colophon/notes";
+import { localizeEntries } from "../_colophon/localized-content";
+import { siteConfig } from "../config";
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts() {
@@ -10,7 +12,8 @@ async function getRawSortedPosts() {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
-	const sorted = allBlogPosts.sort((a, b) => {
+	const localized = localizeEntries(allBlogPosts, siteConfig.lang);
+	const sorted = localized.sort((a, b) => {
 		const dateA = new Date(a.data.published);
 		const dateB = new Date(b.data.published);
 		return dateA > dateB ? -1 : 1;
@@ -53,9 +56,12 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = localizeEntries(
+		await getCollection<"posts">("posts", ({ data }) => {
+			return import.meta.env.PROD ? data.draft !== true : true;
+		}),
+		siteConfig.lang,
+	);
 
 	const countMap: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
@@ -76,10 +82,13 @@ export async function getTagList(): Promise<Tag[]> {
 }
 
 export async function getContentCounts(): Promise<{ posts: number; projects: number; notes: number }> {
-	const posts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
-	const projects = await getCollection("projects");
+	const posts = localizeEntries(
+		await getCollection("posts", ({ data }) => {
+			return import.meta.env.PROD ? data.draft !== true : true;
+		}),
+		siteConfig.lang,
+	);
+	const projects = localizeEntries(await getCollection("projects"), siteConfig.lang);
 	const notes = normalizeNotes(await getCollection("notes"));
 	return { posts: posts.length, projects: projects.length, notes: notes.length };
 }
@@ -91,9 +100,12 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = localizeEntries(
+		await getCollection<"posts">("posts", ({ data }) => {
+			return import.meta.env.PROD ? data.draft !== true : true;
+		}),
+		siteConfig.lang,
+	);
 	const count: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
 		if (!post.data.category) {

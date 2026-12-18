@@ -6,10 +6,12 @@ import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { formatProjectPeriod } from "../_colophon/i18n";
 import { siteConfig } from "../config";
+import { localizeEntries } from "../_colophon/localized-content";
 import { isSafeLink } from "../_colophon/social";
 import { getProjectUrlBySlug } from "../utils/url-utils";
+import { Icon } from "astro-icon/components";
 
-const projects = (await getCollection("projects")).sort(
+const projects = localizeEntries(await getCollection("projects"), siteConfig.lang).sort(
 	(a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.data.title.localeCompare(b.data.title),
 );
 const pageTitle = i18n(I18nKey.projects);
@@ -28,28 +30,29 @@ const pageTitle = i18n(I18nKey.projects);
             return (
             <article class="card-base overflow-hidden" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
                 {project.data.cover && (
-                    <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9]" />
+                    <a href={getProjectUrlBySlug(project.slug)} aria-label={project.data.title} class="group block relative overflow-hidden">
+                        <div class="absolute inset-0 z-10 transition group-hover:bg-black/20"></div>
+                        <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9] transition group-hover:scale-[1.02]" />
+                    </a>
                 )}
                 <div class="p-5">
                     <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">
-                        <a href={getProjectUrlBySlug(project.slug)} class="hover:text-[var(--primary)] transition-colors">
-                            {project.data.title}
+                        <a href={getProjectUrlBySlug(project.slug)} class="group inline-flex items-start gap-1 hover:text-[var(--primary)] transition-colors">
+                            <span>{project.data.title}</span>
+                            <Icon class="text-[var(--primary)] text-[1.5rem] transition group-hover:translate-x-0.5" name="material-symbols:chevron-right-rounded"></Icon>
                         </a>
                     </h2>
                     {period && <p class="text-neutral-500 dark:text-neutral-400 text-xs font-mono mb-2">{period}</p>}
                     {project.data.description && (
                         <p class="text-neutral-500 dark:text-neutral-400 text-sm mb-3">{project.data.description}</p>
                     )}
-                    <div class="flex flex-wrap gap-2">
-                        <a href={getProjectUrlBySlug(project.slug)} class="btn-regular rounded-lg px-3 py-2 text-sm inline-block">
-                            {i18n(I18nKey.readMore)}
-                        </a>
-                        {project.data.link && isSafeLink(project.data.link) && (
+                    {project.data.link && isSafeLink(project.data.link) && (
+                        <div class="flex flex-wrap gap-2">
                             <a href={project.data.link.trim()} target="_blank" rel="noopener noreferrer" class="btn-card rounded-lg px-3 py-2 text-sm inline-block">
                                 {i18n(I18nKey.viewProject)}
                             </a>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </article>
             );

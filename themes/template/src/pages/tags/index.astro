@@ -1,9 +1,11 @@
 ---
 import { getCollection } from "astro:content";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
 import { tagSlug, t } from "../../i18n";
 
-const posts = (await getCollection("posts")).filter((post) => !post.data.draft);
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
 ---
 

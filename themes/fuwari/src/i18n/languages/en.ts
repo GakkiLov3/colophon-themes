@@ -37,7 +37,6 @@ export const en: Translation = {
 
 	[Key.projects]: "Projects",
 	[Key.backToProjects]: "Back to projects",
-	[Key.readMore]: "Read more",
 	[Key.posts]: "Posts",
 	[Key.noProjects]: "No projects yet. Add a .md file under src/content/projects to list one here.",
 	[Key.noPosts]: "No posts yet.",
@@ -69,4 +68,9 @@ export const en: Translation = {
 	[Key.searchPanel]: "Search panel",
 	[Key.resetToDefault]: "Reset to default",
 	[Key.viewSource]: "View image source",
+	[Key.all]: "All",
+	[Key.clearFilter]: "Clear filter",
+	[Key.tagFilter]: "Tag",
+	[Key.noTagResults]: "Nothing matches this tag.",
+	[Key.archiveFilter]: "Archive filter",
 };

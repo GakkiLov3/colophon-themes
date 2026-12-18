@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
 import { isSafeAssetUrl, isSafeLink } from "../../_colophon/social";
 import { formatProjectPeriod } from "../../_colophon/i18n";
@@ -8,7 +9,7 @@ import { readImageSize } from "../../_colophon/images";
 import { siteBuildLang } from "../../site";
 import { t } from "../../i18n";
 
-const projects = (await getCollection("projects")).sort(
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang).sort(
   (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
 ---
@@ -29,19 +30,21 @@ const projects = (await getCollection("projects")).sort(
       return (
         <article class="card" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
           {coverSafe && (
-            <img
-              src={coverSafe}
-              alt={project.data.title}
-              width={coverSize?.width}
-              height={coverSize?.height}
-              loading="lazy"
-              decoding="async"
-            />
+            <a href={`/projects/${project.id}/`} aria-label={project.data.title}>
+              <img
+                src={coverSafe}
+                alt={project.data.title}
+                width={coverSize?.width}
+                height={coverSize?.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
           )}
           <h2><a href={`/projects/${project.id}/`}>{project.data.title}</a></h2>
           {period && <p class="muted">{period}</p>}
           {project.data.description && <p class="muted">{project.data.description}</p>}
-          <p><a href={`/projects/${project.id}/`}>{t("readMore")}</a>{link && <> · <a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a></>}</p>
+          {link && <p><a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a></p>}
         </article>
       );
     })

@@ -77,9 +77,11 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
             }
 
 
-            <Markdown class="mb-6 markdown-content onload-animation">
-                <Content />
-            </Markdown>
+            <div lang={entry.data.lang || undefined}>
+                <Markdown class="mb-6 markdown-content onload-animation">
+                    <Content />
+                </Markdown>
+            </div>
 
 
         </div>

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { localizeEntries } from "@/_colophon/localized-content";
 import { getAllPosts } from "@/data/post";
 import {
 	menuLinks,
@@ -17,7 +18,7 @@ import { t } from "../../i18n";
 const year = new Date().getFullYear();
 const contentCounts = {
 	posts: (await getAllPosts()).length,
-	projects: (await getCollection("projects")).length,
+	projects: localizeEntries(await getCollection("projects"), siteBuildLang).length,
 	notes: normalizeNotes(await getCollection("notes")).length,
 };
 const base = import.meta.env.BASE_URL.endsWith("/")

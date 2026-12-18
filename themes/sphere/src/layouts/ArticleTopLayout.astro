@@ -3,6 +3,8 @@ import type { CollectionEntry } from "astro:content"
 import { formatDate, readingTime, tagHref } from "@lib/utils"
 import { t } from "../i18n"
 import { isSafeLink as isAllowedLink } from "../_colophon/social"
+import { formatProjectPeriod } from "../_colophon/i18n"
+import { siteBuildLang } from "@consts"
 
 type Props = {
   entry: CollectionEntry<"projects"> | CollectionEntry<"posts">
@@ -22,6 +24,14 @@ const tags = Array.isArray(data.tags) ? data.tags : []
 
 const demoUrl = collection === "projects" ? isSafeLink(data.link) : null
 const repoUrl = collection === "projects" ? isSafeLink(data.repoUrl) : null
+const projectPeriod =
+  collection === "projects"
+    ? formatProjectPeriod(
+        (data as { start?: string }).start,
+        (data as { end?: string }).end,
+        siteBuildLang,
+      )
+    : ""
 ---
 
 <div>
@@ -35,7 +45,15 @@ const repoUrl = collection === "projects" ? isSafeLink(data.repoUrl) : null
     </div>
   </a>
   <div class="flex flex-wrap text-sm mt-12 gap-3 opacity-75">
-    {published && (
+    {projectPeriod && (
+      <div class="flex items-center gap-2" data-project-period={projectPeriod}>
+        <svg class="size-5 stroke-current">
+          <use href="/ui.svg#calendar"/>
+        </svg>
+        {projectPeriod}
+      </div>
+    )}
+    {!projectPeriod && published && (
       <div class="flex items-center gap-2">
         <svg class="size-5 stroke-current">
           <use href="/ui.svg#calendar"/>

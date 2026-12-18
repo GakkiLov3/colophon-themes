@@ -1,11 +1,13 @@
 ---
 import { getCollection } from "astro:content";
+import { siteBuildLang } from "../site";
+import { localizeEntries } from "../_colophon/localized-content";
 import Base from "../layouts/Base.astro";
 import SocialLinks from "../_colophon/SocialLinks.astro";
 import { profileData, siteTitle } from "../site";
 import { formatDate, t } from "../i18n";
 
-const posts = (await getCollection("posts"))
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
   .slice(0, 5);

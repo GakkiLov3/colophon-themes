@@ -1,10 +1,13 @@
 import { type CollectionEntry, getCollection } from "astro:content";
+import { localizeEntries } from "../_colophon/localized-content";
+import { siteBuildLang } from "../site.config";
 
 /** filter out draft posts based on the environment */
 export async function getAllPosts(): Promise<CollectionEntry<"post">[]> {
-	return await getCollection("post", ({ data }) => {
+	const entries = await getCollection("post", ({ data }) => {
 		return import.meta.env.PROD ? !data.draft : true;
 	});
+	return localizeEntries(entries, siteBuildLang);
 }
 
 /** Get tag metadata by tag name */

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { localizeEntries } from "../_colophon/localized-content";
 import "../_colophon/markdown.css";
 import Head from "../_colophon/Head.astro";
 import CodeCopy from "../_colophon/CodeCopy.astro";
@@ -45,8 +46,8 @@ interface Props {
 
 const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
 const contentCounts = {
-  posts: (await getCollection("posts")).filter((post) => !post.data.draft).length,
-  projects: (await getCollection("projects")).length,
+  posts: localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft).length,
+  projects: localizeEntries(await getCollection("projects"), siteBuildLang).length,
   notes: normalizeNotes(await getCollection("notes")).length,
 };
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;

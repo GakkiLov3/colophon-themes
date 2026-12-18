@@ -3,13 +3,14 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import path from "node:path";
 import { readImageSize } from "@/_colophon/images";
 import { isSafeAssetUrl, isSafeLink } from "@/_colophon/social";
+import { localizeEntries } from "@/_colophon/localized-content";
 import PageLayout from "@/layouts/Base.astro";
 import { siteBuildLang } from "@/site.config";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { t } from "../../i18n";
 
 export async function getStaticPaths() {
-	const projects = await getCollection("projects");
+	const projects = localizeEntries(await getCollection("projects"), siteBuildLang);
 	return projects.map((project) => ({
 		params: { slug: project.id },
 		props: { project },
@@ -39,7 +40,7 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
-	<article class="grow break-words" data-pagefind-body>
+	<article class="grow break-words" data-pagefind-body lang={project.data.lang || undefined}>
 		<a class="cactus-link mb-6 inline-block text-sm" href="/projects/">← {t("backToProjects")}</a>
 
 		{

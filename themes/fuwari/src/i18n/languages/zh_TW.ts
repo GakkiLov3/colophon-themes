@@ -37,7 +37,6 @@ export const zh_TW: Translation = {
 
 	[Key.projects]: "作品",
 	[Key.backToProjects]: "返回作品列表",
-	[Key.readMore]: "閱讀全文",
 	[Key.posts]: "文章",
 	[Key.noProjects]: "還沒有作品。在 src/content/projects 新增一個 .md 就會出現在這裡。",
 	[Key.noPosts]: "還沒有文章。",
@@ -69,4 +68,9 @@ export const zh_TW: Translation = {
 	[Key.searchPanel]: "搜尋面板",
 	[Key.resetToDefault]: "恢復預設",
 	[Key.viewSource]: "查看圖片出處",
+	[Key.all]: "全部",
+	[Key.clearFilter]: "清除篩選",
+	[Key.tagFilter]: "標籤",
+	[Key.noTagResults]: "沒有符合這個標籤的內容。",
+	[Key.archiveFilter]: "歸檔篩選",
 };

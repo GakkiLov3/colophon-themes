@@ -1,18 +1,20 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
 import { getCollection, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { sitePostsPerPage } from "../../site";
 import { formatDate, formatPostCount, t } from "../../i18n";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection("posts"))
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
     .filter((post) => !post.data.draft)
     .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
   return paginate(posts, { pageSize: sitePostsPerPage });
 }) satisfies GetStaticPaths;
 
-const totalPosts = (await getCollection("posts")).filter((post) => !post.data.draft).length;
+const totalPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft).length;
 
 interface Props {
   page: Page<CollectionEntry<"posts">>;

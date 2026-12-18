@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content"
+import { siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import path from "node:path"
 import { readImageSize } from "@/_colophon/images"
 import PageLayout from "@layouts/PageLayout.astro"
@@ -10,7 +12,7 @@ import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
 
 // Create the static projects pages
 export async function getStaticPaths() {
-	const projects = (await getCollection("projects")).filter((project) => !project.data.draft)
+	const projects = localizeEntries(await getCollection("projects"), siteBuildLang).filter((project) => !project.data.draft)
 	return projects.map((project) => ({
 		params: { slug: project.slug },
 		props: project,

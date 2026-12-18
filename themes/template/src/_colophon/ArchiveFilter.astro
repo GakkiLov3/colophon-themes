@@ -1,0 +1,38 @@
+---
+interface Props {
+  base: string;
+  allLabel: string;
+  postsLabel: string;
+  projectsLabel: string;
+  clearLabel: string;
+  tagLabel: string;
+  emptyLabel: string;
+  ariaLabel: string;
+}
+const { base, allLabel, postsLabel, projectsLabel, clearLabel, tagLabel, emptyLabel, ariaLabel } = Astro.props;
+---
+
+<div class="archive-filter" data-archive-filter data-tag-label={tagLabel}>
+  <nav class="archive-filter-bar" aria-label={ariaLabel}>
+    <a href={base} data-archive-filter-link="all">{allLabel}</a>
+    <a href={`${base}#posts`} data-archive-filter-link="posts">{postsLabel}</a>
+    <a href={`${base}#projects`} data-archive-filter-link="projects">{projectsLabel}</a>
+    <span class="archive-filter-active" data-archive-filter-active hidden></span>
+    <a href={base} data-archive-filter-clear hidden>{clearLabel}</a>
+  </nav>
+  <p class="archive-filter-empty" data-archive-filter-empty hidden>{emptyLabel}</p>
+</div>
+
+<style>
+  .archive-filter { margin: 0 0 1.25rem; font-size: 0.875rem; }
+  .archive-filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+  .archive-filter-bar a { text-decoration: underline; text-underline-offset: 3px; }
+  .archive-filter-bar a[aria-current="true"] { font-weight: 700; text-decoration: none; }
+  .archive-filter-active { font-weight: 600; }
+  .archive-filter-empty { margin: 0.75rem 0 0; opacity: 0.75; }
+</style>
+
+<script>
+  import { initArchiveFilter } from "./archive-filter";
+  initArchiveFilter();
+</script>

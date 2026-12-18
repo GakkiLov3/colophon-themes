@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content"
+import { siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
@@ -7,7 +9,7 @@ import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("posts")).filter((post) => !post.data.draft)
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft)
   return posts.map((post) => ({
     params: { slug: post.slug },
     props: post,

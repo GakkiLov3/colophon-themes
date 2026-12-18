@@ -4,17 +4,18 @@ import profile from "../data/profile.json"
 import { getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import ArrowCard from "@components/ArrowCard"
-import { SITE } from "@consts"
+import { SITE, siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import SocialLinks from "../_colophon/SocialLinks.astro"
 import TwinklingStars from "@components/TwinklingStars.astro"
 import MeteorShower from "@components/MeteorShower.astro"
 
-const posts = (await getCollection("posts"))
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter(post => !post.data.draft)
   .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
   .slice(0, 3)
 
-const projects = (await getCollection("projects"))
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
   .filter(project => !project.data.draft)
   .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
   .slice(0, 3)

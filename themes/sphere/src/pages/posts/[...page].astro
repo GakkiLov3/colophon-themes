@@ -1,5 +1,7 @@
 ---
 import type { GetStaticPaths, Page } from "astro"
+import { siteBuildLang } from "@consts"
+import { localizeEntries } from "@/_colophon/localized-content"
 import { type CollectionEntry, getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
@@ -10,7 +12,7 @@ import { tagHref } from "@lib/utils"
 import { formatPageOf, formatPostCount, t } from "../../i18n"
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection("posts"))
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
     .filter((post) => !post.data.draft)
     .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
 

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content"
+import { localizeEntries } from "@/_colophon/localized-content"
 import PageLayout from "@layouts/PageLayout.astro"
 import TopLayout from "@layouts/TopLayout.astro"
 import BottomLayout from "@layouts/BottomLayout.astro"
@@ -7,8 +8,9 @@ import { ARCHIVE, siteBuildLang } from "@consts"
 import { formatDate } from "@lib/utils"
 import { formatProjectPeriod } from "../../_colophon/i18n"
 import { formatPostCount, t } from "../../i18n"
+import ArchiveFilter from "../../_colophon/ArchiveFilter.astro"
 
-const posts = (await getCollection("posts"))
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter((post) => !post.data.draft)
   .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0))
 
@@ -24,7 +26,7 @@ const projectStart = (value: unknown): string => {
   const clean = String(value ?? "").trim()
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : ""
 }
-const projects = (await getCollection("projects"))
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
   .filter((project) => !project.data.draft)
   .sort((a, b) => {
     const startA = projectStart(a.data.start)
@@ -58,19 +60,29 @@ const projects = (await getCollection("projects"))
   </TopLayout>
   <BottomLayout>
     <div class="animate space-y-10">
+      <ArchiveFilter
+        base="/archive/"
+        allLabel={t("all")}
+        postsLabel={t("posts")}
+        projectsLabel={t("projects")}
+        clearLabel={t("clearFilter")}
+        tagLabel={t("tagFilter")}
+        emptyLabel={t("noTagResults")}
+        ariaLabel={t("archiveFilter")}
+      />
       <div id="posts" data-timeline="posts" class="space-y-10">
       {years.length === 0 ? (
         <p class="text-sm opacity-75">{t("noPosts")}</p>
       ) : (
         years.map(([year, list]) => (
-          <section>
+          <section data-archive-group>
             <div class="flex items-baseline gap-3 border-b border-black/10 dark:border-white/20 pb-2 mb-4">
               <h2 class="text-xl font-semibold text-black dark:text-white">{year}</h2>
               <span class="text-xs opacity-65">{formatPostCount(list.length)}</span>
             </div>
             <ul class="space-y-3">
               {list.map((post) => (
-                <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4" data-tag-item data-tags={JSON.stringify(post.data.tags ?? [])}>
                   <span class="text-xs font-mono opacity-65 shrink-0 w-28">
                     {post.data.published ? formatDate(post.data.published) : ""}
                   </span>
@@ -98,9 +110,9 @@ const projects = (await getCollection("projects"))
             {projects.map((project) => {
               const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang)
               return (
-                <li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex items-baseline gap-4">
+                <li data-project-period={period} data-project-order={String(project.data.order ?? 0)} data-tag-item data-tags={JSON.stringify(project.data.tags ?? [])} class="flex items-baseline gap-4">
                   <span class="text-xs font-mono opacity-65 shrink-0 w-36">{period || `#${project.data.order ?? 0}`}</span>
-                  <span class="font-medium text-black dark:text-white">{project.data.title}</span>
+                  <a href={`/projects/${project.slug}/`} class="font-medium text-black dark:text-white hover:underline underline-offset-2">{project.data.title}</a>
                 </li>
               )
             })}

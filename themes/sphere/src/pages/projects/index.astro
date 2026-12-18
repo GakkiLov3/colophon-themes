@@ -4,9 +4,10 @@ import PageLayout from "@layouts/PageLayout.astro";
 import TopLayout from "@layouts/TopLayout.astro";
 import BottomLayout from "@layouts/BottomLayout.astro";
 import SearchCollection from "@components/SearchCollection";
-import { PROJECTS } from "@consts";
+import { PROJECTS, siteBuildLang } from "@consts";
+import { localizeEntries } from "@/_colophon/localized-content";
 
-const projects = (await getCollection("projects"))
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
   .filter((project) => !project.data.draft)
   .sort(
     (a, b) =>
