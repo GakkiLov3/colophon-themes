@@ -36,6 +36,7 @@ export function initArchiveFilter(root: ParentNode = document): void {
   const clear = panel.querySelector<HTMLElement>("[data-archive-filter-clear]");
   const tagLabel = panel.dataset.tagLabel || "Tag";
   const items = Array.from(root.querySelectorAll<HTMLElement>("[data-tag-item]"));
+  const filterLinks = Array.from(panel.querySelectorAll<HTMLElement>("[data-archive-filter-link]"));
   const sections: Array<{ key: "posts" | "projects"; el: HTMLElement | null }> = [
     { key: "posts", el: posts },
     { key: "projects", el: projects },
@@ -46,7 +47,7 @@ export function initArchiveFilter(root: ParentNode = document): void {
     const tag = (new URLSearchParams(location.search).get("tag") ?? "").trim();
     const wantTag = normTag(tag);
 
-    for (const link of Array.from(panel.querySelectorAll<HTMLElement>("[data-archive-filter-link]"))) {
+    for (const link of filterLinks) {
       const which = link.dataset.archiveFilterLink || "all";
       const isActive = wantTag ? false : which === "all" ? !hash : which === hash;
       if (isActive) link.setAttribute("aria-current", "true");
@@ -87,6 +88,19 @@ export function initArchiveFilter(root: ParentNode = document): void {
     }
   };
 
+  for (const link of filterLinks) {
+    // 某些浏览器 / 场景下锚点点击只更新 URL 而不派发 hashchange；点击后再同步一次
+    link.addEventListener("click", (event) => {
+      if (
+        event instanceof MouseEvent &&
+        (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      ) {
+        return;
+      }
+      queueMicrotask(apply);
+      window.setTimeout(apply, 0);
+    });
+  }
   if (clear) {
     clear.addEventListener("click", (event) => {
       event.preventDefault();
