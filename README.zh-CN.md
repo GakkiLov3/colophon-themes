@@ -5,105 +5,63 @@
 > [Colophon](https://github.com/GakkiLov3/colophon) 的官方 Astro 主题集合仓。
 > **换主题只换外观，不换内容、不丢外链、不丢设置。**
 
-每套主题是 `themes/` 下的一个独立目录，并在根目录 [`themes.json`](./themes.json) 里登记一行。新增主题时，Colophon 应用端不需要改任何代码即可识别。
+每套主题是 `themes/` 下的独立目录，并在 [`themes.json`](./themes.json) 里登记一行；新增主题不需要改 Colophon 应用代码。
 
-- 应用：<https://colophonapp.pages.dev>（`/` 落地页，`/app/` 工作台）
-- 主仓库：<https://github.com/GakkiLov3/colophon>
-- 版本更新：[GitHub Releases](https://github.com/GakkiLov3/colophon/releases)
-- 贡献与主题契约：[CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) · [THEMES.md](./THEMES.md)
-
----
+- 应用：<https://colophonapp.pages.dev> · 主仓库：<https://github.com/GakkiLov3/colophon> · [版本更新](https://github.com/GakkiLov3/colophon/releases)
+- 主题契约与贡献流程：[THEMES.md](./THEMES.md) · [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)
 
 ## 收录主题
 
-| ID | 名称 | 风格 | 运行环境 | 语言外壳 | 主题选项（`.site.json`） | 演示站 | 上游项目（MIT） |
-|---|---|---|---|---|---|---|---|
-| `fuwari` | **Fuwari** | 侧栏卡片式，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko`（多语言副本构建） | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` / `banner.src` / `banner.position` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
-| `sphere` | **Astro Sphere** | 大标题首页，单页叙事感强 | Astro 4 · npm · Node 20 | `zh_CN` `en` | `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
-| `cactus` | **Astro Cactus** | 极简单栏，纯文字阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | `themeColorHue` / `postsPerPage` / `features.rss` / `features.katex` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
+| ID | 名称 | 风格 | 运行环境 | 语言外壳 | 演示站 | 上游（MIT） |
+|---|---|---|---|---|---|---|
+| `fuwari` | **Fuwari** | 侧栏卡片，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-demo/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
+| `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
----
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-cactus`、`colophon-sphere` 是官方演示站（当前 Colophon 版本：0.5.3）。
 
-## 仓库结构
+## 目录
 
 ```text
-.
-├── themes.json           # 主题注册表（id / name / description / demo / dir / thumb）
-├── previews/             # 应用主题选择器缩略图（1720×1334）
-│   ├── fuwari.png
-│   ├── sphere.png
-│   └── cactus.png
-├── themes/
-│   ├── fuwari/           # 完整 Astro 项目 + .site.json + 示例内容
-│   ├── sphere/           # 完整 Astro 项目 + .site.json + 示例内容
-│   ├── cactus/           # 完整 Astro 项目 + .site.json + 示例内容
-│   └── template/         # 最小合规主题模板（不在面向用户的 themes.json 中）
-├── README.md             # 英文主说明
-├── README.zh-CN.md       # 中文说明
-├── CONTRIBUTING.md       # 主题契约与贡献指南（英文）
-└── CONTRIBUTING.zh-CN.md # 主题契约、接入步骤与验收清单（中文）
+themes.json       主题注册表：id / name / description / descriptionEn / demo / dir / thumb
+previews/         应用主题选择器缩略图
+themes/<id>/      完整 Astro 项目 + .site.json + 示例内容
+themes/template/  最小起点与契约检查样例
+_shared/          head / i18n / Markdown / 小笺 / 多语言共享实现的唯一来源
 ```
-
----
 
 ## 工作原理
 
-主题不会被当成 npm 包引用，而是**复制**进用户自己的 GitHub 仓库：
+- **新建站点**：Colophon 从骨架仓 `colophon-template` 生成仓库，再把 `themes/<id>/` 的全部文件一次提交进去（跳过 `.github/`、`node_modules/`、`dist/`、`.astro/`、`.git/`）。
+- **切换 / 更新主题**：目标主题文件在一次 commit 内复制进来，清理其他主题遗留文件；原样保留文章、作品、小笺、资料与 `src/content/spec/*`；深合并 `site.json` 并保留用户已有值；旧内容目录按原始 git blob 逐字节迁移。
+- **构建**：用户仓库的 GitHub Actions 读取 `.site.json#build`（`packageManager`、`node`、`command`、`output`、`rewriteBase`），注入 `SITE_URL` / `BASE_PATH`，用 Astro 构建并部署到 GitHub Pages。
 
-1. **新建站点**：Colophon 先从骨架仓 `colophon-template` 生成含通用 `.github/workflows/deploy.yml` 的仓库，再把本仓库 `themes/<id>/` 的文件一次性提交进去（自动跳过 `.github/`、`node_modules/`、`dist/`、`.astro/`、`.git/`）。
-2. **切换主题 / 更新主题文件**：Colophon 读取目标主题的 `.site.json`，在单次 commit 内完成：
-   - 写入目标主题源码，清理其他已注册主题及历史遗留文件；
-   - **原样保留**用户的文章、作品、个人资料与 `src/content/spec/*`；
-   - 深合并 `src/data/site.json`（保留用户已有设置，只用新主题默认值补齐缺省键，并按新主题 `routes` 自动裁剪无效菜单项）；
-   - 如果老站点的内容目录与新主题声明不同（例如早期 Sphere 的 `src/content/blog/`），自动按原始 git blob 逐字节搬迁到 `src/content/posts/`。
-3. **自动构建**：用户仓库里的 GitHub Actions 读取 `.site.json#build` 声明的包管理器、Node 版本、构建命令与输出目录，注入 `SITE_URL` 和 `BASE_PATH`，必要时按 `rewriteBase` 重写站内根路径，最后部署到 GitHub Pages。
+## 契约速览
 
----
+每套主题都必须满足同一套契约（详情见 [THEMES.md](./THEMES.md)）：
 
-## 统一主题契约（速览）
+- 固定路径：扁平 `src/content/{posts,projects,notes}/*.md`、`src/content/spec/about.md`、`src/data/{profile,site}.json`。
+- 11 条必需路由：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`。
+- `/notes/` 是所有主题的地板能力：365 天热力图、点击有内容的日期跳到月→日时间线、本地化空状态、无标签；小笺不进归档、RSS、标签与搜索。
+- 多语言外壳与 head / Markdown / analytics / social 共享实现来自 `_shared/`；用 `pnpm sync:kit` 同步，禁止手改 `src/_colophon/`。
+- 质量基线：每页单一 `<h1>`、canonical / JSON-LD / OG / Twitter、URL 白名单、`zh_CN` + `en` 界面文案、本地图片真实宽高 + 懒加载。
 
-自 Colophon v0.3.4 起，所有合入本仓库的主题均遵循统一契约（完整细则见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)）：
-
-- **固定内容路径**：
-  - `src/content/posts/*.md`（文章，扁平文件）
-  - `src/content/projects/*.md`（作品，扁平文件）
-  - `src/content/notes/*.md`（小笺，扁平文件：`date`、正文；不支持标签）
-  - `src/content/spec/about.md`（关于页正文，缺失回退 `profile.bio || profile.tagline`）
-  - `src/data/profile.json`（个人资料）
-  - `src/data/site.json`（站点级设置与主题选项）
-- **11 条统一路由**：`/`、`/posts/<slug>/`、`/projects/`、`/about/`、`/archive/`、`/tags/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`（兼容旧路径如 `/blog/` 时提供带 `noindex` 的静态跳转页）。自 0.4 起小笺是所有主题的地板能力：最近一年活动热力图、点击日期格跳到当天条目的月 / 日聚合时间线、空状态、导航入口与内容卡片计数；不支持标签。
-- **设置统一生效**：主题色相、分页数、RSS、站点语言、`robots` 开关、站点身份（logo / favicon / footer）、自定义菜单、站长验证与用户自接 GoatCounter 统计。
-- **多语言外壳**：`.site.json#languages` 里的每种语言各构建一套外壳（默认语言在根路径，其余在 `/<code>/`）；访客在首屏前按浏览器语言自动进入对应外壳，页脚可手动切换。用户正文只有一份，不翻译。自 Colophon v0.3.5 起为硬要求，Cactus、Sphere 与模板均已纳入 0.4+ 地板契约。
-- **演示站分工**：`colophon-demo` 是 Fuwari 产品演示 / 测试站；`colophon-cactus`、`colophon-sphere` 由当前 Colophon 主题与 starter 内容刷新，确保每套主题都有可访问的 `/notes/` 演示站（当前 Colophon 版本：0.5.3）。`colophon-fuwari` 等上游 snapshot 已归档，仅作历史 fork 保留，不再由 `themes.json` 链接。
-- **质量与安全基线**：每页单一 `<h1>`、绝对 `canonical`、JSON-LD、Open Graph / Twitter Card 及默认分享图、`theme-color`、`zh_CN` + `en` 完整外壳文案、URL 协议白名单、正文与本地图片真实宽高 + `loading="lazy"`。
-
----
-
-## 本地开发与预览
-
-进入任意主题目录即可单独开发或构建：
+## 本地开发
 
 ```bash
-# 例：预览 Fuwari（pnpm）
-cd themes/fuwari
-pnpm install
-pnpm dev
-
-# 分别验证根路径与项目子路径构建（模拟用户站与项目站）
+cd themes/fuwari          # 或 sphere（npm）、cactus、template
+pnpm install && pnpm dev
 SITE_URL=https://example.github.io BASE_PATH=/ pnpm build
 SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm build
 ```
 
-`sphere` 使用 `npm`（`npm install && npm run build`），`cactus` 使用 `pnpm`（`pnpm install && pnpm build`）。
+修改 `_shared/` 或主题后，在仓库根目录：
 
----
+```bash
+pnpm sync:kit:check
+pnpm check:theme all
+```
 
-## 贡献主题或修复问题
+## 贡献与许可
 
-想接入一套新 Astro 主题或给现有主题提 PR，请先完整阅读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，按其中的契约与验收清单完成本地双路径构建和真站验证。
-
----
-
-## License
-
-本仓库中的各套主题均基于对应上游开源项目改造，保留各自目录下的 `LICENSE`（均为 MIT License）。
+新增或修改主题前先读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) 与 [THEMES.md](./THEMES.md)。各套主题均基于对应上游开源项目改造，各自目录保留 MIT `LICENSE`。
