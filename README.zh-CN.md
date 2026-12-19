@@ -18,10 +18,11 @@
 | `firefly` | **Firefly** | 功能旗舰：卡片侧栏、项目筛选、字数统计与更丰富的阅读设置 | Astro 7 · pnpm · Node 22 (≥22.23.4) | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-firefly/) | [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly) |
 | `gyoza` | **Gyoza** | 可爱轻盈的手作风：圆形头像首屏、渐变高亮、文章卡片与年份归档 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-gyoza/) | [lxchapu/astro-gyoza](https://github.com/lxchapu/astro-gyoza) |
 | `whono` | **Whono** | 中文极简双栏写作：衬线排印、圆点侧栏导航、阅读模式与手写感注释 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-whono/) | [cxro/astro-whono](https://github.com/cxro/astro-whono) |
+| `starfolio` | **Starfolio** | 现代开发者作品集：简历式首屏、精选项目与清爽的文章列表 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-starfolio/) | [webrating/starfolio](https://github.com/webrating/starfolio) |
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-cactus`、`colophon-sphere` 是官方演示站（七站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.4）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-cactus`、`colophon-sphere` 是官方演示站（八站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.5）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
 
 ## 目录
 
@@ -49,7 +50,7 @@ _shared/          head / i18n / Markdown / 小笺 / 多语言共享实现的唯�
 - 页脚署名是地板能力：每一页（含 404、小笺与作品详情）通过 `_shared/ColophonCredit.astro` 显示 `Powered by Colophon` 并链接到 <https://colophonapp.pages.dev/>，替换上游旧的 `Powered by …` 署名。
 - `/notes/` 是所有主题的地板能力：365 天热力图、点击有内容的日期跳到月→日时间线、本地化空状态、无标签；小笺不进归档、RSS、标签与搜索。
 - 0.6.1 共享地板：通过 `_shared/search.ts` 提供文章 + 作品站内搜索（按语言、不含小笺 / 草稿 / 译文）；文章与作品详情通过 `_shared/share.ts` + 内置 `qrcode.js` 支持复制链接、原生分享与本地二维码；通过 `_shared/github-cards.mjs` 在构建期 best-effort 补全 GitHub 卡片数据（超时或失败绝不阻塞构建，保留运行时降级）。
-- `themes.json#demo` 指向各主题固定的示例站（Fuwari → `colophon-fuwari`、Firefly → `colophon-firefly`、Gyoza → `colophon-gyoza`、Whono → `colophon-whono`、Constructa → `colophon-constructa`、Sphere → `colophon-sphere`、Cactus → `colophon-cactus`）；`colophon-demo` 是真实验收演示站，主题会变，不作为任何主题卡的跳转目标。
+- `themes.json#demo` 指向各主题固定的示例站（Fuwari → `colophon-fuwari`、Firefly → `colophon-firefly`、Gyoza → `colophon-gyoza`、Whono → `colophon-whono`、Constructa → `colophon-constructa`、Starfolio → `colophon-starfolio`、Sphere → `colophon-sphere`、Cactus → `colophon-cactus`）；`colophon-demo` 是真实验收演示站，主题会变，不作为任何主题卡的跳转目标。
 - 多语言外壳与 head / Markdown / analytics / social 共享实现来自 `_shared/`；用 `pnpm sync:kit` 同步，禁止手改 `src/_colophon/`。
 - 质量基线：每页单一 `<h1>`、canonical / JSON-LD / OG / Twitter、URL 白名单、`zh_CN` + `en` 界面文案、本地图片真实宽高 + 懒加载。
 

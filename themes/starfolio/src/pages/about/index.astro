@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from "astro:content";
+import { contentLangAttr, findLocalizedEntry } from "../../_colophon/localized-content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import Base from "../../layouts/Base.astro";
+import SocialLinks from "../../_colophon/SocialLinks.astro";
+import { profileData } from "../../site";
+import { t } from "../../i18n";
+
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
+const rendered = aboutEntry ? await render(aboutEntry) : null;
+const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
+---
+
+<Base title={t("about")} description={profileData.bio || profileData.tagline}>
+  <h1>{t("about")}</h1>
+  <div class="prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
+    {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
+  </div>
+  <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
+</Base>

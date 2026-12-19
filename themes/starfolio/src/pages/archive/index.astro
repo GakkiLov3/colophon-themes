@@ -1,0 +1,78 @@
+---
+import { getCollection } from "astro:content";
+import { localizeEntries } from "../../_colophon/localized-content";
+import Base from "../../layouts/Base.astro";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
+import { formatDate, formatPostCount, t } from "../../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.published.getFullYear();
+  const list = byYear.get(year) ?? [];
+  list.push(post);
+  byYear.set(year, list);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+const projectStart = (value: unknown): string => {
+  const clean = String(value ?? "").trim();
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
+};
+const projects = [...localizeEntries(await getCollection("projects"), siteBuildLang)].sort((a, b) => {
+  const startA = projectStart(a.data.start);
+  const startB = projectStart(b.data.start);
+  if (startA && startB) {
+    return (
+      startB.localeCompare(startA) || a.data.order - b.data.order || a.data.title.localeCompare(b.data.title)
+    );
+  }
+  if (startA) return -1;
+  if (startB) return 1;
+  return a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+});
+---
+
+<Base title={t("archive")}>
+  <h1>{t("archive")}</h1>
+  <section id="posts" data-timeline="posts">
+    <h2>{t("posts")}</h2>
+    {years.length === 0 ? (
+      <p class="muted">{t("noPosts")}</p>
+    ) : (
+      years.map(([year, list]) => (
+        <div>
+          <h3>{year} <span class="muted">{formatPostCount(list.length)}</span></h3>
+          <ul class="post-list">
+            {list.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                <span class="muted"><time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    )}
+  </section>
+  <section id="projects" data-timeline="projects">
+    <h2>{t("projects")}</h2>
+    {projects.length === 0 ? (
+      <p class="muted">{t("noProjects")}</p>
+    ) : (
+      <ul class="post-list">
+        {projects.map((project) => {
+          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+          return (
+            <li data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+              <span class="muted">{period || `#${project.data.order ?? 0}`}</span>
+              <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </section>
+</Base>

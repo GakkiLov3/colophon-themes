@@ -62,6 +62,15 @@
       "demo": "https://gakkilov3.github.io/colophon-constructa/",
       "dir": "themes/constructa",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/constructa.png"
+    },
+    {
+      "id": "starfolio",
+      "name": "Starfolio",
+      "description": "现代开发者作品集：简历式首屏、精选项目与清爽的文章列表。",
+      "descriptionEn": "Modern developer portfolio: résumé-style hero, selected projects and clean journal.",
+      "demo": "https://gakkilov3.github.io/colophon-starfolio/",
+      "dir": "themes/starfolio",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/starfolio.png"
     }
   ]
 }
