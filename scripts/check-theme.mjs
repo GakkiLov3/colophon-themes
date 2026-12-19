@@ -1639,8 +1639,16 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   if (bannerAsset) {
     const expectedSrc = `${rootBase}${bannerAsset.replace(/^\/+/, "")}`;
     const escapedSrc = expectedSrc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    warnOrFail(theme, rootIndexHtml.includes('id="banner-wrapper"'), "banner: 首页缺少 #banner-wrapper");
-    warnOrFail(theme, rootIndexHtml.includes('id="banner"'), "banner: 首页缺少 #banner");
+    warnOrFail(
+      theme,
+      rootIndexHtml.includes('id="banner-wrapper"') || rootIndexHtml.includes('id="wallpaper-wrapper"'),
+      "banner: 首页缺少 #banner-wrapper 或 #wallpaper-wrapper",
+    );
+    warnOrFail(
+      theme,
+      rootIndexHtml.includes('id="banner"') || rootIndexHtml.includes('id="banner-images-container"'),
+      "banner: 首页缺少 #banner 或 #banner-images-container",
+    );
     warnOrFail(
       theme,
       new RegExp(`<img\\b[^>]*src="${escapedSrc}"`).test(rootIndexHtml),

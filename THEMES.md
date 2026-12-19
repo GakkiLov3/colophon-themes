@@ -99,7 +99,7 @@
 
 - `packageManager: "pnpm"` 时 `package.json` 必须写 `"packageManager": "pnpm@<ver>"`；`astro.config.*` 必须读 `site: process.env.SITE_URL` 与 `base: process.env.BASE_PATH`。
 - `options[]`：`key`、`label`、`labelEn?`、`type`（`number` / `boolean` / `string` / `select` / `image`）、`default`、可选 `min/max/step/choices/group/hint/requires`。`type: "image"` 渲染为路径 + 上传 + 清除；`select` 用 `choices: [{value,label,labelEn?}]`；工作台只显示 `group` 为 `look/content/features` 且所需能力已提供的项（未声明不显示，不是置灰）。
-- 内置选项：`themeColorHue`（0–360）、`postsPerPage`、`features.rss`、`features.katex`、`banner.src` / `banner.position`（Fuwari）。站点级设置：`lang`、`shareImage`、`identity.{logo,favicon,footer}`、`menu[{label,href}]`、`features.robots`、`analytics.{id,showOnSite}`、`verification.{google,bing}`。
+- 内置选项：`themeColorHue`（0–360）、`postsPerPage`、`features.rss`、`features.katex`、`banner.src` / `banner.position`（Fuwari、Firefly）。站点级设置：`lang`、`shareImage`、`identity.{logo,favicon,footer}`、`menu[{label,href}]`、`features.robots`、`analytics.{id,showOnSite}`、`verification.{google,bing}`。
 - **能力必须对应可见效果**：不能只把变量接到 `accent-color` / `:focus-visible` / `::selection`。`themeColor` 仅当主色明显随 `themeColorHue` 变化时声明；黑白极简主题（Sphere）不得声明 `themeColorHue` / `themeColor`。checker 校验 `themeColor` 主题的构建 CSS 把色相变量用于可见主色；`projects.detail`、逐条多语言（含关于页）、作品卡片交互、纯归档与 Colophon 署名均为地板要求。
 - 天花板能力（可选额外能力，按主题实际可见效果登记）：`archive`、`tags`、`pagination`、`toc`、`readingTime`、`wordCount`、`jsonld`、`shareImage`、`themeColor`、`banner`、`musicPlayer`、`projects.filter`；地板能力为 `notes`、`projects.detail`、`katex`（`features.katex` 默认 `true`、`requires: "katex"`）、`search`、`share`、`github.cards`；`banner` 目前由 Fuwari / Firefly 提供。**明确不做**：评论、留言板、友链、动态 / 说说（并入小笺）、独立相册、赞助、追番 / 影视 / 书单追踪；新主题不得保留这些路由、依赖或外部请求。字数统计是可选额外能力，不进入地板或 checker 强制项。
 
