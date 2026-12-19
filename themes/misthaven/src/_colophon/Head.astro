@@ -1,0 +1,158 @@
+---
+import { buildHead } from "./head";
+import { initialLanguageScript, languagePath, siteRootBase } from "./multilingual";
+
+interface Props {
+  title: string;
+  headline?: string | undefined;
+  description?: string | undefined;
+  lang: string;
+  siteName: string;
+  siteDescription?: string | undefined;
+  authorName: string;
+  shareImage?: string | undefined;
+  siteShareImage?: string | undefined;
+  defaultShareImage: string;
+  prevUrl?: string | undefined;
+  nextUrl?: string | undefined;
+  isArticle?: boolean | undefined;
+  publishedDate?: string | Date | undefined;
+  updatedDate?: string | Date | undefined;
+  tags?: string[] | undefined;
+  robots?: boolean | undefined;
+  rss?: boolean | undefined;
+  rssPath?: string | undefined;
+  verification?: { google?: string; bing?: string } | undefined;
+  themeColorLight?: string | undefined;
+  themeColorDark?: string | undefined;
+  languages?: string[] | undefined;
+  defaultLanguage?: string | undefined;
+  noLanguageRedirect?: boolean | undefined;
+}
+
+const {
+  title,
+  headline,
+  description,
+  lang,
+  siteName,
+  siteDescription,
+  authorName,
+  shareImage,
+  siteShareImage,
+  defaultShareImage,
+  prevUrl,
+  nextUrl,
+  isArticle = false,
+  publishedDate,
+  updatedDate,
+  tags,
+  robots = true,
+  rss = true,
+  rssPath,
+  verification,
+  themeColorLight = "#ffffff",
+  themeColorDark = "#111111",
+  languages = [],
+  defaultLanguage,
+  noLanguageRedirect = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site ?? Astro.url;
+const baseUrl = import.meta.env.BASE_URL || "/";
+const rawPath = Astro.url.pathname;
+const defaultLang = defaultLanguage || languages[0] || lang;
+const siteRoot = siteRootBase(baseUrl, lang, defaultLang);
+const langPrefix = lang && lang !== defaultLang ? `${lang}/` : "";
+const relativePath = rawPath.startsWith(siteRoot) ? rawPath.slice(siteRoot.length) : rawPath.replace(/^\/+/, "");
+const withoutLang = langPrefix && relativePath.startsWith(langPrefix) ? relativePath.slice(langPrefix.length) : relativePath;
+const isNotFound = /^404(?:\.html)?\/?$/.test(withoutLang);
+const pagePath = isNotFound ? `${siteRoot}${langPrefix}404.html` : rawPath;
+const sitemapHref = new URL(`${siteRoot.replace(/\/+$/, "")}/sitemap-index.xml`, siteOrigin).href;
+const head = buildHead({
+  siteOrigin,
+  pathname: pagePath,
+  baseUrl,
+  siteTitle: siteName,
+  siteDescription,
+  title,
+  headline,
+  description,
+  lang,
+  authorName,
+  shareImage,
+  siteShareImage,
+  defaultShareImage,
+  isArticle,
+  publishedDate,
+  updatedDate,
+  tags,
+  robots,
+  rss,
+  rssPath,
+  prevUrl,
+  nextUrl,
+});
+
+const multilang = languages.length > 1;
+const isDefaultLanguage = !defaultLanguage || lang === defaultLanguage;
+const shouldRedirect = multilang && isDefaultLanguage && !noLanguageRedirect;
+const redirectScript = shouldRedirect
+  ? initialLanguageScript({
+      base: baseUrl,
+      langs: languages,
+      def: defaultLanguage || languages[0] || lang,
+      current: lang,
+    })
+  : "";
+const alternates = multilang
+  ? languages.map((code) => ({
+      code,
+      href: new URL(
+        languagePath(code, lang, defaultLanguage || languages[0] || lang, baseUrl, pagePath),
+        siteOrigin,
+      ).href,
+    }))
+  : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description || title} />
+<meta name="author" content={authorName} />
+<meta name="theme-color" content={themeColorLight} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={themeColorDark} media="(prefers-color-scheme: dark)" />
+<link rel="canonical" href={head.canonicalUrl} />
+{head.prevUrl && <link rel="prev" href={head.prevUrl} />}
+{head.nextUrl && <link rel="next" href={head.nextUrl} />}
+
+<meta property="og:type" content={isArticle ? "article" : "website"} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description || title} />
+<meta property="og:url" content={head.canonicalUrl} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content={head.ogLocale} />
+<meta property="og:image" content={head.shareImageUrl} />
+{publishedDate && <meta property="article:published_time" content={typeof publishedDate === "string" ? publishedDate : publishedDate.toISOString()} />}
+{updatedDate && <meta property="article:modified_time" content={typeof updatedDate === "string" ? updatedDate : updatedDate.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={head.canonicalUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description || title} />
+<meta name="twitter:image" content={head.shareImageUrl} />
+
+{robots === false && <meta name="robots" content="noindex, nofollow" />}
+{verification?.google && <meta name="google-site-verification" content={verification.google} />}
+{verification?.bing && <meta name="msvalidate.01" content={verification.bing} />}
+{rss && <link rel="alternate" type="application/rss+xml" title={siteName} href={head.rssUrl} />}
+<link rel="sitemap" href={sitemapHref} />
+
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.code.replace("_", "-")} href={alt.href} />
+))}
+{redirectScript && <script is:inline set:html={redirectScript} />}
+<script is:inline type="application/ld+json" set:html={head.serializedJsonLd} />
+
+<slot />

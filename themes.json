@@ -10,24 +10,6 @@
       "descriptionEn": "Sidebar-card layout for portfolios and essays."
     },
     {
-      "id": "sphere",
-      "name": "Astro Sphere",
-      "description": "大标题首页，单页叙事感强。",
-      "demo": "https://gakkilov3.github.io/colophon-sphere/",
-      "dir": "themes/sphere",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/sphere.png",
-      "descriptionEn": "Large headline home page with a strong editorial narrative."
-    },
-    {
-      "id": "cactus",
-      "name": "Astro Cactus",
-      "description": "极简单栏，适合纯文字博客。",
-      "demo": "https://gakkilov3.github.io/colophon-cactus/",
-      "dir": "themes/cactus",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png",
-      "descriptionEn": "Minimal single column for text-first blogs."
-    },
-    {
       "id": "firefly",
       "name": "Firefly",
       "description": "功能旗舰：侧栏卡片、项目筛选、字数统计与更丰富的阅读设置。",
@@ -71,6 +53,15 @@
       "demo": "https://gakkilov3.github.io/colophon-starfolio/",
       "dir": "themes/starfolio",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/starfolio.png"
+    },
+    {
+      "id": "misthaven",
+      "name": "Misthaven",
+      "description": "安静极简博客：雾面留白、舒适阅读与克制的动效。",
+      "descriptionEn": "Quiet minimal blog: misty whitespace, comfortable reading and restrained motion.",
+      "demo": "https://gakkilov3.github.io/colophon-misthaven/",
+      "dir": "themes/misthaven",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/misthaven.png"
     }
   ]
 }

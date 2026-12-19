@@ -1,0 +1,146 @@
+---
+/**
+ * Colophon universal code copy button.
+ * Renders a hidden marker (for localization + checkers) and one framework-free
+ * script that adds a copy button to every plain <pre> block that does not
+ * already have one (e.g. Expressive Code owns its own copy button) and
+ * delegates clicks. Works with Astro 4/5/7, Swup and plain pages.
+ */
+interface Props {
+  copyLabel?: string;
+  copiedLabel?: string;
+}
+const { copyLabel = "复制代码", copiedLabel = "已复制" } = Astro.props;
+---
+
+<span
+  hidden
+  data-colophon-code-copy
+  data-copy-label={copyLabel}
+  data-copied-label={copiedLabel}
+  aria-hidden="true"
+></span>
+
+<script>
+  const MARKER = "[data-colophon-code-copy]";
+  const BUTTON_CLASS = "colophon-code-copy";
+  const HOST_CLASS = "colophon-code-copy-host";
+
+  const win = window as typeof window & { __colophonCodeCopyReady?: boolean };
+  if (!win.__colophonCodeCopyReady) {
+    win.__colophonCodeCopyReady = true;
+
+    const COPY_ICON =
+      '<svg class="colophon-code-copy-icon colophon-code-copy-copy" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const CHECK_ICON =
+      '<svg class="colophon-code-copy-icon colophon-code-copy-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg>';
+
+    const labels = () => {
+      const marker = document.querySelector(MARKER);
+      const copy = marker?.getAttribute("data-copy-label") || "Copy code";
+      const copied = marker?.getAttribute("data-copied-label") || "Copied";
+      return { copy, copied };
+    };
+
+    const codeText = (pre: Element): string => {
+      const code = pre.querySelector("code");
+      const text = (code ? code.textContent : pre.textContent) ?? "";
+      return text.replace(/\r\n/g, "\n").replace(/\n$/, "");
+    };
+
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // fall through to execCommand
+      }
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "-9999px";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    };
+
+    const decorate = () => {
+      const current = labels();
+      for (const pre of document.querySelectorAll("pre")) {
+        if (!(pre instanceof HTMLPreElement)) continue;
+        if (pre.classList.contains(HOST_CLASS)) continue;
+        // Expressive Code (Fuwari / Cactus) renders its own copy button.
+        if (pre.closest(".expressive-code")) continue;
+        if (pre.querySelector("button")) continue;
+        if (!pre.querySelector("code") && !(pre.textContent || "").trim()) continue;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = BUTTON_CLASS;
+        button.setAttribute("aria-label", current.copy);
+        button.setAttribute("title", current.copy);
+        button.innerHTML = `${COPY_ICON}${CHECK_ICON}`;
+        pre.classList.add(HOST_CLASS);
+        pre.appendChild(button);
+      }
+    };
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target.closest(`.${BUTTON_CLASS}`) : null;
+      if (!(target instanceof HTMLButtonElement)) return;
+      const pre = target.closest("pre");
+      if (!pre) return;
+      event.preventDefault();
+      const current = labels();
+      void copyText(codeText(pre)).then((ok) => {
+        if (!ok) return;
+        target.classList.add("is-copied");
+        target.setAttribute("aria-label", current.copied);
+        target.setAttribute("title", current.copied);
+        const previous = Number(target.getAttribute("data-colophon-copy-timer") || 0);
+        if (previous) window.clearTimeout(previous);
+        const timer = window.setTimeout(() => {
+          target.classList.remove("is-copied");
+          target.setAttribute("aria-label", current.copy);
+          target.setAttribute("title", current.copy);
+          target.removeAttribute("data-colophon-copy-timer");
+        }, 1600);
+        target.setAttribute("data-colophon-copy-timer", String(timer));
+      });
+    });
+
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(() => {
+        scheduled = false;
+        decorate();
+      });
+    };
+
+    const start = () => {
+      decorate();
+      const observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("swup:content:replace", schedule);
+      document.addEventListener("astro:page-load", schedule);
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start, { once: true });
+    } else {
+      start();
+    }
+  }
+</script>

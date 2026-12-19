@@ -1,0 +1,265 @@
+---
+import { getCollection } from "astro:content";
+import { localizeEntries } from "../_colophon/localized-content";
+import "../_colophon/markdown.css";
+import "../styles/misthaven.css";
+import Head from "../_colophon/Head.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
+import Analytics from "../_colophon/analytics.astro";
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { toHtmlLang } from "../_colophon/head";
+import { siteRootBase } from "../_colophon/multilingual";
+import katexHref from "katex/dist/katex.css?url";
+import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
+import SearchBox from "../_colophon/Search.astro";
+import { buildSearchRecords } from "../_colophon/search";
+import { t } from "../i18n";
+import {
+  menuLinks,
+  profileData,
+  siteAnalytics,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteDescription,
+  siteIdentity,
+  siteLanguages,
+  siteRss,
+  siteRobots,
+  siteKatex,
+  siteShareImage,
+  siteThemeHue,
+  siteTitle,
+  siteVerification,
+} from "../site";
+
+interface Props {
+  title: string;
+  description?: string;
+  shareImage?: string;
+  isArticle?: boolean;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  noLanguageRedirect?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+
+const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const contentCounts = {
+  posts: localizedPosts.length,
+  projects: localizedProjects.length,
+  notes: normalizeNotes(await getCollection("notes")).length,
+};
+const searchRecords = [
+  ...buildSearchRecords(localizedPosts, "post", base),
+  ...buildSearchRecords(localizedProjects, "project", base),
+];
+const currentPath = Astro.url.pathname;
+const navHref = (path: string) => {
+  const clean = path.trim();
+  if (/^https?:\/\//i.test(clean) || clean.startsWith("mailto:")) return clean;
+  const suffixAt = clean.search(/[?#]/);
+  const pathname = suffixAt >= 0 ? clean.slice(0, suffixAt) : clean;
+  const suffix = suffixAt >= 0 ? clean.slice(suffixAt) : "";
+  const normalized = pathname.endsWith("/") || pathname === "" ? pathname : `${pathname}/`;
+  const sub = normalized.replace(/^\/+|\/+$/g, "");
+  return `${noteHref(base, sub)}${suffix}`;
+};
+const sitemapHref = new URL(`${siteRootBase(base, siteBuildLang, siteDefaultLanguage).replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
+const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
+const labels: Record<string, string> = {
+  "/": t("home"),
+  "/posts/": t("posts"),
+  "/projects/": t("projects"),
+  "/notes/": t("notes"),
+  "/archive/": t("archive"),
+  "/tags/": t("tags"),
+  "/about/": t("about"),
+};
+const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const isSearchPage = /\/search\/?$/.test(Astro.url.pathname);
+const isEn = siteBuildLang === "en";
+const searchHref = `${base}search/`;
+const editionLabel = isEn ? 'QUIET NOTES & WORKS' : '安静地记录';
+---
+
+<!doctype html>
+<html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+  <head>
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("colophon.theme");
+          var dark = stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    {siteKatex && <link rel="stylesheet" href={katexHref} />}
+    <Head
+      title={documentTitle}
+      headline={title}
+      description={description || siteDescription}
+      lang={siteBuildLang}
+      siteName={siteTitle}
+      siteDescription={siteDescription}
+      authorName={profileData.name || siteTitle}
+      shareImage={shareImage}
+      siteShareImage={siteShareImage}
+      defaultShareImage="/og-default.png"
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      isArticle={isArticle}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      robots={siteRobots}
+      rss={siteRss}
+      verification={siteVerification}
+      themeColorLight="#f7f8fa"
+      themeColorDark="#10151b"
+      languages={siteLanguages}
+      defaultLanguage={siteDefaultLanguage}
+      noLanguageRedirect={noLanguageRedirect}
+    >
+      {siteIdentity.favicon ? (
+        <link rel="icon" href={siteIdentity.favicon} />
+      ) : (
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      )}
+    </Head>
+  </head>
+  <body class="mh-body">
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
+    <header class="mh-top">
+      <a class="mh-brand" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
+        <span class="mh-mark" aria-hidden="true">
+          {siteIdentity.logo ? <img src={siteIdentity.logo} alt="" width="34" height="34" decoding="async" /> : <span>M</span>}
+        </span>
+        <span class="mh-brand-text">
+          <strong>{siteTitle}</strong>
+          <small>{editionLabel}</small>
+        </span>
+      </a>
+      <nav class="mh-nav" aria-label={t("mainNav")}>
+        {menuLinks.map((link, index) => {
+          const href = navHref(link.path);
+          const active = isNoteNavActive(href, currentPath, base);
+          const text = link.title || labels[link.path] || link.path;
+          return (
+            <a href={href} aria-current={active ? "page" : undefined}>
+              <span class="mh-nav-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span>{text}</span>
+            </a>
+          );
+        })}
+      </nav>
+      <div class="mh-tools">
+        {!isNotesPage && !isSearchPage && (
+          <div class="mh-top-search">
+            <SearchBox records={searchRecords} lang={siteBuildLang} />
+          </div>
+        )}
+        <a
+          class:list={["mh-search-link", { "mh-search-link--visible": isNotesPage || isSearchPage }]}
+          href={searchHref}
+          aria-label={t("search")}
+          title={`${t("search")} (Ctrl/⌘ K)`}
+        >
+          <span aria-hidden="true">⌕</span>
+        </a>
+        <button type="button" id="template-theme-toggle" class="mh-theme-toggle" aria-label={t("toggleTheme")} aria-pressed="false">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="mh-main">
+      <slot />
+    </main>
+    <footer class="mh-footer">
+      <div class="mh-footer-poster" aria-hidden="true">
+        <span>{isEn ? 'MISTHAVEN' : '雾港'}</span>
+        <span class="mh-footer-year">{new Date().getFullYear()}</span>
+      </div>
+      <div class="mh-footer-grid">
+        <div class="mh-footer-col">
+          <strong>{siteTitle}</strong>
+          <p>{siteIdentity.footer || `© ${new Date().getFullYear()} ${siteTitle}`}</p>
+          <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
+        </div>
+        <nav data-content-card aria-label={t("content")} class="content-card mh-content-card">
+          <span class="content-card-title">{t("content")}</span>
+          <a data-content-link="posts" href={base}>{t("posts")} <span data-count="posts">{contentCounts.posts}</span></a>
+          <a data-content-link="projects" href={`${base}projects/`}>{t("projects")} <span data-count="projects">{contentCounts.projects}</span></a>
+          <a data-content-link="notes" href={noteHref(base, "notes/")}>{t("notes")} <span data-count="notes">{contentCounts.notes}</span></a>
+        </nav>
+        <div class="mh-footer-col mh-footer-meta">
+          <LanguageSwitcher
+            languages={siteLanguages}
+            current={siteBuildLang}
+            defaultLanguage={siteDefaultLanguage}
+            ariaLabel={t("switchLanguage")}
+            class="colophon-language-switcher"
+          />
+          {siteRss && <a href={`${base}rss.xml`}>RSS</a>}
+          <a href={sitemapHref}>{t("sitemap")}</a>
+          <ColophonCredit />
+        </div>
+      </div>
+    </footer>
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
+    <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
+    <script is:inline>
+      (function () {
+        var button = document.getElementById("template-theme-toggle");
+        function applyTheme(dark) {
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (button) button.setAttribute("aria-pressed", String(dark));
+        }
+        applyTheme(document.documentElement.dataset.theme === "dark");
+        button?.addEventListener("click", function () {
+          var dark = document.documentElement.dataset.theme !== "dark";
+          applyTheme(dark);
+          try { localStorage.setItem("colophon.theme", dark ? "dark" : "light"); } catch (e) {}
+        });
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (event) {
+          try { if (localStorage.getItem("colophon.theme")) return; } catch (e) {}
+          applyTheme(event.matches);
+        });
+        // Section reveals (CSS transitions only; disabled under reduced motion).
+        try {
+          if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
+              });
+            }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+            document.querySelectorAll(".mh-work, .mh-journal-item, .mh-section-head").forEach(function (el) {
+              el.classList.add("mh-reveal"); io.observe(el);
+            });
+          }
+        } catch (e) {}
+        // Cmd/Ctrl+K focuses the shared search input (top bar or /search/ page).
+        document.addEventListener("keydown", function (event) {
+          if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
+            var input = document.querySelector("[data-colophon-search-input]");
+            if (input) {
+              event.preventDefault(); input.focus(); input.select?.();
+            } else {
+              var searchLink = document.querySelector(".mh-search-link");
+              if (searchLink) { event.preventDefault(); window.location.href = searchLink.href; }
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

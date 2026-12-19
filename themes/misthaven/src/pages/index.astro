@@ -1,0 +1,120 @@
+---
+import { getCollection } from "astro:content";
+import path from "node:path";
+import Base from "../layouts/Base.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { localizeEntries } from "../_colophon/localized-content";
+import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
+import { readImageSize } from "../_colophon/images";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { profileData, siteBuildLang, siteTitle } from "../site";
+import { formatDate, t } from "../i18n";
+
+const isEn = siteBuildLang === "en";
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+  .slice(0, 4);
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
+  .slice(0, 3);
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const worksHref = `${base}projects/`;
+const coverFor = (cover: string | undefined) => {
+  const value = (cover || "").trim();
+  if (!value || !isSafeAssetUrl(value)) return { src: "", width: undefined, height: undefined };
+  const size = value.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), value) : null;
+  return { src: value, width: size?.width, height: size?.height };
+};
+---
+
+<Base title={siteTitle}>
+  <section class="mh-hero" aria-labelledby="mh-hero-title">
+    <div class="mh-shape mh-shape-a" aria-hidden="true"></div>
+    <div class="mh-shape mh-shape-b" aria-hidden="true"></div>
+    <div class="mh-shape mh-shape-c" aria-hidden="true"></div>
+    <p class="mh-kicker"><span>NOTES</span> / <span>{isEn ? 'ESSAYS, NOTES & WORKS' : '随笔、小笺与作品'}</span> / <span>2026</span></p>
+    <h1 id="mh-hero-title" class="mh-hero-title">
+      <span class="mh-hero-name">{profileData.name || siteTitle}</span>
+    </h1>
+    <div class="mh-hero-foot">
+      <div class="mh-hero-copy">
+        {profileData.tagline && <p class="mh-hero-tagline">{profileData.tagline}</p>}
+        {profileData.bio && <p class="mh-hero-bio">{profileData.bio}</p>}
+        <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
+      </div>
+      <nav class="mh-hero-actions" aria-label={isEn ? "Explore" : "开始浏览"}>
+        <a class="mh-btn mh-btn--solid" href={worksHref}>{isEn ? 'READ THE WORKS' : '看看作品'} <span aria-hidden="true">→</span></a>
+        <a class="mh-btn" href="/about/">{isEn ? "ABOUT" : "关于"} <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="mh-marquee" aria-hidden="true">
+    <div class="mh-marquee-track">
+      <span>{isEn ? 'A QUIET PLACE TO THINK' : 'A QUIET PLACE TO THINK'}</span><span>✳</span>
+      <span>{isEn ? 'ESSAYS & NOTES' : 'ESSAYS & NOTES'}</span><span>✳</span>
+      <span>{isEn ? 'LESS, BUT BETTER' : 'LESS, BUT BETTER'}</span><span>✳</span>
+      <span>{isEn ? 'A QUIET PLACE TO THINK' : 'A QUIET PLACE TO THINK'}</span><span>✳</span>
+    </div>
+  </div>
+
+  <section class="mh-section" aria-labelledby="mh-works-title">
+    <header class="mh-section-head">
+      <p class="mh-section-num">01</p>
+      <h2 id="mh-works-title">{isEn ? "Selected works" : "精选作品"}</h2>
+      <a class="mh-section-more" href={worksHref}>{t("viewAll")} <span aria-hidden="true">→</span></a>
+    </header>
+    {projects.length === 0 ? (
+      <p class="mh-muted">{t("noProjects")}</p>
+    ) : (
+      <div class="mh-works-grid">
+        {projects.map((project, index) => {
+          const cover = coverFor(project.data.cover);
+          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+          return (
+            <article class="mh-work">
+              <a class="mh-work-cover" href={`/projects/${project.id}/`} aria-label={project.data.title}>
+                {cover.src ? (
+                  <img src={cover.src} alt={project.data.title} width={cover.width} height={cover.height} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                ) : (
+                  <span class="mh-work-placeholder" aria-hidden="true">{String(project.data.order ?? index + 1).padStart(2, "0")}</span>
+                )}
+              </a>
+              <div class="mh-work-body">
+                <p class="mh-work-index">{String(index + 1).padStart(2, "0")} <span class="sr-only">/</span> {period}</p>
+                <h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3>
+                {project.data.description && <p>{project.data.description}</p>}
+                <a class="mh-text-link" href={`/projects/${project.id}/`}>{t("viewProject")}</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    )}
+  </section>
+
+  <section class="mh-section mh-journal" aria-labelledby="mh-journal-title">
+    <header class="mh-section-head">
+      <p class="mh-section-num">02</p>
+      <h2 id="mh-journal-title">{isEn ? "From the journal" : "最近在写"}</h2>
+      <a class="mh-section-more" href="/posts/">{t("viewAll")} <span aria-hidden="true">→</span></a>
+    </header>
+    {posts.length === 0 ? (
+      <p class="mh-muted">{t("noPosts")}</p>
+    ) : (
+      <ul class="mh-journal-list">
+        {posts.map((post) => (
+          <li class="mh-journal-item">
+            <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+            <div>
+              <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+              {post.data.description && <p>{post.data.description}</p>}
+            </div>
+            <a class="mh-arrow" href={`/posts/${post.id}/`} aria-label={post.data.title}><span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
