@@ -1,4 +1,5 @@
 ---
+import path from "node:path";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import SectionBlock from "../../components/SectionBlock.astro";
@@ -7,6 +8,7 @@ import { contentLangAttr, localizeEntries } from "../../_colophon/localized-cont
 import { siteBuildLang, siteDefaultLanguage } from "../../site";
 import { formatDate, tagSlug, t, isZh } from "../../i18n";
 import { estimateReading } from "../../utils/reading";
+import { readImageSize } from "../../_colophon/images";
 
 export async function getStaticPaths() {
   const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
@@ -32,6 +34,7 @@ const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const published = post.data.published.toISOString().slice(0, 10);
 const { words, minutes } = estimateReading(post.body);
+const coverSize = post.data.cover?.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), post.data.cover) : null;
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const tocHeadings = (headings || []).filter((heading) => heading.depth >= 2 && heading.depth <= 4);
 ---
@@ -70,7 +73,7 @@ const tocHeadings = (headings || []).filter((heading) => heading.depth >= 2 && h
   <div class="max-w-[1100px] mx-auto px-4 md:px-8 py-12 grid lg:grid-cols-[minmax(0,1fr)_260px] gap-8">
     <article class="min-w-0" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
       {post.data.cover && (
-        <img class="w-full max-h-[420px] object-cover rounded-2xl mb-8 border border-primary" src={post.data.cover} alt={post.data.title} loading="eager" decoding="async" />
+        <img class="w-full max-h-[420px] object-cover rounded-2xl mb-8 border border-primary" src={post.data.cover} alt={post.data.title} width={coverSize?.width} height={coverSize?.height} loading="eager" decoding="async" />
       )}
       <div class="markdown">
         <Content />

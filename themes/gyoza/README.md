@@ -1,13 +1,13 @@
 # Colophon · Gyoza
 
-Gyoza 是 Colophon 的「可爱轻盈手作风」主题：圆形头像首屏、渐变高亮、胶囊悬浮导航、文章卡片、年份描边归档、手绘感签名与三态明暗切换。上游为 [lxchapu/astro-gyoza](https://github.com/lxchapu/astro-gyoza)（MIT），本目录是按 Colophon 主题契约（0.6.2 地板）适配后的版本。
+Gyoza 是 Colophon 的「可爱轻盈手作风」主题：圆形头像首屏、渐变高亮、胶囊悬浮导航、文章卡片、年份描边归档与三态明暗切换。上游为 [lxchapu/astro-gyoza](https://github.com/lxchapu/astro-gyoza)（MIT），本目录是按 Colophon 主题契约（0.6.2 地板）适配后的版本。
 
 ## 保留的 Gyoza 气质
 
 - 首屏圆形头像 + 渐变高亮名字 + 社交圆钮 + 下滚箭头
 - 悬浮胶囊导航与当前页手绘图标、圆角搜索入口、移动抽屉
 - 文章卡片悬浮淡入、阅读时间 / 字数、年份描边归档
-- Gyoza 的 iconfont、shiki / markdown 排版样式与三态外观切换（浅色 / 跟随系统 / 深色）
+- Gyoza 的 iconfont 与 markdown 排版样式、三态外观切换（浅色 / 跟随系统 / 深色）
 - 作品卡片使用 Colophon 的 `cover` / `description` / `link` / `order` / `start` / `end`，列表卡片链接到作品详情
 
 ## Colophon 地板与改造

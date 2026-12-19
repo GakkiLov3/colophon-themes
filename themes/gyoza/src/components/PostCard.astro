@@ -1,4 +1,6 @@
 ---
+import path from "node:path";
+import { readImageSize } from "../_colophon/images";
 import { formatDate, isZh } from "../i18n";
 import { estimateReading } from "../utils/reading";
 
@@ -19,6 +21,7 @@ interface Props {
 const { entry } = Astro.props;
 const { words, minutes } = estimateReading(entry.body);
 const cover = (entry.data.cover || "").trim();
+const coverSize = cover.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), cover) : null;
 const meta = isZh
   ? `${formatDate(entry.data.published)} · ${words} 字 · ${minutes} 分钟`
   : `${formatDate(entry.data.published)} · ${words} words · ${minutes} min read`;
@@ -33,6 +36,8 @@ const meta = isZh
         class="float-right ml-3 mb-2 size-[80px] rounded-md object-cover select-none"
         src={cover}
         alt={entry.data.title}
+        width={coverSize?.width}
+        height={coverSize?.height}
         loading="lazy"
         decoding="async"
       />

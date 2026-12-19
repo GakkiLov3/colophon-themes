@@ -1,5 +1,5 @@
 {
-  "themeColorHue": 160,
+  "themeColorHue": 350,
   "lang": "zh_CN",
   "features": { "rss": true, "robots": true, "katex": true },
   "postsPerPage": 8,

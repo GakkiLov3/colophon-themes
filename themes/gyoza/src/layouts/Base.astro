@@ -13,7 +13,6 @@ import { toHtmlLang } from "../_colophon/head";
 import { siteRootBase } from "../_colophon/multilingual";
 import katexHref from "katex/dist/katex.css?url";
 import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
-import { buildSearchRecords } from "../_colophon/search";
 import { isSafeAssetUrl } from "../_colophon/social";
 import { t } from "../i18n";
 import {
@@ -57,10 +56,6 @@ const contentCounts = {
   projects: localizedProjects.length,
   notes: normalizeNotes(await getCollection("notes")).length,
 };
-const searchRecords = [
-  ...buildSearchRecords(localizedPosts, "post", base),
-  ...buildSearchRecords(localizedProjects, "project", base),
-];
 const currentPath = Astro.url.pathname;
 const navHref = (path: string) => {
   const clean = path.trim();
@@ -186,7 +181,7 @@ const themeLabels = isZhUi
     </header>
 
     <div id="gy-mobile-drawer" class="fixed inset-0 z-40 hidden md:hidden" role="dialog" aria-modal="true" aria-label={themeLabels.menu}>
-      <a class="gy-drawer-overlay absolute inset-0" href="#main" data-gy-drawer-close aria-label={themeLabels.close}></a>
+      <a class="gy-drawer-overlay absolute inset-0" href="#main" tabindex="-1" data-gy-drawer-close aria-label={themeLabels.close}></a>
       <div class="gy-drawer absolute inset-y-0 left-0 w-[min(19rem,84vw)] p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between mb-3">
           <span class="font-bold">{siteTitle}</span>
@@ -283,14 +278,18 @@ const themeLabels = isZhUi
         var toggle = document.getElementById("gy-menu-toggle");
         var drawer = document.getElementById("gy-mobile-drawer");
         var closeBtn = document.getElementById("gy-menu-close");
+        var background = document.querySelectorAll("body > header, body > main, body > footer, body > .skip-link");
+        function drawerFocusable() {
+          return Array.prototype.slice.call(drawer.querySelectorAll('a[href]:not(.gy-drawer-overlay), button:not([disabled])'));
+        }
         function setDrawer(open) {
           if (!drawer || !toggle) return;
           drawer.classList.toggle("hidden", !open);
           toggle.setAttribute("aria-expanded", String(open));
           document.body.classList.toggle("overflow-hidden", open);
+          background.forEach(function (el) { el.inert = open; });
           if (open) {
-            var first = drawer.querySelector("a, button");
-            if (first) first.focus();
+            (closeBtn || drawerFocusable()[0] || drawer).focus();
           } else {
             toggle.focus();
           }
@@ -300,7 +299,18 @@ const themeLabels = isZhUi
           if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
           drawer.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setDrawer(false); }); });
           document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && !drawer.classList.contains("hidden")) setDrawer(false);
+            if (drawer.classList.contains("hidden")) return;
+            if (event.key === "Escape") { setDrawer(false); return; }
+            if (event.key !== "Tab") return;
+            var items = drawerFocusable();
+            if (!items.length) return;
+            var first = items[0];
+            var last = items[items.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+              event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault(); first.focus();
+            }
           });
         }
       })();
