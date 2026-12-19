@@ -15,7 +15,7 @@
 | ID | 名称 | 风格 | 运行环境 | 语言外壳 | 演示站 | 上游（MIT） |
 |---|---|---|---|---|---|---|
 | `fuwari` | **Fuwari** | 侧栏卡片，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-fuwari/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
-| `firefly` | **Firefly** | 功能旗舰：卡片侧栏、项目筛选、字数统计与更丰富的阅读设置 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-firefly/) | [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly) |
+| `firefly` | **Firefly** | 功能旗舰：卡片侧栏、项目筛选、字数统计与更丰富的阅读设置 | Astro 7 · pnpm · Node 22 (≥22.23.4) | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-firefly/) | [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly) |
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 

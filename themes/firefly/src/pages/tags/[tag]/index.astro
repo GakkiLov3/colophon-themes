@@ -23,7 +23,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.props;
 const slug = tagToSlug(tag);
 const posts = await getSortedPosts();
-const matched = posts.filter((post) => (post.data.tags || []).some((item) => tagToSlug(item) === slug));
+const matched = posts.filter((post) => (post.data.tags || []).some((item: string) => tagToSlug(item) === slug));
 const i18n = createI18n({ lang: siteBuildLang });
 const t = i18n.t;
 const dateText = (date: Date) => new Intl.DateTimeFormat(siteBuildLang.startsWith("zh") ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(date));

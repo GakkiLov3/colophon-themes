@@ -60,7 +60,7 @@ const next = data.nextSlug ? { slug: data.nextSlug, title: data.nextTitle } : nu
         )}
         {data.tags.length > 0 && (
           <span class="flex flex-wrap gap-2">
-            {data.tags.map((tag) => (
+            {data.tags.map((tag: string) => (
               <a class="tag-pill transition hover:opacity-80" href={getTagUrl(tag)}>#{tag}</a>
             ))}
           </span>

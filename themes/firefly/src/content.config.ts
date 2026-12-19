@@ -100,4 +100,4 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, spec, notes };
+export const collections: Record<string, any> = { posts, projects, spec, notes };

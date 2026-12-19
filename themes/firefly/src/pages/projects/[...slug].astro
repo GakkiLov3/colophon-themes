@@ -48,7 +48,7 @@ const external = data.linkHref || "";
       <h1 class="text-3xl md:text-[2.25rem] font-bold leading-tight mb-3">{data.title}</h1>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm opacity-70">
         {period && <span data-project-period={period} class="inline-flex items-center gap-1"><Icon name="material-symbols:calendar-today-outline-rounded" /> {period}</span>}
-        {data.tags.length > 0 && <span class="flex flex-wrap gap-2">{data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}</span>}
+        {data.tags.length > 0 && <span class="flex flex-wrap gap-2">{data.tags.map((tag: string) => <span class="tag-pill">#{tag}</span>)}</span>}
       </div>
       {data.description && <p class="mt-4 text-base opacity-75 leading-relaxed">{data.description}</p>}
       {external && (
