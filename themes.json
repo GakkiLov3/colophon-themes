@@ -80,6 +80,15 @@
       "demo": "https://gakkilov3.github.io/colophon-misthaven/",
       "dir": "themes/misthaven",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/misthaven.png"
+    },
+    {
+      "id": "zaggonaut",
+      "name": "Zaggonaut",
+      "description": "复古高对比个人站：粗描边、像素感标签与硬朗的网格。",
+      "descriptionEn": "Retro high-contrast personal site: bold outlines, pixel-flavored chips and a crisp grid.",
+      "demo": "https://gakkilov3.github.io/colophon-zaggonaut/",
+      "dir": "themes/zaggonaut",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/zaggonaut.png"
     }
   ]
 }

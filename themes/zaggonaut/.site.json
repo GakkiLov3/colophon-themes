@@ -1,0 +1,142 @@
+{
+  "id": "zaggonaut",
+  "name": "Zaggonaut",
+  "description": "复古高对比个人站：粗描边、像素感标签与硬朗的网格。",
+  "demo": "https://gakkilov3.github.io/colophon-zaggonaut/",
+  "build": {
+    "packageManager": "pnpm",
+    "node": "22",
+    "command": "pnpm build",
+    "output": "dist",
+    "rewriteBase": true
+  },
+  "content": {
+    "posts": "src/content/posts",
+    "projects": "src/content/projects",
+    "profile": "src/data/profile.json",
+    "notes": "src/content/notes"
+  },
+  "postFields": [
+    "title",
+    "published",
+    "description",
+    "tags",
+    "cover"
+  ],
+  "projectFields": [
+    "title",
+    "cover",
+    "link",
+    "description",
+    "order",
+    "start",
+    "end"
+  ],
+  "languages": [
+    "zh_CN",
+    "en"
+  ],
+  "options": [
+    {
+      "key": "themeColorHue",
+      "label": "主题色相（0–360，默认 152 祖母绿）",
+      "labelEn": "Accent hue (0–360, default 152 emerald)",
+      "type": "number",
+      "default": 152,
+      "min": 0,
+      "max": 360,
+      "group": "look",
+      "requires": "themeColor"
+    },
+    {
+      "key": "postsPerPage",
+      "label": "每页文章数",
+      "labelEn": "Posts per page",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 50,
+      "group": "content",
+      "requires": "pagination"
+    },
+    {
+      "key": "features.rss",
+      "label": "RSS 订阅",
+      "labelEn": "RSS feed",
+      "type": "boolean",
+      "default": true,
+      "group": "features"
+    },
+    {
+      "key": "features.katex",
+      "label": "数学公式（KaTeX）",
+      "labelEn": "Maths (KaTeX)",
+      "type": "boolean",
+      "default": true,
+      "group": "features",
+      "hint": "关掉后构建更快，但文章里的 $公式$ 不会再排版。",
+      "hintEn": "Turning it off builds faster, but $math$ will not typeset.",
+      "requires": "katex"
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "label": "首页",
+      "labelEn": "Home"
+    },
+    {
+      "path": "/posts/",
+      "label": "文章",
+      "labelEn": "Posts"
+    },
+    {
+      "path": "/archive/",
+      "label": "归档",
+      "labelEn": "Archive"
+    },
+    {
+      "path": "/tags/",
+      "label": "标签",
+      "labelEn": "Tags"
+    },
+    {
+      "path": "/projects/",
+      "label": "作品",
+      "labelEn": "Projects"
+    },
+    {
+      "path": "/notes/",
+      "label": "小笺",
+      "labelEn": "Notes"
+    },
+    {
+      "path": "/about/",
+      "label": "关于",
+      "labelEn": "About"
+    },
+    {
+      "path": "/search/",
+      "label": "搜索",
+      "labelEn": "Search"
+    }
+  ],
+  "capabilities": {
+    "catalog": 1,
+    "provides": [
+      "archive",
+      "github.cards",
+      "jsonld",
+      "katex",
+      "notes",
+      "pagination",
+      "projects.detail",
+      "search",
+      "share",
+      "shareImage",
+      "tags",
+      "themeColor"
+    ]
+  },
+  "descriptionEn": "Retro high-contrast personal site: bold outlines, pixel-flavored chips and a crisp grid."
+}

@@ -1,0 +1,25 @@
+{
+  "themeColorHue": 152,
+  "lang": "zh_CN",
+  "features": {
+    "rss": true,
+    "robots": true,
+    "katex": true
+  },
+  "postsPerPage": 8,
+  "shareImage": "",
+  "verification": {
+    "google": "",
+    "bing": ""
+  },
+  "analytics": {
+    "id": "",
+    "showOnSite": false
+  },
+  "identity": {
+    "logo": "",
+    "favicon": "",
+    "footer": ""
+  },
+  "menu": []
+}

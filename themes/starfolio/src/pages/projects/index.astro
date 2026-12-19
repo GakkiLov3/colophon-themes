@@ -18,7 +18,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
   <header class="sf-page-head">
     <p class="sf-kicker">02 / INDEX</p>
     <h1>{t("projects")}</h1>
-    <p class="sf-page-lead">{siteBuildLang === "en" ? "A dossier of selected projects — notes, process and details inside." : "作品档案：记录过程、取舍与最终呈现。"}</p>
+    <p class="sf-page-lead">{siteBuildLang === "en" ? 'Selected work — notes, process and details inside.' : '精选作品：记录过程、取舍与最终呈现。'}</p>
   </header>
   {projects.length === 0 ? (
     <p class="sf-muted">{t("noProjects")}</p>

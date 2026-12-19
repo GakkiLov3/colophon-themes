@@ -41,7 +41,7 @@ const orderLabel = String(project.data.order ?? 0).padStart(2, "0");
   <article class="sf-case">
     <p class="sf-back"><a href="/projects/">← {t("backToProjects")}</a></p>
     <header class="sf-case-head">
-      <p class="sf-kicker">CASE FILE / {orderLabel} / {period || "—"}</p>
+      <p class="sf-kicker">{siteBuildLang === "en" ? 'Project' : '项目'} / {orderLabel} / {period || "—"}</p>
       <h1>{project.data.title}</h1>
       {project.data.description && <p class="sf-page-lead">{project.data.description}</p>}
       {link && (
