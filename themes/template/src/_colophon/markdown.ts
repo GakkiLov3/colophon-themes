@@ -145,7 +145,6 @@ function extractDirectiveText(node: AnyNode): string {
   if (!node) return "";
   if (node.type === "break") return "\n";
   if (typeof node.value === "string") return node.value;
-  if (node.type === "inlineCode" || node.type === "code") return "";
   if (Array.isArray(node.children)) return node.children.map(extractDirectiveText).join("");
   return "";
 }
@@ -156,6 +155,45 @@ function extractText(node: AnyNode): string {
   if (typeof node.value === "string") return node.value;
   if (Array.isArray(node.children)) return node.children.map(extractText).join("");
   return "";
+}
+
+type DirectiveSegment =
+  | { kind: "nodes"; nodes: AnyNode[] }
+  | { kind: "directive"; name: "github" | "video"; attrs: string };
+
+/** Split paragraph inline children around literal ::github{...} / ::video{...} without flattening formatting nodes. */
+function segmentInlineDirectives(nodes: AnyNode[]): DirectiveSegment[] | null {
+  const segments: DirectiveSegment[] = [];
+  let current: AnyNode[] = [];
+  let found = false;
+  const flush = () => {
+    if (current.length > 0) {
+      segments.push({ kind: "nodes", nodes: current });
+      current = [];
+    }
+  };
+  for (const node of nodes) {
+    if (!node || typeof node !== "object") continue;
+    if (node.type !== "text" || typeof node.value !== "string") {
+      current.push(node);
+      continue;
+    }
+    const re = /::(github|video)\{([\s\S]*?)\}/g;
+    let last = 0;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(node.value))) {
+      found = true;
+      const before = node.value.slice(last, match.index);
+      if (before) current.push(textNode(before));
+      flush();
+      segments.push({ kind: "directive", name: match[1] as "github" | "video", attrs: match[2] ?? "" });
+      last = match.index + match[0].length;
+    }
+    const after = node.value.slice(last);
+    if (after) current.push(textNode(after));
+  }
+  flush();
+  return found ? segments : null;
 }
 
 function isSafeHttpUrl(value: string): boolean {
@@ -450,7 +488,7 @@ function stripInlineChars(nodes: AnyNode[], count: number, fromEnd: boolean): nu
   let remaining = count;
   const visit = (node: AnyNode): boolean => {
     if (!node || remaining <= 0) return true;
-    if (node.type === "text" && typeof node.value === "string") {
+    if ((node.type === "text" || node.type === "inlineCode" || node.type === "code") && typeof node.value === "string") {
       if (node.value.length <= remaining) {
         remaining -= node.value.length;
         node.value = "";
@@ -502,6 +540,35 @@ function admonitionFromParagraphNode(node: AnyNode): AnyNode | null {
   return admonitionNode(match[1]!.toLowerCase(), title, contentChildren);
 }
 
+function rawDirectiveNodes(raw: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode[] {
+  const out: AnyNode[] = [];
+  if (!/::(github|video)\{/.test(raw)) return out;
+  const re = /::(github|video)\{([\s\S]*?)\}/g;
+  let last = 0;
+  let matched = false;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(raw))) {
+    matched = true;
+    const chunk = raw.slice(last, m.index).trim();
+    if (chunk) {
+      const admonition = inlineAdmonitionFromRaw(chunk, labels);
+      if (admonition) out.push(admonition);
+      else out.push({ type: "paragraph", children: mapInlineChildren([textNode(chunk)], labels) });
+    }
+    const attrs = parseAttributes(m[2] ?? "");
+    out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels) : videoNode(attrs.src ?? attrs.url ?? "", labels));
+    last = m.index + m[0].length;
+  }
+  if (!matched) return [];
+  const tail = raw.slice(last).trim();
+  if (tail) {
+    const admonition = inlineAdmonitionFromRaw(tail, labels);
+    if (admonition) out.push(admonition);
+    else out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)], labels) });
+  }
+  return out;
+}
+
 function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LABELS): void {
   const processBlockChildren = (nodes: AnyNode[]): AnyNode[] => {
     const out: AnyNode[] = [];
@@ -545,35 +612,40 @@ function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LAB
           i += 1;
           continue;
         }
+        const inlineSegments = segmentInlineDirectives(node.children ?? []);
+        if (inlineSegments) {
+          for (const segment of inlineSegments) {
+            if (segment.kind === "directive") {
+              const attrs = parseAttributes(segment.attrs);
+              out.push(
+                segment.name === "github"
+                  ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels)
+                  : videoNode(attrs.src ?? attrs.url ?? "", labels),
+              );
+              continue;
+            }
+            const chunkText = extractDirectiveText({ type: "root", children: segment.nodes }).trim();
+            if (!chunkText) continue;
+            if (/::(github|video)\{/.test(chunkText)) {
+              const rawNodes = rawDirectiveNodes(chunkText, labels);
+              if (rawNodes.length > 0) {
+                out.push(...rawNodes);
+                continue;
+              }
+            }
+            const admonition = inlineAdmonitionFromRaw(chunkText, labels);
+            if (admonition) out.push(admonition);
+            else out.push({ type: "paragraph", children: mapInlineChildren(segment.nodes, labels) });
+          }
+          i += 1;
+          continue;
+        }
         const raw = extractDirectiveText(node).trim();
         // Paragraph containing one or more leaf directives (possibly mixed with text/inline spoilers)
         if (/::(github|video)\{/.test(raw)) {
-          const re = /::(github|video)\{([\s\S]*?)\}/g;
-          let last = 0;
-          let m: RegExpExecArray | null;
-          let matched = false;
-          while ((m = re.exec(raw))) {
-            matched = true;
-            const chunk = raw.slice(last, m.index).trim();
-            if (chunk) {
-              const admonition = inlineAdmonitionFromRaw(chunk, labels);
-              if (admonition) out.push(admonition);
-              else {
-                const mapped = mapInlineChildren([textNode(chunk)], labels);
-                out.push({ type: "paragraph", children: mapped });
-              }
-            }
-            const attrs = parseAttributes(m[2] ?? "");
-            out.push(m[1] === "github" ? githubCardNode(attrs.repo ?? attrs.user ?? "", labels) : videoNode(attrs.src ?? attrs.url ?? "", labels));
-            last = m.index + m[0].length;
-          }
-          if (matched) {
-            const tail = raw.slice(last).trim();
-            if (tail) {
-              const admonition = inlineAdmonitionFromRaw(tail, labels);
-              if (admonition) out.push(admonition);
-              else out.push({ type: "paragraph", children: mapInlineChildren([textNode(tail)], labels) });
-            }
+          const rawNodes = rawDirectiveNodes(raw, labels);
+          if (rawNodes.length > 0) {
+            out.push(...rawNodes);
             i += 1;
             continue;
           }

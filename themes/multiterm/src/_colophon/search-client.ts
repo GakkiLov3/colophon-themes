@@ -31,7 +31,9 @@ function normalize(value: string): string {
 function safeRecordUrl(url: string): string {
   // URLs are generated at build time with the site's base/language prefix.
   if (typeof url !== "string" || !url) return "/";
-  return /^(https?:)?\//i.test(url) ? url : "/";
+  if (/[\u0000-\u001f\u007f\\]/.test(url)) return "/";
+  if (url.startsWith("//")) return "/";
+  return /^\/(?!\/)/.test(url) || /^https?:\/\//i.test(url) ? url : "/";
 }
 
 export function initSearch(root: HTMLElement): void {

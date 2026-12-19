@@ -39,10 +39,10 @@ const renderViews = Boolean(safeId) && showOnSite && (variant === "views" || var
 
 {renderViews && (
   <>
-    <span class={className} data-gc-id={safeId} data-gc-path={path} data-gc-suffix={suffix} hidden={hidden}> · </span>
+    <span class={className} data-gc-views data-gc-id={safeId} data-gc-path={path} data-gc-suffix={suffix} hidden={hidden}> · </span>
     <script is:inline>
       (function () {
-        var nodes = document.querySelectorAll(".gc-views");
+        var nodes = document.querySelectorAll("[data-gc-views]");
         if (!nodes.length) return;
         var cacheKey = "colophon.views.";
         nodes.forEach(function (node) {

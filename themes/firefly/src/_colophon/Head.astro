@@ -96,7 +96,7 @@ const head = buildHead({
 
 const multilang = languages.length > 1;
 const isDefaultLanguage = !defaultLanguage || lang === defaultLanguage;
-const shouldRedirect = multilang && isDefaultLanguage && !noLanguageRedirect;
+const shouldRedirect = multilang && isDefaultLanguage && !noLanguageRedirect && !isNotFound;
 const redirectScript = shouldRedirect
   ? initialLanguageScript({
       base: baseUrl,

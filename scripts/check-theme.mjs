@@ -338,10 +338,22 @@ function copyThemeForCheck(theme, sourceDir) {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), `colophon-check-${theme}-${process.pid}-`));
   activeWorkRoots.add(tmpRoot);
   const targetDir = path.join(tmpRoot, theme);
-  const skipped = new Set(["node_modules", ".astro", "dist", ".git"]);
+  // 只跳过顶层生成/缓存目录；跳过符号链接，避免把任意目标拷进临时副本。
+  const skippedTopLevel = new Set(["node_modules", ".astro", "dist", ".git"]);
   fs.cpSync(sourceDir, targetDir, {
     recursive: true,
-    filter: (src) => !skipped.has(path.basename(src)),
+    filter: (src) => {
+      const rel = path.relative(sourceDir, src);
+      if (!rel) return true;
+      const top = rel.split(path.sep)[0];
+      if (skippedTopLevel.has(top)) return false;
+      try {
+        if (fs.lstatSync(src).isSymbolicLink()) return false;
+      } catch {
+        return false;
+      }
+      return true;
+    },
   });
   const nodeModules = path.join(sourceDir, "node_modules");
   if (fs.existsSync(nodeModules)) {
@@ -690,6 +702,13 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, ["npm", "pnpm", "bun"].includes(manifest.build?.packageManager), ".site.json#build.packageManager 无效");
   warnOrFail(theme, !!manifest.build?.command && !!manifest.build?.output, ".site.json#build 缺少 command/output");
   warnOrFail(theme, Array.isArray(manifest.languages) && manifest.languages.includes("zh_CN") && manifest.languages.includes("en"), "languages 必须至少包含 zh_CN 与 en");
+  warnOrFail(
+    theme,
+    Array.isArray(manifest.languages) &&
+      manifest.languages.length === new Set(manifest.languages).size &&
+      manifest.languages.every((code) => typeof code === "string" && /^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(code)),
+    ".site.json#languages 包含重复或非法语言代码（应形如 zh_CN、en、ko）",
+  );
   warnOrFail(theme, Array.isArray(manifest.routes), "routes 必须是数组");
   const routePaths = manifest.routes.map((r) => r.path);
   for (const required of ["/", "/archive/", "/tags/", "/projects/", "/about/", "/notes/"]) {
@@ -747,6 +766,30 @@ function staticChecks(theme, themeDir) {
       warnOrFail(theme, registryTheme.dir === `themes/${theme}`, `themes.json 中 ${manifest.id} 的 dir 应为 themes/${theme}`);
       warnOrFail(theme, typeof registryTheme.role === "string" && registryTheme.role.length > 0, `themes.json 中 ${manifest.id} 缺中文定位标签 role`);
       warnOrFail(theme, typeof registryTheme.roleEn === "string" && registryTheme.roleEn.length > 0, `themes.json 中 ${manifest.id} 缺英文定位标签 roleEn`);
+      warnOrFail(
+        theme,
+        typeof registryTheme.description === "string" && registryTheme.description.trim().length > 0,
+        `themes.json 中 ${manifest.id} 缺 description`,
+      );
+      warnOrFail(
+        theme,
+        typeof registryTheme.descriptionEn === "string" && registryTheme.descriptionEn.trim().length > 0,
+        `themes.json 中 ${manifest.id} 缺 descriptionEn`,
+      );
+      warnOrFail(
+        theme,
+        typeof registryTheme.demo === "string" && /^https:\/\//.test(registryTheme.demo),
+        `themes.json 中 ${manifest.id} 缺 https demo 地址`,
+      );
+      if (manifest.description !== undefined) {
+        warnOrFail(theme, manifest.description === registryTheme.description, `themes.json 与 ${manifest.id} 的 description 不一致`);
+      }
+      if (manifest.descriptionEn !== undefined) {
+        warnOrFail(theme, manifest.descriptionEn === registryTheme.descriptionEn, `themes.json 与 ${manifest.id} 的 descriptionEn 不一致`);
+      }
+      if (registryTheme.descriptionEn === undefined) {
+        warnOrFail(theme, false, `themes.json 中 ${manifest.id} 的 descriptionEn 必须补齐`);
+      }
       const registryCaps = Array.isArray(registryTheme.capabilities) ? [...registryTheme.capabilities].sort() : [];
       const manifestCaps = [...provided].sort();
       warnOrFail(theme, JSON.stringify(registryCaps) === JSON.stringify(manifestCaps), `themes.json 中 ${manifest.id} 的 capabilities 与 .site.json#capabilities.provides 不一致`);
@@ -870,10 +913,13 @@ function staticChecks(theme, themeDir) {
 }
 
 function runBuild(theme, themeDir, manifest, env) {
+  const timeout = Number(env.COLOPHON_CHECK_BUILD_TIMEOUT_MS || process.env.COLOPHON_CHECK_BUILD_TIMEOUT_MS || 180000);
   const result = spawnSync(manifest.build.command, {
     cwd: themeDir,
     shell: true,
     encoding: "utf8",
+    timeout: Number.isFinite(timeout) && timeout > 0 ? timeout : 180000,
+    killSignal: "SIGKILL",
     env: {
       ...process.env,
       COLOPHON_GITHUB_CARDS: JSON.stringify(fixtureGithubCards),
@@ -881,6 +927,12 @@ function runBuild(theme, themeDir, manifest, env) {
     },
     maxBuffer: 64 * 1024 * 1024,
   });
+  if (result.error || result.signal) {
+    fail(
+      theme,
+      `构建未完成（${manifest.build.command}，BASE_PATH=${env.BASE_PATH}）：${result.error?.message ?? `signal ${result.signal}`}`,
+    );
+  }
   if (result.status !== 0) {
     const tail = `${result.stdout ?? ""}\n${result.stderr ?? ""}`.split("\n").slice(-40).join("\n");
     fail(theme, `构建失败（${manifest.build.command}，BASE_PATH=${env.BASE_PATH}）：\n${tail}`);
@@ -2057,7 +2109,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       `[${lang}] 作品详情页 og:image 应优先使用作品封面 ${expectedProjectCoverUrl}，实际 ${ogImageMatch?.[1] ?? "(缺失)"}`,
     );
     const contentLang = lang === "en" ? "en" : lang === "ko" ? "ko" : String(defaultLang).replace(/_/g, "-");
-    const langAttrCount = (html, value) => [...html.matchAll(new RegExp(`\\blang=["']${value}["']`, "g"))].length;
+    const langAttrCount = (html, value) =>
+      [...html.matchAll(new RegExp(`(?<![\\w-])lang=["']${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`, "g"))].length;
     const expectedLangCount = lang === defaultLang || lang === "en" || lang === "ko" ? 2 : 1;
     warnOrFail(
       theme,
@@ -2081,7 +2134,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const aboutHtml = fs.readFileSync(path.join(outDir, `${prefix}about/index.html`), "utf8");
     const aboutLang = lang === "en" && fs.existsSync(path.join(themeDir, "src/content/spec/about.en.md")) ? "en" : expectedLang;
     const aboutMinimum = lang === defaultLang || (lang === "en" && aboutLang === "en") ? 2 : 1;
-    const aboutHasLang = [...aboutHtml.matchAll(new RegExp(`\\blang=["']${aboutLang}["']`, "g"))].length >= aboutMinimum;
+    const aboutHasLang = [...aboutHtml.matchAll(new RegExp(`(?<![\\w-])lang=["']${aboutLang.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`, "g"))].length >= aboutMinimum;
     warnOrFail(theme, aboutHasLang, `[${lang}] 关于页正文主体缺少内容语言标注 lang="${aboutLang}"`);
   }
 
@@ -2092,6 +2145,46 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const isEn = lang === "en";
     const isKo = lang === "ko";
     const expectedBase = `${rootBase}${prefix}`;
+    warnOrFail(
+      theme,
+      !fs.existsSync(path.join(outDir, `${prefix}posts/${fixtureDraftName}/index.html`)),
+      `[${lang}] 草稿不应生成路由或 HTML（${prefix}posts/${fixtureDraftName}/）`,
+    );
+    for (const [artifactLabel, artifactRel] of [
+      ["archive", `${prefix}archive/index.html`],
+      ["tags", `${prefix}tags/index.html`],
+      ["rss", `${prefix}rss.xml`],
+    ]) {
+      const artifactPath = path.join(outDir, artifactRel);
+      if (!fs.existsSync(artifactPath)) continue;
+      const artifact = fs.readFileSync(artifactPath, "utf8");
+      warnOrFail(
+        theme,
+        !artifact.includes(fixtureDraftPhrase) && !artifact.includes(fixtureDraftName),
+        `[${lang}] ${artifactLabel} 不得收录或链接草稿（${fixtureDraftName}）`,
+      );
+    }
+    // 每个声明语言的每个页面都必须提供可见搜索入口；/notes/ 页不能例外。
+    for (const [rel, label] of pageChecks) {
+      const pagePath = path.join(outDir, prefix + rel);
+      if (!fs.existsSync(pagePath)) continue;
+      const pageHtml = fs.readFileSync(pagePath, "utf8");
+      const inlineSearch = /\bdata-colophon-search\b/.test(pageHtml) && /<form\b[^>]*\bdata-colophon-search\b/i.test(pageHtml);
+      const searchPageHref = `${expectedBase}search/`;
+      const linkedSearch = hasAnchor(pageHtml, searchPageHref);
+      warnOrFail(
+        theme,
+        inlineSearch || linkedSearch,
+        `[${lang}] ${prefix}${rel}（${label}）缺少可见搜索入口（内嵌搜索表单或指向 ${searchPageHref} 的链接）`,
+      );
+      if (inlineSearch) {
+        warnOrFail(
+          theme,
+          /aria-label="[^"]+"/.test(pageHtml.match(/<form\b[^>]*\bdata-colophon-search\b[^>]*>/i)?.[0] ?? ""),
+          `[${lang}] ${prefix}${rel}: 内嵌搜索表单缺少 aria-label`,
+        );
+      }
+    }
     const postHtml = fs.readFileSync(path.join(outDir, `${prefix}posts/${fixtureName}/index.html`), "utf8");
     const projectHtml = fs.readFileSync(
       path.join(outDir, `${prefix}projects/${fixtureProjectName}/index.html`),
@@ -2472,10 +2565,12 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   }
   // Sitemap must include the notes heatmap page; no tag pages exist.
   const sitemapFile = path.join(outDir, "sitemap-0.xml");
+  warnOrFail(theme, fs.existsSync(sitemapFile), "缺少 sitemap-0.xml（sitemap shard 缺失不能静默跳过）");
   if (fs.existsSync(sitemapFile)) {
     const sitemap = fs.readFileSync(sitemapFile, "utf8");
     warnOrFail(theme, sitemap.includes(`${rootBase}notes/`), `sitemap 缺少 ${rootBase}notes/`);
     warnOrFail(theme, !sitemap.includes(`${rootBase}notes/tag/`), `sitemap 不应包含 notes/tag/（小笺不支持标签）`);
+    warnOrFail(theme, !sitemap.includes(fixtureDraftName) && !sitemap.includes(fixtureDraftPhrase), "sitemap 不得收录草稿");
     for (const other of manifest.languages.filter((lang) => lang !== defaultLang)) {
       warnOrFail(theme, sitemap.includes(`${rootBase}${other}/`), `sitemap 缺少 ${other} 语言页面 ${rootBase}${other}/`);
     }

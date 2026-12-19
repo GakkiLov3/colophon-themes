@@ -10,17 +10,18 @@ const { records, lang = "en" } = Astro.props;
 const labels = searchLabels(lang);
 const payload = { labels, records };
 const indexJson = safeSearchJson(payload);
+const uid = `colophon-search-${Math.random().toString(36).slice(2, 10)}`;
 ---
 
 <form class="colophon-search" role="search" data-colophon-search aria-label={labels.search}>
-  <label class="colophon-search-sr" for="colophon-search-input">{labels.search}</label>
+  <label class="colophon-search-sr" for={`${uid}-input`}>{labels.search}</label>
   <div class="colophon-search-field">
     <svg class="colophon-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
       <circle cx="11" cy="11" r="7"></circle>
       <path d="m20 20-3.5-3.5"></path>
     </svg>
     <input
-      id="colophon-search-input"
+      id={`${uid}-input`}
       class="colophon-search-input"
       type="search"
       name="q"
@@ -28,7 +29,7 @@ const indexJson = safeSearchJson(payload);
       spellcheck="false"
       placeholder={labels.placeholder}
       aria-label={labels.search}
-      aria-controls="colophon-search-panel"
+      aria-controls={`${uid}-panel`}
       aria-expanded="false"
       data-colophon-search-input
     />
@@ -41,7 +42,7 @@ const indexJson = safeSearchJson(payload);
       data-colophon-search-clear
     >×</button>
   </div>
-  <div class="colophon-search-panel" id="colophon-search-panel" hidden data-colophon-search-panel>
+  <div class="colophon-search-panel" id={`${uid}-panel`} hidden data-colophon-search-panel>
     <p class="colophon-search-status" role="status" aria-live="polite" data-colophon-search-status></p>
     <ul class="colophon-search-results" data-colophon-search-results></ul>
   </div>

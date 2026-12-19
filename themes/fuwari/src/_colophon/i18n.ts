@@ -94,7 +94,7 @@ export interface I18nResult<K extends string = string> {
 }
 
 export function normalizeLangKey(lang: LanguageCode): string {
-  return String(lang || "en").trim().toLowerCase().replace("-", "_");
+  return String(lang || "en").trim().toLowerCase().replace(/-/g, "_");
 }
 
 export function isChineseLang(lang: LanguageCode): boolean {
@@ -162,13 +162,21 @@ export function createI18n<K extends string = string>(options: I18nOptions<K>): 
   const lang = options.lang || "zh_CN";
   const isZh = isChineseLang(lang);
   const extra = (options.extra ?? {}) as Record<string, DictionaryEntry>;
-  const langDict = options.languages?.[normalizeLangKey(lang)];
+  const normalizedLang = normalizeLangKey(lang);
+  const langDict =
+    options.languages && Object.prototype.hasOwnProperty.call(options.languages, normalizedLang)
+      ? options.languages[normalizedLang]
+      : undefined;
   const keys = [...new Set([...Object.keys(CORE_DICT), ...Object.keys(extra)])];
+  const own = (record: object | undefined, key: string): boolean =>
+    !!record && Object.prototype.hasOwnProperty.call(record, key);
 
   const t = (key: K | keyof typeof CORE_DICT): string => {
     const name = String(key);
-    if (langDict && typeof langDict[name] === "string" && langDict[name] !== "") return langDict[name];
-    const entry = extra[name] ?? CORE_DICT[name];
+    if (own(langDict, name) && typeof langDict![name] === "string" && langDict![name] !== "") {
+      return langDict![name] as string;
+    }
+    const entry = own(extra, name) ? extra[name] : own(CORE_DICT, name) ? CORE_DICT[name] : undefined;
     if (!entry) return name;
     return isZh ? entry[0] : entry[1];
   };
@@ -177,7 +185,7 @@ export function createI18n<K extends string = string>(options: I18nOptions<K>): 
     lang,
     isZh,
     t,
-    has: (key: string) => key in CORE_DICT || key in extra,
+    has: (key: string) => own(CORE_DICT, key) || own(extra, key),
     keys,
   };
 }

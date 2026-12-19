@@ -32,8 +32,7 @@ export function robotsText(options: { enabled: boolean; siteUrl: string | URL; b
   }
   const base = rootSiteBase(options.baseUrl);
   const sitemapUrl = new URL(`${base.replace(/\/+$/, "")}/sitemap-index.xml`, options.siteUrl).href;
-  const assetsPath = `${base.replace(/\/+$/, "")}/_astro/`;
-  return `User-agent: *\nAllow: /\nDisallow: ${assetsPath}\n\nSitemap: ${sitemapUrl}\n`;
+  return `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`;
 }
 
 export function robotsResponse(options: { enabled: boolean; siteUrl: string | URL; baseUrl: string }): Response {

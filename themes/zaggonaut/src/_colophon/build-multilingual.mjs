@@ -25,25 +25,84 @@ const readJson = (file, fallback) => {
   }
 };
 
+const LANG_CODE_RE = /^[a-z]{2,3}(?:_[A-Z]{2})?$/;
+const assertLanguageCode = (code) => {
+  if (typeof code !== "string" || !LANG_CODE_RE.test(code)) {
+    throw new Error(`Invalid language code: ${JSON.stringify(code)} (expected e.g. zh_CN, en, ko)`);
+  }
+  return code;
+};
+const assertPathInside = (parentDir, childPath, label) => {
+  const parent = path.resolve(root, parentDir);
+  const child = path.resolve(root, childPath);
+  const rel = path.relative(parent, child);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new Error(`${label} escapes its root: ${childPath}`);
+  }
+  return child;
+};
+
 const site = readJson("src/data/site.json", {});
 const manifest = readJson(".site.json", {});
-const fallback = typeof site.lang === "string" && site.lang ? site.lang : "zh_CN";
+const fallback = assertLanguageCode(typeof site.lang === "string" && site.lang ? site.lang : "zh_CN");
 const fromEnv = (process.env.SITE_LANGUAGES ?? "")
   .split(",")
   .map((item) => item.trim())
   .filter(Boolean);
-const declared =
+const declaredRaw =
   fromEnv.length > 0
     ? fromEnv
     : Array.isArray(manifest.languages)
       ? manifest.languages.filter((item) => typeof item === "string" && item)
       : [];
+const declared = declaredRaw.map(assertLanguageCode);
 const languages = declared.length > 0 ? [...new Set([fallback, ...declared])] : [fallback];
 const defaultLanguage = fallback;
 
 const baseInput = process.env.BASE_PATH || "/";
 const basePath = baseInput.endsWith("/") ? baseInput : `${baseInput}/`;
-const outDir = process.env.SITE_OUT_DIR || "dist";
+const outDirInput = process.env.SITE_OUT_DIR || "dist";
+const outDirResolved = path.resolve(root, outDirInput);
+const outDirRel = path.relative(root, outDirResolved);
+if (!outDirRel || outDirRel.startsWith("..") || path.isAbsolute(outDirRel)) {
+  throw new Error(`SITE_OUT_DIR must stay inside the project root: ${outDirInput}`);
+}
+const outDir = outDirRel;
+const lockPath = path.join(root, ".colophon-build.lock");
+
+function acquireBuildLock() {
+  const tryCreate = () => {
+    const fd = fs.openSync(lockPath, "wx", 0o600);
+    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, at: Date.now() }));
+    fs.closeSync(fd);
+  };
+  try {
+    tryCreate();
+  } catch (error) {
+    if (error?.code !== "EEXIST") throw error;
+    let stale = false;
+    try {
+      const info = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+      const alive = typeof info.pid === "number" && (() => {
+        try { process.kill(info.pid, 0); return true; } catch { return false; }
+      })();
+      stale = !alive || Date.now() - Number(info.at || 0) > 30 * 60 * 1000;
+    } catch {
+      stale = true;
+    }
+    if (!stale) throw new Error("Another Colophon build is already running for this project (.colophon-build.lock).");
+    fs.rmSync(lockPath, { force: true });
+    tryCreate();
+  }
+}
+function releaseBuildLock() {
+  try {
+    const info = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    if (info.pid === process.pid) fs.rmSync(lockPath, { force: true });
+  } catch {
+    fs.rmSync(lockPath, { force: true });
+  }
+}
 
 const bin = (name) => {
   const local = path.join(root, "node_modules", ".bin", name);
@@ -85,12 +144,16 @@ const rewriteRootUrls = async (dir, basePathForLanguage) => {
       protectedBlocks.push(block);
       return token;
     });
-    out = out.replace(/(href|src|action)="(\/(?!\/)[^"]*)"/g, (_, attr, value) => `${attr}="${addBase(value)}"`);
-    out = out.replace(/(srcset|imagesrcset)="([^"]*)"/g, (_, attr, value) => {
+    out = out.replace(/\b(href|src|action)=(["'])(\/(?!\/)[^"']*)\2/g, (_, attr, quote, value) => `${attr}=${quote}${addBase(value)}${quote}`);
+    out = out.replace(/\b(href|src|action)=(\/(?!\/)[^\s"'=<>`]+)/g, (_, attr, value) => `${attr}="${addBase(value)}"`);
+    out = out.replace(/\b(srcset|imagesrcset)=(["'])([^"']*)\2/g, (_, attr, quote, value) => {
       const next = value.replace(/(^|,\s*)(\/(?!\/)[^\s,]*)/g, (_match, sep, p) => sep + addBase(p));
-      return `${attr}="${next}"`;
+      return `${attr}=${quote}${next}${quote}`;
     });
-    out = out.replace(/url\(\s*(\/(?!\/)[^)]*?)\s*\)/g, (_, value) => `url(${addBase(value)})`);
+    out = out.replace(/url\(\s*(?:"(\/(?!\/)[^"]*)"|'(\/(?!\/)[^']*)'|(\/(?!\/)[^)]*?))\s*\)/g, (_, dq, sq, bare) => {
+      const value = dq ?? sq ?? bare;
+      return `url(${addBase(value)})`;
+    });
     protectedBlocks.forEach((block, index) => {
       out = out.replace(`@@COLOPHON_LANG_SWITCHER_${index}@@`, block);
     });
@@ -119,10 +182,6 @@ const build = async (language, target, basePathForLanguage) => {
     SITE_OUT_DIR: target,
   });
   await rewriteRootUrls(target, basePathForLanguage);
-  const pagefindBin = bin("pagefind");
-  if (pagefindBin) {
-    await run(pagefindBin, ["--site", target]);
-  }
 };
 
 // Best-effort build-time GitHub card enrichment (shared floor). If an explicit map is supplied through the
@@ -141,17 +200,9 @@ if (process.env.COLOPHON_GITHUB_CARDS === undefined) {
 
 const targets = languages.map((code) => ({
   code,
-  dir: code === defaultLanguage ? outDir : path.join(".build", code),
+  dir: path.join(".build", "raw", code),
   base: code === defaultLanguage ? basePath : `${basePath}${code}/`,
 }));
-
-fs.rmSync(path.join(root, ".build"), { recursive: true, force: true });
-fs.rmSync(path.join(root, outDir), { recursive: true, force: true });
-
-// Astro cannot build concurrent languages in one project (.astro cache collision)
-for (const target of targets) {
-  await build(target.code, target.dir, target.base);
-}
 
 /**
  * 非默认语言会把整套 Astro 产物再构建一遍；_astro 里的字体/JS/CSS 大多数与默认语言内容相同。
@@ -161,6 +212,14 @@ for (const target of targets) {
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
+
+/** Single-pass literal mapping; longest keys win and conflicting targets are rejected. */
+function replaceAllMapped(text, mapping) {
+  if (!mapping || mapping.size === 0 || !text) return text;
+  const keys = [...mapping.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(keys.map((key) => escapeRegExp(key)).join("|"), "g");
+  return text.replace(pattern, (match) => mapping.get(match) ?? match);
+}
 
 /**
  * Vite 的 modulepreload helper 会在运行时拼接资源前缀（如 function(l){return"/demo/en/"+l}）。
@@ -184,8 +243,8 @@ function rewriteRuntimeAssetBase(text, langBase, rootBasePath) {
   return out;
 }
 
-function dedupeLanguageAssets(langDir, langBase) {
-  const rootAssets = path.join(outDir, "_astro");
+function dedupeLanguageAssets(langDir, langBase, rootOutDir) {
+  const rootAssets = path.join(rootOutDir, "_astro");
   const langAssets = path.join(langDir, "_astro");
   if (!fs.existsSync(langAssets)) return;
 
@@ -252,20 +311,19 @@ function dedupeLanguageAssets(langDir, langBase) {
   }
 
   const makePatcher = (entries, includeAbsolute) => {
-    const changedNames = entries.filter(([rel, canonical]) => rel !== canonical);
-    return (text) => {
-      let out = rewriteRuntimeAssetBase(text, langBase, basePath);
-      if (includeAbsolute) {
-        // 先替换完整语言资源前缀，再替换 JS 里相对 import 的旧 hash 文件名。
-        for (const [rel, canonical] of entries) {
-          out = out.split(`${langPrefix}${rel}`).join(`${rootPrefix}${canonical}`);
-        }
+    const map = new Map();
+    const put = (from, to) => {
+      const previous = map.get(from);
+      if (previous !== undefined && previous !== to) {
+        throw new Error(`Asset rewrite conflict for ${from}: ${previous} vs ${to}`);
       }
-      for (const [rel, canonical] of changedNames) {
-        out = out.split(rel).join(canonical);
-      }
-      return out;
+      map.set(from, to);
     };
+    for (const [rel, canonical] of entries) {
+      if (includeAbsolute) put(`${langPrefix}${rel}`, `${rootPrefix}${canonical}`);
+      if (rel !== canonical) put(rel, canonical);
+    }
+    return (text) => replaceAllMapped(rewriteRuntimeAssetBase(text, langBase, basePath), map);
   };
 
   // 第一轮：把 moved 到根的资源里的相对引用改到已确定的规范文件名，
@@ -314,8 +372,7 @@ function dedupeLanguageAssets(langDir, langBase) {
       if (rootRenames.has(rel)) continue;
       if (!file.isTextAsset) continue;
       const text = fs.readFileSync(file.path, "utf8");
-      let next = text;
-      for (const [from, to] of rootRenames) next = next.split(from).join(to);
+      const next = replaceAllMapped(text, rootRenames);
       if (next !== text) fs.writeFileSync(file.path, next);
     }
     // 根目录里已被本次合并引用的文本资源也同步改名。
@@ -324,8 +381,7 @@ function dedupeLanguageAssets(langDir, langBase) {
       const full = path.join(rootAssets, rel);
       if (!fs.statSync(full).isFile()) continue;
       const text = fs.readFileSync(full, "utf8");
-      let next = text;
-      for (const [from, to] of rootRenames) next = next.split(from).join(to);
+      const next = replaceAllMapped(text, rootRenames);
       if (next !== text) fs.writeFileSync(full, next);
     }
     for (const [rel, canonical] of [...mapping.entries()]) {
@@ -381,37 +437,78 @@ function dedupeLanguageAssets(langDir, langBase) {
     // 保留的文件仍在语言目录，其他语言文件对它们的引用需要保持原前缀，不必额外处理。
   }
 }
-for (const target of targets) {
-  if (target.code === defaultLanguage) continue;
-  dedupeLanguageAssets(target.dir, target.base);
-  const dest = path.join(outDir, target.code);
-  fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(target.dir, dest, { recursive: true });
-  fs.rmSync(target.dir, { recursive: true, force: true });
+const stageDir = path.join(".build", "stage");
+const outDirAbs = outDirResolved;
+
+function cleanupBuildDir() {
+  fs.rmSync(path.join(root, ".build"), { recursive: true, force: true });
 }
 
-for (const target of targets) {
-  if (target.code === defaultLanguage) continue;
-  const robotsFile = path.join(outDir, target.code, "robots.txt");
-  if (!fs.existsSync(robotsFile)) continue;
-  const langPrefix = `${basePath.replace(/\/+$/, "")}/${target.code}/sitemap-index.xml`;
-  const rootPrefix = `${basePath.replace(/\/+$/, "")}/sitemap-index.xml`;
-  const before = fs.readFileSync(robotsFile, "utf8");
-  const after = before.replace(langPrefix, rootPrefix);
-  if (after !== before) fs.writeFileSync(robotsFile, after);
+acquireBuildLock();
+try {
+  cleanupBuildDir();
+  // Astro 不能在同一项目里并发构建多语言（.astro 缓存冲突）；全部先写入独立临时目录。
+  for (const target of targets) {
+    await build(target.code, target.dir, target.base);
+  }
+
+  const defaultTarget = targets.find((target) => target.code === defaultLanguage) ?? targets[0];
+  if (!defaultTarget) throw new Error("No build targets");
+  fs.mkdirSync(path.resolve(root, stageDir), { recursive: true });
+  fs.cpSync(path.resolve(root, defaultTarget.dir), path.resolve(root, stageDir), { recursive: true });
+
+  for (const target of targets) {
+    if (target.code === defaultLanguage) continue;
+    const rawDir = path.resolve(root, target.dir);
+    dedupeLanguageAssets(rawDir, target.base, path.resolve(root, stageDir));
+    const dest = assertPathInside(stageDir, path.join(stageDir, target.code), "language output");
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.cpSync(rawDir, dest, { recursive: true });
+    fs.rmSync(rawDir, { recursive: true, force: true });
+  }
+
+  for (const target of targets) {
+    if (target.code === defaultLanguage) continue;
+    const robotsFile = assertPathInside(stageDir, path.join(stageDir, target.code, "robots.txt"), "robots output");
+    if (!fs.existsSync(robotsFile)) continue;
+    const langPrefix = `${basePath.replace(/\/+$/, "")}/${target.code}/sitemap-index.xml`;
+    const rootPrefix = `${basePath.replace(/\/+$/, "")}/sitemap-index.xml`;
+    const before = fs.readFileSync(robotsFile, "utf8");
+    const after = before.replace(langPrefix, rootPrefix);
+    if (after !== before) fs.writeFileSync(robotsFile, after);
+  }
+
+  mergeSitemaps(
+    targets.filter((target) => target.code !== defaultLanguage).map((target) => target.code),
+    path.resolve(root, stageDir),
+  );
+
+  // 仅在全部构建成功后替换 dist；失败时保留原有输出。
+  const backupDir = path.join(root, ".build", "previous-out");
+  const hadPrevious = fs.existsSync(outDirAbs);
+  if (hadPrevious) fs.renameSync(outDirAbs, backupDir);
+  try {
+    fs.renameSync(path.resolve(root, stageDir), outDirAbs);
+  } catch (error) {
+    if (hadPrevious && fs.existsSync(backupDir) && !fs.existsSync(outDirAbs)) {
+      fs.renameSync(backupDir, outDirAbs);
+    }
+    throw error;
+  }
+} finally {
+  cleanupBuildDir();
+  releaseBuildLock();
 }
 
-mergeSitemaps(targets.filter((target) => target.code !== defaultLanguage).map((target) => target.code));
-
-function mergeSitemaps(codes) {
-  const rootShards = fs.existsSync(outDir)
-    ? fs.readdirSync(outDir).filter((name) => /^sitemap-\d+\.xml$/.test(name)).sort()
+function mergeSitemaps(codes, outputDir) {
+  const rootShards = fs.existsSync(outputDir)
+    ? fs.readdirSync(outputDir).filter((name) => /^sitemap-\d+\.xml$/.test(name)).sort()
     : [];
-  const main = path.join(outDir, rootShards[0] ?? "sitemap-0.xml");
+  const main = path.join(outputDir, rootShards[0] ?? "sitemap-0.xml");
   if (!fs.existsSync(main)) return;
   let xml = fs.readFileSync(main, "utf8");
   for (const code of codes) {
-    const dir = path.join(outDir, code);
+    const dir = path.join(outputDir, code);
     if (!fs.existsSync(dir)) continue;
     const shards = fs.readdirSync(dir).filter((name) => /^sitemap-\d+\.xml$/.test(name)).sort();
     for (const shard of shards) {
@@ -425,5 +522,3 @@ function mergeSitemaps(codes) {
   }
   fs.writeFileSync(main, xml);
 }
-
-fs.rmSync(path.join(root, ".build"), { recursive: true, force: true });

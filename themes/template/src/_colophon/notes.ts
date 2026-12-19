@@ -136,7 +136,7 @@ export function normalizeNoteDate(value: unknown): string {
 /** 从 Astro collection entry（或任意形状）生成规范小笺；日期非法返回 null */
 export function normalizeNote(entry: NoteEntryLike | null | undefined): SiteNote | null {
   if (!entry) return null;
-  const rawSlug = String(entry.slug ?? entry.id ?? "").trim();
+  const rawSlug = String(entry.id ?? entry.slug ?? "").trim();
   const slug = rawSlug.replace(/\.md$/i, "").split("/").filter(Boolean).pop() ?? "";
   const date = normalizeNoteDate(entry.data?.date);
   if (!slug || !date) return null;

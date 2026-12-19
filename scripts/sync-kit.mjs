@@ -17,8 +17,9 @@ function listFiles(dir, base = dir) {
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) out.push(...listFiles(full, base));
-    else out.push(path.relative(base, full));
+    else if (entry.isFile()) out.push(path.relative(base, full).split(path.sep).join("/"));
   }
   return out.sort();
 }
@@ -29,11 +30,21 @@ if (sharedFiles.length === 0) {
   process.exit(1);
 }
 
-const themeIds = fs
-  .readdirSync(themesDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(themesDir, entry.name, ".site.json")))
-  .map((entry) => entry.name)
-  .sort();
+const themeEntries = fs.readdirSync(themesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+const themeIds = [];
+for (const entry of themeEntries) {
+  const manifestPath = path.join(themesDir, entry.name, ".site.json");
+  if (!fs.existsSync(manifestPath)) {
+    console.error(`[warn] themes/${entry.name} is missing .site.json; skipping sync`);
+    continue;
+  }
+  themeIds.push(entry.name);
+}
+themeIds.sort();
+if (themeIds.length === 0) {
+  console.error("No themes found under themes/");
+  process.exit(1);
+}
 
 let drift = 0;
 for (const id of themeIds) {
@@ -45,7 +56,9 @@ for (const id of themeIds) {
     const dest = path.join(destDir, rel);
     if (!check) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(src, dest);
+      const tmp = `${dest}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      fs.writeFileSync(tmp, fs.readFileSync(src));
+      fs.renameSync(tmp, dest);
       continue;
     }
     if (!fs.existsSync(dest)) {
@@ -69,6 +82,17 @@ for (const id of themeIds) {
     for (const rel of destFiles) {
       if (!expected.has(rel)) fs.rmSync(path.join(destDir, rel));
     }
+    // Remove now-empty subdirectories after deleting stale files.
+    const pruneEmpty = (dir) => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+        const full = path.join(dir, entry.name);
+        pruneEmpty(full);
+      }
+      if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+    };
+    pruneEmpty(destDir);
   }
   console.log(`${check ? "checked" : "synced"} ${id} (${sharedFiles.length} files)`);
 }

@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const GITHUB_CARD_CACHE_FILE = path.join("node_modules", ".cache", "colophon-github-cards.json");
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_REPOS = 50;
 const DEFAULT_TIMEOUT_MS = 2000;
 const DEFAULT_TOTAL_TIMEOUT_MS = 4000;
@@ -68,25 +69,48 @@ export function collectGithubReposFromContent(root) {
       if (!found.has(repo.toLowerCase())) found.set(repo.toLowerCase(), repo);
     }
   }
-  return [...found.values()];
+  const unique = [...found.values()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  return unique.slice(0, MAX_REPOS);
+}
+
+function validCard(card) {
+  if (!card || typeof card !== "object" || Array.isArray(card)) return false;
+  if (typeof card.description !== "string" && card.description !== undefined) return false;
+  if (card.avatarUrl !== undefined && !/^https:\/\//i.test(String(card.avatarUrl))) return false;
+  return true;
 }
 
 function readCache(cachePath) {
   try {
     const parsed = JSON.parse(fs.readFileSync(cachePath, "utf8"));
-    if (parsed && typeof parsed === "object" && parsed.cards && typeof parsed.cards === "object") {
-      return parsed.cards;
+    if (!parsed || typeof parsed !== "object" || !parsed.cards || typeof parsed.cards !== "object") return {};
+    const now = Date.now();
+    const out = {};
+    for (const [key, value] of Object.entries(parsed.cards)) {
+      const card = value && typeof value === "object" && value.card ? value.card : value;
+      const at = value && typeof value === "object" && typeof value.at === "number" ? value.at : now;
+      if (!validCard(card)) continue;
+      // Keep stale entries as fallback; caller applies TTL before deciding whether to refetch.
+      out[key] = { card, at };
     }
+    return out;
   } catch {
     // ignore missing / corrupt cache
   }
   return {};
 }
 
-function writeCache(cachePath, cards) {
+function writeCache(cachePath, entries) {
   try {
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-    fs.writeFileSync(cachePath, `${JSON.stringify({ version: 1, cards }, null, 2)}\n`);
+    const tmp = `${cachePath}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const cards = {};
+    for (const key of Object.keys(entries).sort()) {
+      const entry = entries[key];
+      cards[key] = { card: entry.card, at: entry.at };
+    }
+    fs.writeFileSync(tmp, `${JSON.stringify({ version: 2, cards }, null, 2)}\n`, { mode: 0o600 });
+    fs.renameSync(tmp, cachePath);
   } catch {
     // Cache is optional; never fail the build.
   }
@@ -104,7 +128,7 @@ function normalizeApiResponse(data) {
   const language = safeText(data.language, 40);
   const license = safeText(data.license?.spdx_id, 40);
   const avatarUrl =
-    typeof data.owner?.avatar_url === "string" && /^https?:\/\//i.test(data.owner.avatar_url)
+    typeof data.owner?.avatar_url === "string" && /^https:\/\//i.test(data.owner.avatar_url)
       ? data.owner.avatar_url.slice(0, 500)
       : "";
   return { description, stars, forks, language, license, avatarUrl };
@@ -150,9 +174,13 @@ export async function prepareGithubCards(options = {}) {
     ? Math.min(15000, Math.max(100, options.totalTimeoutMs))
     : envMs("COLOPHON_GITHUB_CARDS_TOTAL_TIMEOUT_MS", DEFAULT_TOTAL_TIMEOUT_MS, 300, 15000);
   const token = (options.token ?? process.env.GITHUB_TOKEN ?? "").trim();
-  const repos = collectGithubReposFromContent(root).slice(0, MAX_REPOS);
+  const repos = collectGithubReposFromContent(root);
   const cached = readCache(cachePath);
-  const cards = { ...cached };
+  const now = Date.now();
+  const cards = {};
+  for (const [key, entry] of Object.entries(cached)) {
+    if (entry && now - entry.at <= CACHE_TTL_MS) cards[key] = entry.card;
+  }
   let fetched = 0;
   let failed = 0;
 
@@ -171,10 +199,13 @@ export async function prepareGithubCards(options = {}) {
             cards[key] = info;
             fetched += 1;
           } else {
+            const stale = cached[key]?.card;
+            if (stale) cards[key] = stale;
             failed += 1;
           }
         } catch {
-          // preserve existing cache entry if present; otherwise runtime fallback applies
+          const stale = cached[key]?.card;
+          if (stale) cards[key] = stale;
           failed += 1;
         }
       }
@@ -186,14 +217,24 @@ export async function prepareGithubCards(options = {}) {
     clearTimeout(timer);
   }
   failed += queue.length; // repos skipped after the overall deadline count as fallbacks
+  for (const repo of queue) {
+    const stale = cached[repo.toLowerCase()]?.card;
+    if (stale) cards[repo.toLowerCase()] = stale;
+  }
   queue.length = 0;
 
-  if (fetched > 0 || Object.keys(cached).length === 0) writeCache(cachePath, cards);
-  // Only expose entries for repos actually referenced by this project's content.
+  // Only expose and persist entries for repos actually referenced by this project's content.
   const referenced = {};
+  const toStore = {};
   for (const repo of repos) {
     const key = repo.toLowerCase();
-    if (cards[key]) referenced[key] = cards[key];
+    if (!cards[key]) continue;
+    referenced[key] = cards[key];
+    toStore[key] = { card: cards[key], at: now };
   }
+  const changed = Object.keys(toStore).some(
+    (key) => !cached[key] || JSON.stringify(cached[key].card) !== JSON.stringify(toStore[key].card),
+  );
+  if (fetched > 0 || changed || Object.keys(cached).length === 0) writeCache(cachePath, toStore);
   return { cards: referenced, repos: repos.length, fetched, failed, usedCache: Object.keys(cached).length };
 }

@@ -10,6 +10,8 @@ export interface ImageSize {
   height: number;
 }
 
+const sizeCache = new Map<string, ImageSize | null>();
+
 export function readImageSize(publicDir: string, src: unknown): ImageSize | null {
   if (typeof src !== "string") return null;
   const clean = src.split(/[?#]/)[0]?.trim() ?? "";
@@ -21,6 +23,7 @@ export function readImageSize(publicDir: string, src: unknown): ImageSize | null
   } catch {
     return null;
   }
+  if (rel.split("/").some((segment) => segment === "." || segment === "..")) return null;
   let realPublic: string;
   let realFull: string;
   try {
@@ -30,19 +33,43 @@ export function readImageSize(publicDir: string, src: unknown): ImageSize | null
     return null;
   }
   if (!realFull.startsWith(realPublic + path.sep)) return null;
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(realFull);
+  } catch {
+    return null;
+  }
+  if (!stat.isFile()) return null;
+  const cacheKey = `${realFull}:${stat.mtimeMs}:${stat.size}`;
+  if (sizeCache.has(cacheKey)) return sizeCache.get(cacheKey) ?? null;
   let buf: Buffer;
   try {
-    if (!fs.statSync(realFull).isFile()) return null;
     buf = fs.readFileSync(realFull);
   } catch {
     return null;
   }
+  const parsed = parseImageSize(buf, rel);
+  if (sizeCache.size > 2000) sizeCache.clear();
+  sizeCache.set(cacheKey, parsed);
+  return parsed;
+}
+
+function parseImageSize(buf: Buffer, rel: string): ImageSize | null {
   if (buf.length < 10) return null;
 
-  if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
-    const width = buf.readUInt32BE(16);
-    const height = buf.readUInt32BE(20);
-    if (width > 0 && height > 0) return { width, height };
+  if (
+    buf.length >= 24 &&
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+  ) {
+    const ihdrLength = buf.readUInt32BE(8);
+    const ihdrType = buf.toString("ascii", 12, 16);
+    if (ihdrLength === 13 && ihdrType === "IHDR") {
+      const width = buf.readUInt32BE(16);
+      const height = buf.readUInt32BE(20);
+      if (width > 0 && height > 0) return { width, height };
+    }
+    return null;
   }
   if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) {
     const width = buf.readUInt16LE(6);
