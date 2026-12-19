@@ -9,6 +9,8 @@ import { siteConfig } from "@/config";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { getFileDirFromPath, getTagUrl } from "@/utils/url-utils";
 
+const isZhUi = String(siteConfig.lang || "").toLowerCase().startsWith("zh");
+
 interface Props {
 	class?: string;
 	entry: CollectionEntry<"posts">;
@@ -184,7 +186,7 @@ const minutes = remarkPluginFrontmatter.minutes;
         {bottomTags.map((tag) => (
           <a
             href={getTagUrl(tag)}
-            aria-label={`View all posts with the ${tag.trim()} tag`}
+            aria-label={isZhUi ? `查看所有带有 ${tag.trim()} 标签的文章` : `View all posts with the ${tag.trim()} tag`}
             class:list={[
               "transition text-xs font-medium",
               bottomTagsAsText

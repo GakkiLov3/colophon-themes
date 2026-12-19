@@ -1,8 +1,4 @@
-import {
-  type NavBarConfig,
-  type NavBarSearchConfig,
-  NavBarSearchMethod,
-} from "../types/navBarConfig";
+import { type NavBarConfig } from "../types/navBarConfig";
 import { menuLinks, siteBuildLang } from "../site";
 
 const labels: Record<string, Record<string, string>> = {
@@ -30,8 +26,4 @@ export const navBarConfig: NavBarConfig = {
     icon: icons[link.path],
     external: /^https?:\/\//i.test(link.path),
   })),
-};
-
-export const navBarSearchConfig: NavBarSearchConfig = {
-  method: NavBarSearchMethod.PageFind,
 };

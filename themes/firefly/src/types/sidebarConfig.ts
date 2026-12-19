@@ -2,15 +2,11 @@
 export type WidgetComponentType =
 	| "profile"
 	| "announcement"
-	| "categories"
 	| "tags"
 	| "sidebarToc"
 	| "advertisement"
 	| "stats"
-	| "calendar"
-	| "music"
-	| "siteInfo"
-	| "dynamic";
+	| "calendar";
 
 export type WidgetComponentConfig = {
 	type: WidgetComponentType; // 组件类型
@@ -38,17 +34,6 @@ export type WidgetSpecificConfig = {
 	collapseThreshold?: number; // 折叠阈值
 	calendar?: CalendarConfig; // 日历组件专用配置
 	ad?: AdConfig; // 广告组件专用配置
-	siteInfo?: SiteInfoConfig; // 站点信息组件专用配置
-	dynamic?: DynamicWidgetConfig; // 最新动态组件专用配置
-};
-
-export type DynamicWidgetConfig = {
-	limit?: number; // 显示的最新动态数量，默认 3
-};
-
-// 站点信息组件专用配置
-export type SiteInfoConfig = {
-	unknownBuildPlatform?: string; // 未识别的构建平台显示文本，默认 "Unknown CI"
 };
 
 // 日历组件专用配置

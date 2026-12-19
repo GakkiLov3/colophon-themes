@@ -27,7 +27,7 @@ const heading =
 		: `${i18n(I18nKey.home)} · ${page.currentPage}`;
 ---
 
-<MainGridLayout heading={heading}>
+<MainGridLayout heading={heading} prevUrl={page.url.prev} nextUrl={page.url.next}>
   <h1 class="sr-only">{heading}</h1>
   <PostPage page={page} />
   {

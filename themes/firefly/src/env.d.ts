@@ -42,7 +42,6 @@ declare global {
 		__immersiveReadingInit?: boolean;
 		// swup is defined in global.d.ts
 		// biome-ignore lint/suspicious/noExplicitAny: External library without types
-		spine: any;
 		closeAnnouncement: () => void;
 		// __fireflyMusic type is defined in global.d.ts
 		semifullScrollHandler?: (() => void) | undefined;

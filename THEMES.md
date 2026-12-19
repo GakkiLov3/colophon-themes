@@ -88,8 +88,8 @@
 
 ### GitHub 卡片构建期数据增强（best-effort 共享地板）
 
-- 共享构建脚本在 `build-multilingual.mjs` 调用 `prepareGithubCards()`（`_shared/github-cards.mjs`）：扫描 `src/content/**/*.{md,mdx,markdown}` 中的 `::github{repo="owner/name"}`，最多 50 个仓库，按仓库抓取描述、stars、forks、语言、许可证与头像并写入 `node_modules/.cache/colophon-github-cards.json`；单次超时默认 2000ms（`COLOPHON_GITHUB_CARDS_TIMEOUT_MS` 可调），使用匿名请求或可选 `GITHUB_TOKEN`（绝不要求用户配置 token）。
-- **构建永不阻塞**：抓取超时、限流、离线或解析失败时保留旧缓存，或用原卡片降级；构建结果通过环境变量 `COLOPHON_GITHUB_CARDS` 传入 `markdown.ts`（若外部已设置则尊重注入值，checker/确定性构建使用）。不得记录 token。
+- 共享构建脚本在 `build-multilingual.mjs` 调用 `prepareGithubCards()`（`_shared/github-cards.mjs`）：扫描 `src/content/**/*.{md,mdx,markdown}` 中的 `::github{repo="owner/name"}`，最多 50 个仓库，按仓库抓取描述、stars、forks、语言、许可证与头像并写入 `node_modules/.cache/colophon-github-cards.json`；单次请求超时默认 2000ms（`COLOPHON_GITHUB_CARDS_TIMEOUT_MS`，限制 300–10000ms），整体等待预算默认 4000ms（`COLOPHON_GITHUB_CARDS_TOTAL_TIMEOUT_MS`，限制 300–15000ms），最多 4 个并发请求；使用匿名请求或可选 `GITHUB_TOKEN`（绝不要求用户配置 token）。
+- **失败不阻断构建，等待有总时限**：抓取超时、限流、离线或解析失败时保留旧缓存，或用原卡片降级；最坏额外构建等待不超过整体预算（默认 4 秒）；构建结果通过环境变量 `COLOPHON_GITHUB_CARDS` 传入 `markdown.ts`（若外部已设置则尊重注入值，checker/确定性构建使用）。不得记录 token。
 - 渲染：有构建期数据时输出静态 `.colophon-github-card`（`data-github-source="build"`，无 `cg-loading`，不发起运行时 API 请求）；无数据时输出 `data-github-source="runtime"` + `cg-loading`，保留浏览器端 `https://api.github.com/repos/<repo>` 补全与本地化 loading/failure/no-description 文案作为渐进增强。
 - checker 用固定 `COLOPHON_GITHUB_CARDS` 数据验证静态分支（描述存在、无运行时请求、无 loading 文案）和未缓存仓库的运行时降级分支（`cg-loading` + 本地化文案 + 运行时 API 脚本）；不要求构建环境真实联网。
 

@@ -11,6 +11,7 @@ import { t } from "../../i18n";
 import { siteBuildLang, siteConfig, siteIdentity } from "../../site.config";
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
 const stripBase = (p: string) => {
 	const withoutBase =
 		base && (p === base || p.startsWith(`${base}/`)) ? p.slice(base.length) || "/" : p;
@@ -88,7 +89,7 @@ const searchRecords = [
 			}
 		</nav>
 	</div>
-	<div class="cactus-search"><SearchBox records={searchRecords} lang={siteBuildLang} /></div>
+	{!isNotesPage && <div class="cactus-search"><SearchBox records={searchRecords} lang={siteBuildLang} /></div>}
 	<ThemeToggle />
 	<mobile-button>
 		<button

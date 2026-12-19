@@ -10,6 +10,9 @@ interface Props {
 
 const processedLinks = Astro.props.links;
 const navTitle = siteConfig.navbar.title || siteConfig.title;
+const isZh = String(siteConfig.lang || "").toLowerCase().startsWith("zh");
+const navMenuLabel = isZh ? "导航菜单" : "Navigation menu";
+const closeMenuLabel = isZh ? "关闭菜单" : "Close menu";
 ---
 <div id="nav-menu-panel" class:list={["float-panel-closed absolute inset-x-0 z-1100"]} data-floating-panel data-floating-panel-trigger="nav-menu-switch" data-floating-panel-scroll-lock data-floating-panel-close-delay="300" inert aria-hidden="true">
     <!-- 一个滑动容器保证内容、毛玻璃和遮罩边缘处于同一合成坐标系。 -->
@@ -17,10 +20,10 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
     <div class="mobile-menu-glass" aria-hidden="true"></div>
     <div class="mobile-menu-scrim" aria-hidden="true"></div>
     <!-- 抽屉：MD3 侧边导航，右侧滑入，占满整高，内部滚动 -->
-    <aside class="mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="导航菜单">
+    <aside class="mobile-menu-drawer" role="dialog" aria-modal="true" aria-label={navMenuLabel}>
         <header class="mobile-menu-header">
             <span class="mobile-menu-title">{navTitle}</span>
-            <button type="button" class="mobile-menu-close" aria-label="关闭菜单">
+            <button type="button" class="mobile-menu-close" aria-label={closeMenuLabel}>
                 <Icon name="material-symbols:close-rounded" class="text-[1.5rem]" />
             </button>
         </header>
@@ -50,6 +53,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                                         class="mobile-menu-item"
                                         data-nav-href={child.external ? undefined : url(child.url)}
                                         target={child.external ? "_blank" : null}
+                                        rel={child.external ? "noopener noreferrer" : undefined}
                                     >
 										{child.icon && <Icon name={child.icon} class="mobile-menu-item-icon" />}
                                         <span class="mobile-menu-item-label">{child.name}</span>
@@ -68,6 +72,7 @@ const navTitle = siteConfig.navbar.title || siteConfig.title;
                             class="mobile-menu-item"
                             data-nav-href={link.external ? undefined : url(link.url)}
                             target={link.external ? "_blank" : null}
+                            rel={link.external ? "noopener noreferrer" : undefined}
                         >
 							{link.icon && <Icon name={link.icon} class="mobile-menu-item-icon" />}
                             <span class="mobile-menu-item-label">{link.name}</span>

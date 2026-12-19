@@ -17,6 +17,7 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
 const searchBase = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
 const searchPosts = localizeEntries(await getCollection("posts"), siteConfig.lang).filter((post) => !post.data.draft);
 const searchProjects = localizeEntries(await getCollection("projects"), siteConfig.lang);
 const searchRecords = [
@@ -71,7 +72,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
             })}
         </div>
         <div class="flex">
-            <SearchBox records={searchRecords} lang={String(siteConfig.lang)} />
+            {!isNotesPage && <SearchBox records={searchRecords} lang={String(siteConfig.lang)} />}
             {!siteConfig.themeColor.fixed && (
                     <button type="button" aria-label={i18n(I18nKey.displaySettings)} aria-controls="display-setting" aria-expanded="false" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]" aria-hidden="true"></Icon>

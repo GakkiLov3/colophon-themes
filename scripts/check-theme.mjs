@@ -26,6 +26,8 @@ const fixtureProjectName = "zz-colophon-check-project";
 const fixtureProjectNameB = "zz-colophon-check-project-b";
 const fixturePhrase = "COLOPHON_CHECK_FIXTURE";
 const fixtureTitleB = "Colophon Check Fixture B";
+const fixtureDraftName = "zz-colophon-check-fixture-draft";
+const fixtureDraftPhrase = "COLOPHON_CHECK_DRAFT_ONLY";
 const fixtureProjectTitle = "Colophon Check Project Present";
 const fixtureProjectTitleB = "Colophon Check Project Finished";
 const fixtureTitleEn = "Colophon Check Fixture EN Translation";
@@ -176,6 +178,8 @@ ${fixturePhrase}_EN_BODY paragraph with **${fixturePhrase}_EN_BOLD** and [${fixt
 :::note
 ${fixturePhrase}_EN_ADMONITION
 :::
+
+::github{repo="${fixtureGithubFallbackRepo}"}
 `;
 const fixtureProjectMarkdownEn = `---
 title: ${fixtureProjectTitleEn}
@@ -218,6 +222,8 @@ ${fixturePhrase}_KO_BODY 문단 with **${fixturePhrase}_KO_BOLD** and [${fixture
 :::note
 ${fixturePhrase}_KO_ADMONITION
 :::
+
+::github{repo="${fixtureGithubFallbackRepo}"}
 `;
 const fixtureProjectMarkdownKo = `---
 title: ${fixtureProjectTitleKo}
@@ -552,6 +558,49 @@ function expectedProjectPeriod(start, end, lang) {
     return String(lang).toLowerCase() === "zh_tw" ? `${month} — 迄今` : `${month} — 至今`;
   }
   return `${month} — ${formatMonth(end)}`;
+}
+
+function expectedSearchLabels(lang) {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) {
+    return { search: "搜尋文章與作品", placeholder: "搜尋文章與作品…", results: "筆結果", noResults: "找不到符合的內容。", clear: "清除搜尋", close: "關閉搜尋" };
+  }
+  if (key.startsWith("zh")) {
+    return { search: "搜索文章与作品", placeholder: "搜索文章与作品…", results: "条结果", noResults: "没有找到匹配的内容。", clear: "清除搜索", close: "关闭搜索" };
+  }
+  if (key.startsWith("ko")) {
+    return { search: "글과 작품 검색", placeholder: "글과 작품 검색…", results: "개의 결과", noResults: "일치하는 내용이 없습니다.", clear: "검색 지우기", close: "검색 닫기" };
+  }
+  if (key.startsWith("ja")) {
+    return { search: "記事と作品を検索", placeholder: "記事と作品を検索…", results: "件の結果", noResults: "一致する内容が見つかりません。", clear: "検索をクリア", close: "検索を閉じる" };
+  }
+  return { search: "Search posts and projects", placeholder: "Search posts and projects…", results: "results", noResults: "No matching content found.", clear: "Clear search", close: "Close search" };
+}
+
+function expectedShareLabels(lang) {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) {
+    return { share: "分享", copyLink: "複製連結", copied: "已複製連結", copyFailed: "複製失敗，請手動選取連結。", qrLabel: "目前頁面的 QR Code", linkLabel: "目前頁面網址", nativeShare: "系統分享", qrFailed: "QR Code 產生失敗，仍可複製連結。" };
+  }
+  if (key.startsWith("zh")) {
+    return { share: "分享", copyLink: "复制链接", copied: "已复制链接", copyFailed: "复制失败，请手动选择链接。", qrLabel: "当前页面的二维码", linkLabel: "当前页面链接", nativeShare: "系统分享", qrFailed: "二维码生成失败，仍可复制链接。" };
+  }
+  if (key.startsWith("ko")) {
+    return { share: "공유", copyLink: "링크 복사", copied: "링크를 복사했습니다", copyFailed: "복사하지 못했습니다. 링크를 직접 선택해 주세요.", qrLabel: "현재 페이지 QR 코드", linkLabel: "현재 페이지 주소", nativeShare: "시스템 공유", qrFailed: "QR 코드를 만들지 못했습니다. 링크는 복사할 수 있습니다." };
+  }
+  if (key.startsWith("ja")) {
+    return { share: "共有", copyLink: "リンクをコピー", copied: "リンクをコピーしました", copyFailed: "コピーできませんでした。リンクを選択してください。", qrLabel: "このページの QR コード", linkLabel: "このページの URL", nativeShare: "システム共有", qrFailed: "QR コードを生成できませんでした。リンクはコピーできます。" };
+  }
+  return { share: "Share", copyLink: "Copy link", copied: "Link copied", copyFailed: "Copy failed — select the link manually.", qrLabel: "QR code for this page", linkLabel: "Page URL", nativeShare: "System share", qrFailed: "Could not generate the QR code. You can still copy the link." };
+}
+
+function expectedGithubLoading(lang) {
+  const key = String(lang || "en").toLowerCase().replace(/-/g, "_");
+  if (key.startsWith("zh_tw") || key.startsWith("zh_hk")) return "正在載入儲存庫…";
+  if (key.startsWith("zh")) return "正在加载仓库…";
+  if (key.startsWith("ko")) return "저장소를 불러오는 중…";
+  if (key.startsWith("ja")) return "リポジトリを読み込み中…";
+  return "Loading repository…";
 }
 
 function parsePairs(source) {
@@ -1087,7 +1136,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   const defaultLang = manifest.languages[0] || "zh_CN";
   const topics = ["", ...manifest.languages.filter((l) => l !== defaultLang).map((l) => `${l}/`)];
   const countHref = (html, href) => html.split(`href="${href}"`).length - 1;
-  const assertShare = (html, label, expectedUrl) => {
+  const assertShare = (html, label, expectedUrl, expectedLang) => {
     const rootTags = html.match(/<[^>]*\bdata-colophon-share\b[^>]*>/gi) || [];
     warnOrFail(theme, rootTags.length === 1, `${label}: 应恰好有一个 data-colophon-share 分享组件，实际 ${rootTags.length}`);
     const root = rootTags[0] || "";
@@ -1112,12 +1161,16 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     if (configMatch) {
       try {
         const parsed = JSON.parse(configMatch[1]);
-        configOk = parsed?.url === expectedUrl && typeof parsed?.labels?.copyLink === "string" && parsed.labels.copyLink.length > 0;
+        const expectedLabels = expectedShareLabels(expectedLang);
+        configOk =
+          parsed?.url === expectedUrl &&
+          parsed?.labels &&
+          Object.entries(expectedLabels).every(([k, v]) => parsed.labels[k] === v);
       } catch {
         configOk = false;
       }
     }
-    warnOrFail(theme, configOk, `${label}: 分享组件内嵌配置缺失、URL 不正确或文案未本地化`);
+    warnOrFail(theme, configOk, `${label}: 分享组件内嵌配置缺失、URL 不正确或未使用当前语言（${expectedLang}）本地化文案`);
   };
   const rootBasePath = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
   const checkInternalTarget = (label, kind, href) => {
@@ -1211,6 +1264,11 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     }
     const indexHtml = fs.readFileSync(path.join(outDir, prefix + "index.html"), "utf8");
     const archivePageHtml = fs.readFileSync(path.join(outDir, prefix + "archive/index.html"), "utf8");
+    warnOrFail(
+      theme,
+      !/<[^>]*\bdata-colophon-share\b/.test(indexHtml) && !/<[^>]*\bdata-colophon-share\b/.test(archivePageHtml),
+      `[${lang}] 首页与归档页不应输出分享组件（仅文章 / 作品详情）`,
+    );
     const expectedBaseForLang = `${rootBasePath}${prefix}`;
     const hasInlineSearch = /\bdata-colophon-search\b/.test(indexHtml);
     const searchPageRel = `${prefix}search/index.html`;
@@ -1281,14 +1339,16 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
         warnOrFail(theme, new Set(urls).size === urls.length, `[${lang}] 搜索索引存在重复条目或译文重复收录`);
         warnOrFail(theme, records.filter((r) => r?.url === expectedPostUrl).length === 1, `[${lang}] 搜索索引应恰好收录一条主语言文章 fixture`);
         warnOrFail(theme, records.filter((r) => r?.url === expectedProjectUrl).length === 1, `[${lang}] 搜索索引应恰好收录一条主语言作品 fixture`);
+        const expectedLabels = expectedSearchLabels(lang);
         warnOrFail(
           theme,
-          typeof searchPayload.labels.placeholder === "string" &&
-            searchPayload.labels.placeholder.length > 0 &&
-            searchPayload.labels.placeholder !== "searchPlaceholder" &&
-            typeof searchPayload.labels.noResults === "string" &&
-            searchPayload.labels.noResults.length > 0,
-          `[${lang}] 搜索组件文案未正确本地化`,
+          Object.entries(expectedLabels).every(([k, v]) => searchPayload.labels[k] === v),
+          `[${lang}] 搜索组件文案未按当前语言精确本地化（应匹配 ${JSON.stringify(expectedLabels)}）`,
+        );
+        warnOrFail(
+          theme,
+          records.every((r) => !r?.url?.includes(fixtureDraftName) && !JSON.stringify(r).includes(fixtureDraftPhrase)),
+          `[${lang}] 搜索索引不得收录草稿（${fixtureDraftName}）`,
         );
         void expectedUrlBase;
       }
@@ -1298,6 +1358,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       postDetailHtmlForShare,
       `[${lang}] 文章详情`,
       `https://example.github.io${expectedBaseForLang}posts/${fixtureName}/`,
+      lang,
+    );
+    const fallbackCardForLang = findGithubCard(postDetailHtmlForShare, fixtureGithubFallbackRepo);
+    warnOrFail(
+      theme,
+      fallbackCardForLang.includes(expectedGithubLoading(lang)),
+      `[${lang}] GitHub 卡片运行时降级缺少当前语言加载文案「${expectedGithubLoading(lang)}」`,
     );
     checkSwitcher(theme, indexHtml, `[${lang}] ${prefix}index.html`, {
       languages: manifest.languages,
@@ -1383,9 +1450,35 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     taskBoxes.some((tag) => /\bcolophon-task-checkbox\b/.test(tag) && /\baria-label="[^"]+"/.test(tag)),
     "GFM 任务列表复选框缺少可访问名称 aria-label",
   );
+  let usesAllPostMeta = false;
   for (const rel of walkHtml(outDir)) {
     const html = fs.readFileSync(path.join(outDir, rel), "utf8");
     warnOrFail(theme, !html.includes("evil.example"), `${rel}: 不安全 URL fixture（// 或 /\\）未被白名单拦截`);
+
+    for (const tag of html.match(/<a\b[^>]*\btarget=["']_blank["'][^>]*>/gi) || []) {
+      const relMatch = tag.match(/\brel=["']([^"']*)["']/i);
+      const tokens = new Set((relMatch?.[1] || "").toLowerCase().split(/\s+/).filter(Boolean));
+      warnOrFail(
+        theme,
+        tokens.has("noopener") && tokens.has("noreferrer"),
+        `${rel}: target="_blank" 链接缺少 rel="noopener noreferrer"：${tag.slice(0, 180)}`,
+      );
+    }  }
+  if (usesAllPostMeta) {
+    const metaFile = path.join(outDir, "api/allPostMeta.json");
+    warnOrFail(theme, fs.existsSync(metaFile), "页面引用了本地 api/allPostMeta.json（日历），但构建产物缺少该文件");
+    if (fs.existsSync(metaFile)) {
+      try {
+        const meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
+        warnOrFail(
+          theme,
+          Array.isArray(meta) && meta.some((item) => item?.id === fixtureName) && !JSON.stringify(meta).includes(fixtureDraftName),
+          "api/allPostMeta.json 应包含已发布文章 fixture 且排除草稿",
+        );
+      } catch {
+        warnOrFail(theme, false, "api/allPostMeta.json 不是合法 JSON");
+      }
+    }
   }
   for (const prefix of topics) {
     const fixturePage = path.join(outDir, `${prefix}posts/${fixtureName}/index.html`);
@@ -1802,6 +1895,18 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       const href = `${expectedBase}projects/${slug}/`;
       warnOrFail(theme, hasAnchor(listHtml, href), `[${lang}] /projects/ 列表缺少作品详情链接 ${href}`);
     }
+    warnOrFail(theme, !/<[^>]*\bdata-colophon-share\b/.test(listHtml), `[${lang}] /projects/ 列表不应输出分享组件（仅详情）`);
+    for (const [periodStart, periodEnd, periodLabel] of [
+      ["2025-03", "present", "present 作品"],
+      ["2024-01", "2024-06", "finished 作品"],
+    ]) {
+      const expectedPeriod = expectedProjectPeriod(periodStart, periodEnd, lang);
+      warnOrFail(
+        theme,
+        listHtml.includes(expectedPeriod) || listHtml.includes(expectedPeriod.replace(" — ", " - ")),
+        `[${lang}] /projects/ 列表缺少本地化作品时段「${expectedPeriod}」（${periodLabel}）`,
+      );
+    }
     const detailHtml = fs.readFileSync(
       path.join(outDir, `${prefix}projects/${fixtureProjectName}/index.html`),
       "utf8",
@@ -1810,6 +1915,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
       detailHtml,
       `[${lang}] 作品详情`,
       `https://example.github.io${expectedBase}projects/${fixtureProjectName}/`,
+      lang,
     );
     const projectBodyNeedles = lang === "en"
       ? [
@@ -2044,6 +2150,33 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     }
   }
 
+  // Localized attribute leakage scan (aria-label / alt / title) for rendered pages.
+  const nonDefaultPrefixes = topics.filter(Boolean);
+  const zhUiLeakRe = /\b(?:Menu|Display Settings|Light\/Dark Mode|Previous Month|Back to Today|Next Month|Go to About Page|Profile Image|View all posts|background image of the blog|Table of Contents|Back to Top|Reset to Default|Close|Navigation menu|Close menu|Loading repository)\b/i;
+  for (const prefix of topics) {
+    const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
+    const isEnglish = String(lang).toLowerCase().startsWith("en");
+    for (const rel of walkHtml(outDir)) {
+      if (prefix && !rel.startsWith(prefix)) continue;
+      if (!prefix && nonDefaultPrefixes.some((other) => rel.startsWith(other))) continue;
+      const pageHtml = fs.readFileSync(path.join(outDir, rel), "utf8");
+      for (const match of pageHtml.matchAll(/\b(aria-label|alt|title)="([^"]*)"/g)) {
+        const attr = match[1];
+        const value = match[2];
+                if (
+          isEnglish &&
+          attr === "aria-label" &&
+          /(?:导航菜单|关闭菜单|显示设置|返回顶部|前往关于页|当前页面的二维码|当前页面链接|系统分享|正在加载仓库)/.test(value)
+        ) {
+          warnOrFail(theme, false, `[${lang}] ${rel}: 英文页面 aria-label 含未翻译中文：${value}`);
+        }
+        if (!isEnglish && zhUiLeakRe.test(value)) {
+          warnOrFail(theme, false, `[${lang}] ${rel}: 非英文页面 ${attr} 含未本地化英文 UI 文案：${value}`);
+        }
+      }
+    }
+  }
+
   // Content card: SSR counts + base/language-aware archive links.
   const assertContentCard = (label, html, expectedBase) => {
     warnOrFail(theme, /\bdata-content-card\b/.test(html), `${label}: 缺少内容卡片 data-content-card`);
@@ -2085,6 +2218,12 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const lang = prefix ? prefix.replace(/\/$/, "") : defaultLang;
     const expectedBase = `${rootBase}${prefix}`;
     const notesHtml = fs.readFileSync(path.join(outDir, `${prefix}notes/index.html`), "utf8");
+    warnOrFail(theme, !/\bdata-colophon-share\b/.test(notesHtml), `[${lang}] /notes/ 不应出现分享组件`);
+    warnOrFail(
+      theme,
+      !notesHtml.includes("data-colophon-search-index") && !notesHtml.includes("data-colophon-search-results"),
+      `[${lang}] /notes/ 不得输出搜索索引或主搜索结果（THEMES.md 0.6.1 搜索地板）`,
+    );
     const notesHref = `${expectedBase}notes/`;
     const langLabel = noteNavLabel(lang);
     const shellIndexHtml = fs.readFileSync(path.join(outDir, `${prefix}index.html`), "utf8");
@@ -2409,6 +2548,7 @@ async function checkTheme(theme) {
     const postFileB = path.join(themeDir, "src/content/posts", `${fixtureNameB}.md`);
     const projectFile = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.md`);
     const projectFileB = path.join(themeDir, "src/content/projects", `${fixtureProjectNameB}.md`);
+    const draftFile = path.join(themeDir, "src/content/posts", `${fixtureDraftName}.md`);
     const postFileEn = path.join(themeDir, "src/content/posts", `${fixtureName}.en.md`);
     const projectFileEn = path.join(themeDir, "src/content/projects", `${fixtureProjectName}.en.md`);
     const postFileKo = path.join(themeDir, "src/content/posts", `${fixtureName}.ko.md`);
@@ -2471,13 +2611,17 @@ ${fixtureNotePhrase}_C
     let bannerAsset = null;
     let shareAsset = null;
     let expectedCounts = null;
-    for (const file of [aboutFileEn, postFile, postFileB, projectFile, projectFileB, postFileEn, projectFileEn, postFileKo, projectFileKo, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
+    for (const file of [aboutFileEn, postFile, postFileB, draftFile, projectFile, projectFileB, postFileEn, projectFileEn, postFileKo, projectFileKo, noteFileA, noteFileB, noteFileC, bannerFile, shareFile]) {
       if (fs.existsSync(file)) fail(theme, `fixture 文件名与主题已有文件冲突：${path.relative(themeDir, file)}`);
     }
     try {
     fs.writeFileSync(aboutFileEn, `---\nlang: en\ntranslationOf: about\n---\n${fixtureAboutEn}\n`);
     fs.writeFileSync(postFile, fixtureMarkdown);
     fs.writeFileSync(postFileB, fixtureMarkdownB);
+    fs.writeFileSync(
+      draftFile,
+      `---\ntitle: Colophon Check Draft Fixture\npublished: 2025-06-01\ndraft: true\ndescription: ${fixtureDraftPhrase}\ntags:\n  - check\ncover: ""\n---\n${fixtureDraftPhrase}\n`,
+    );
     fs.writeFileSync(projectFile, fixtureProjectMarkdown);
     fs.writeFileSync(projectFileB, fixtureProjectMarkdownB);
     fs.writeFileSync(postFileEn, fixtureMarkdownEn);
@@ -2553,6 +2697,7 @@ ${fixtureNotePhrase}_C
       fs.rmSync(aboutFileEn, { force: true });
       fs.rmSync(postFile, { force: true });
       fs.rmSync(postFileB, { force: true });
+      fs.rmSync(draftFile, { force: true });
       fs.rmSync(projectFile, { force: true });
       fs.rmSync(projectFileB, { force: true });
       fs.rmSync(postFileEn, { force: true });

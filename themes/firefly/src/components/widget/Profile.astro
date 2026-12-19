@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import { siteConfig } from "@/config/siteConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { encodeMailto, MAILTO_ONCLICK_SCRIPT } from "@/utils/email-utils";
 import { url } from "@/utils/url-utils";
@@ -10,12 +11,13 @@ interface Props {
 	style?: string;
 }
 const { style } = Astro.props;
+const isZh = String(siteConfig.lang || "").toLowerCase().startsWith("zh");
 const className = Astro.props.class;
 ---
 
 <div class:list={["card-base", "p-3", className]} style={style}>
   <a
-    aria-label="Go to About Page"
+    aria-label={isZh ? "前往关于页" : "Go to About Page"}
     href={url("/about/")}
     class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
        max-w-48 lg:max-w-none overflow-hidden rounded-xl active:scale-95"
@@ -31,7 +33,7 @@ const className = Astro.props.class;
     </div>
     <ImageWrapper
       src={profileConfig.avatar || ""}
-      alt="Profile Image of the Author"
+      alt={isZh ? `${profileConfig.name}的头像` : `Profile image of ${profileConfig.name}`}
       class="profile-avatar-image mx-auto lg:w-full h-full lg:mt-0"
       loading="eager"
       fetchpriority="high"
@@ -68,7 +70,7 @@ const className = Astro.props.class;
                             {showName && item.name}
                         </a>
                     } else {
-                        return <a rel="me" aria-label={item.name} href={item.url} target="_blank" class={className}>
+                        return <a rel="me noopener noreferrer" aria-label={item.name} href={item.url} target="_blank" class={className}>
                             <Icon name={item.icon} class="text-[1.5rem]"></Icon>
                             {showName && item.name}
                         </a>
@@ -84,7 +86,7 @@ const className = Astro.props.class;
                             {item.name}
                         </a>
                     } else {
-                        return <a rel="me" aria-label={item.name} href={item.url} target="_blank"
+                        return <a rel="me noopener noreferrer" aria-label={item.name} href={item.url} target="_blank"
                                             class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
                                 <Icon name={item.icon} class="text-[1.5rem]"></Icon>
                                 {item.name}

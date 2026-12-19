@@ -1,7 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
-import BackToComment from "./BackToComment.astro";
 import BackToHome from "./BackToHome.astro";
 import BackToTop from "./BackToTop.astro";
 import FloatingTOC from "./FloatingTOC.astro";
@@ -26,7 +25,6 @@ const immersiveReadingEnabled =
       <ImmersiveTOC headings={headings ?? []} encrypted={encrypted} />
     </>
   )}
-  <BackToComment />
   <BackToHome />
   <BackToTop />
 </div>

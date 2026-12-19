@@ -6,11 +6,9 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import "@/styles/pages/common.css";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
 import { getSortedProjects } from "@/utils/content-utils";
-import {
-	getProjectStatusMeta,
-	PROJECT_STATUS_KEYS,
-} from "@/utils/projects-utils";
 import { getFileDirFromPath, removeFileExtension } from "@/utils/url-utils";
 import "@/styles/pages/card-grid.css";
 
@@ -30,16 +28,11 @@ const projectMeta = projects.map((p) => ({
 	image: p.data.image,
 	basePath: getFileDirFromPath(p.filePath || ""),
 	tags: p.data.tags,
-	published: p.data.published,
+	period: formatProjectPeriod(p.data.start, p.data.end, siteBuildLang),
+	order: p.data.order,
 	link: p.data.link,
-	status: p.data.status,
 }));
 
-// 筛选：显示全部已知状态（带图标）
-const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
-	const meta = getProjectStatusMeta(key);
-	return { key, label: meta.label, icon: meta.icon };
-});
 ---
 
 <MainGridLayout title={title} description={description}>
@@ -60,9 +53,9 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 				<strong>{projectMeta.length}</strong>
 				<span>{title}</span>
 			</div>
-		<!-- 搜索 + 状态筛选（标题面板内，整行；搜索与筛选分两行） -->
+		<!-- 搜索筛选（按标题 / 描述 / 标签；Colophon 作品模型无 status 字段，不展示无效状态按钮） -->
 		<project-filter style="grid-column: 1 / -1">
-			<div class="relative mb-3">
+			<div class="relative">
 				<Icon
 					name="material-symbols:search"
 					class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
@@ -70,27 +63,10 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 				<input
 					type="text"
 					data-search
+					aria-label={i18n(I18nKey.projectSearch)}
 					placeholder={i18n(I18nKey.projectSearch)}
 					class="w-full pl-10 pr-4 py-2 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
 				/>
-			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<button
-					data-status="all"
-					class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200"
-					data-active
-				>
-					{i18n(I18nKey.all)}
-				</button>
-				{statusFilters.map((s) => (
-					<button
-						data-status={s.key}
-						class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200 inline-flex items-center gap-1.5"
-					>
-						{s.icon && <Icon name={s.icon} class="text-base" />}
-						{s.label}
-					</button>
-				))}
 			</div>
 		</project-filter>
 		</header>
@@ -106,9 +82,9 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 						image={p.image}
 						basePath={p.basePath}
 						tags={p.tags}
-						published={p.published}
+						period={p.period}
+						order={p.order}
 						link={p.link}
-						status={p.status}
 					/>
 				))}
 			</div>
@@ -129,24 +105,11 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 	<script slot="head" is:inline>
 		if (!customElements.get("project-filter")) {
 			class ProjectFilter extends HTMLElement {
-				selectedStatus = "all";
 				connectedCallback() {
-					this.addEventListener("click", this.handleClick);
 					this.addEventListener("input", this.handleInput);
 				}
 				disconnectedCallback() {
-					this.removeEventListener("click", this.handleClick);
 					this.removeEventListener("input", this.handleInput);
-				}
-				handleClick(e) {
-					const button = e.target.closest("button");
-					if (!button) return;
-					this.selectedStatus = button.dataset.status;
-					this.querySelectorAll("button").forEach((b) =>
-						b.removeAttribute("data-active"),
-					);
-					button.setAttribute("data-active", "");
-					this.applyFilters();
 				}
 				handleInput() {
 					this.applyFilters();
@@ -159,9 +122,6 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 					const cards = container.querySelectorAll(".project-card");
 					let hasVisible = false;
 					cards.forEach((card) => {
-						const statusMatch =
-							this.selectedStatus === "all" ||
-							card.dataset.status === this.selectedStatus;
 						const tags = (card.dataset.tags || "").toLowerCase();
 						const title = (
 							card.querySelector(".post-card-title")?.textContent || ""
@@ -174,7 +134,7 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 							title.includes(query) ||
 							desc.includes(query) ||
 							tags.includes(query);
-						if (statusMatch && searchMatch) {
+						if (searchMatch) {
 							card.style.display = "";
 							hasVisible = true;
 						} else {

@@ -1,12 +1,15 @@
 ---
 import FloatingButton from "@/components/common/FloatingButton.astro";
+import { siteConfig } from "@/config/siteConfig";
+
+const backToTopLabel = String(siteConfig.lang || "").toLowerCase().startsWith("zh") ? "返回顶部" : "Back to Top";
 ---
 
 <!-- There can't be a filter on parent element, or it will break `fixed` -->
 <FloatingButton
   id="back-to-top-btn"
   icon="material-symbols:keyboard-arrow-up-rounded"
-  ariaLabel="Back to Top"
+  ariaLabel={backToTopLabel}
   onclick="backToTop()"
   class="hide" 
 />

@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from "astro";
 import FloatingButton from "@/components/common/FloatingButton.astro";
 import { sidebarLayoutConfig } from "@/config/sidebarConfig";
+import { siteConfig } from "@/config/siteConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import "@/styles/toc.css";
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { headings = [], encrypted = false } = Astro.props;
+const tocLabel = String(siteConfig.lang || "").toLowerCase().startsWith("zh") ? "目录" : "Table of Contents";
 
 // 加密文章不在服务端渲染目录（避免标题泄露），交由客户端解密后生成
 const items = encrypted ? [] : computeTocItems(headings, { maxLevel: 3 });
@@ -28,7 +30,7 @@ const hideSidebarOnPostPage =
     id="floating-toc-btn"
     icon="material-symbols:format-list-bulleted"
     toggleIcon="material-symbols:close"
-    ariaLabel="Table of Contents"
+    ariaLabel={tocLabel}
     onclick="window.toggleFloatingTOC()"
     class="hide"
   />

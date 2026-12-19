@@ -45,6 +45,7 @@ const isActive = !processedLink.external && norm(new URL(href, Astro.url).pathna
 					<DropdownItem
 						href={child.external ? child.url : url(child.url)}
 						target={child.external ? "_blank" : undefined}
+						rel={child.external ? "noopener noreferrer" : undefined}
 						isLast={index === (processedLink.children?.length || 0) - 1}
 						class="dropdown-item focus-ring-inset h-10"
 					>
@@ -62,6 +63,7 @@ const isActive = !processedLink.external && norm(new URL(href, Astro.url).pathna
 			aria-label={processedLink.name} 
 			href={href} 
 			target={processedLink.external ? "_blank" : null}
+			rel={processedLink.external ? "noopener noreferrer" : undefined}
 			aria-current={isActive ? "page" : undefined}
 			class="btn-plain scale-animation rounded-lg h-10 font-bold px-4 active:scale-95"
 		>
