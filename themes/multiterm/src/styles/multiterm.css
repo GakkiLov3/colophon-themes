@@ -7,7 +7,7 @@ html { scroll-behavior: auto; }
 }
 html, body { margin: 0; padding: 0; }
 body.mt-body { min-height: 100vh; font-family: var(--mt-mono); font-size: 0.95rem; line-height: 1.7; background: radial-gradient(52rem 26rem at 50% -12%, color-mix(in srgb, var(--mt-accent) 12%, transparent), transparent 70%), var(--mt-paper); color: var(--mt-ink); overflow-x: hidden; }
-body.mt-body :where(a) { color: inherit; text-decoration: none; }
+:where(body.mt-body a) { color: inherit; text-decoration: none; }
 body.mt-body img { max-width: 100%; height: auto; }
 body.mt-body button, body.mt-body input, body.mt-body textarea, body.mt-body select { font: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
