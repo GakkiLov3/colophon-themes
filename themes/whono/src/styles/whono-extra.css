@@ -636,6 +636,10 @@
 }
 .reader-exit.float-action {
   display: inline-flex;
+  position: fixed;
+  top: auto;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
   width: 44px;
   height: 44px;
   background: var(--bg);
