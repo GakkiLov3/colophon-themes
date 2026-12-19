@@ -56,7 +56,7 @@ jobs:
           case "${{ matrix.theme }}" in
             fuwari|cactus|firefly|gyoza|whono|constructa|starfolio|misthaven|zaggonaut|multiterm) pnpm install --frozen-lockfile ;;
             template) pnpm install --frozen-lockfile ;;
-            sphere) npm ci ;;
+            sphere) pnpm install --frozen-lockfile ;;
           esac
       - name: Check theme contract
         run: node scripts/check-theme.mjs ${{ matrix.theme }}
