@@ -53,6 +53,15 @@
       "dir": "themes/whono",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/whono.png",
       "descriptionEn": "Minimal two-column Chinese writing: serif typography, dot sidebar navigation, reading mode and handwritten notes."
+    },
+    {
+      "id": "constructa",
+      "name": "Constructa",
+      "description": "构成主义作品集：粗体海报、六套配色与可打印的作品档案。",
+      "descriptionEn": "Constructivist portfolio: bold posters, six palettes and a printable work dossier.",
+      "demo": "https://gakkilov3.github.io/colophon-constructa/",
+      "dir": "themes/constructa",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/constructa.png"
     }
   ]
 }

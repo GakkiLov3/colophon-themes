@@ -1,0 +1,80 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
+import path from "node:path";
+import { readImageSize } from "../../_colophon/images";
+import { isSafeAssetUrl, isSafeLink } from "../../_colophon/social";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import Base from "../../layouts/Base.astro";
+import Share from "../../_colophon/Share.astro";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { t } from "../../i18n";
+
+export async function getStaticPaths() {
+  const projects = localizeEntries(await getCollection("projects"), siteBuildLang);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const cover = (project.data.cover || "").trim();
+const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
+const coverSize =
+  coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
+const link = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
+const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const isEn = siteBuildLang === "en";
+const orderLabel = String(project.data.order ?? 0).padStart(2, "0");
+---
+
+<Base
+  title={project.data.title}
+  description={project.data.description}
+  shareImage={coverSafe || undefined}
+  isArticle={false}
+>
+  <article class="con-case">
+    <p class="con-back"><a href="/projects/">← {t("backToProjects")}</a></p>
+    <header class="con-case-head">
+      <p class="con-kicker">CASE FILE / {orderLabel} / {period || "—"}</p>
+      <h1>{project.data.title}</h1>
+      {project.data.description && <p class="con-page-lead">{project.data.description}</p>}
+      {link && (
+        <p class="con-case-link">
+          <a class="con-btn con-btn--solid" href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a>
+        </p>
+      )}
+    </header>
+    {coverSafe && (
+      <figure class="con-case-cover">
+        <img
+          src={coverSafe}
+          alt={project.data.title}
+          width={coverSize?.width}
+          height={coverSize?.height}
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
+    )}
+    <div class="con-case-grid">
+      <aside class="con-case-meta" aria-label={isEn ? "Project details" : "作品信息"}>
+        <dl>
+          {period && (<><dt>{isEn ? "Period" : "时间"}</dt><dd>{period}</dd></>)}
+          <dt>{isEn ? "Order" : "编号"}</dt><dd>{orderLabel}</dd>
+          {link && (<><dt>{isEn ? "Link" : "链接"}</dt><dd><a href={link} target="_blank" rel="noopener noreferrer">{isEn ? "Visit" : "访问"} ↗</a></dd></>)}
+        </dl>
+        <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
+      </aside>
+      <div class="prose con-case-body" lang={contentLangAttr(project.data.lang, siteDefaultLanguage)}>
+        <Content />
+      </div>
+    </div>
+    <p class="con-back con-back--bottom"><a href="/projects/">← {t("backToProjects")}</a></p>
+  </article>
+</Base>
