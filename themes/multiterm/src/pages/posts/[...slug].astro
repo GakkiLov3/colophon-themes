@@ -1,0 +1,49 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
+import Base from "../../layouts/Base.astro";
+import Share from "../../_colophon/Share.astro";
+import { formatDate, t } from "../../i18n";
+import { tagSlug } from "../../i18n";
+
+export async function getStaticPaths() {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const published = post.data.published.toISOString().slice(0, 10);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  shareImage={post.data.cover || undefined}
+  isArticle
+  publishedDate={post.data.published}
+  tags={post.data.tags}
+>
+  <article class="prose" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
+    <h1>{post.data.title}</h1>
+    <p class="muted"><time datetime={published}>{formatDate(post.data.published)}</time></p>
+    {post.data.tags.length > 0 && (
+      <p>
+        {post.data.tags.map((tag) => (
+          <a href={`/tags/${tagSlug(tag)}/`}>#{tag} </a>
+        ))}
+      </p>
+    )}
+    <Content />
+  </article>
+  <div class="mt-post-foot">
+    <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
+    <p><a href="/posts/">← {t("backToPosts")}</a></p>
+  </div>
+</Base>

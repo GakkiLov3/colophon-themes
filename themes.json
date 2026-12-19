@@ -89,6 +89,15 @@
       "demo": "https://gakkilov3.github.io/colophon-zaggonaut/",
       "dir": "themes/zaggonaut",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/zaggonaut.png"
+    },
+    {
+      "id": "multiterm",
+      "name": "Multiterm",
+      "description": "终端程序员博客：等宽排印、命令提示符与多套主题色相。",
+      "descriptionEn": "Terminal programmer blog: monospace type, command prompts and multiple color hues.",
+      "demo": "https://gakkilov3.github.io/colophon-multiterm/",
+      "dir": "themes/multiterm",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/multiterm.png"
     }
   ]
 }

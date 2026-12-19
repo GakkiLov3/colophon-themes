@@ -1,0 +1,225 @@
+---
+import { searchLabels, safeSearchJson, type SearchRecord } from "./search";
+
+interface Props {
+  records: SearchRecord[];
+  lang?: string;
+}
+
+const { records, lang = "en" } = Astro.props;
+const labels = searchLabels(lang);
+const payload = { labels, records };
+const indexJson = safeSearchJson(payload);
+---
+
+<form class="colophon-search" role="search" data-colophon-search aria-label={labels.search}>
+  <label class="colophon-search-sr" for="colophon-search-input">{labels.search}</label>
+  <div class="colophon-search-field">
+    <svg class="colophon-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.5-3.5"></path>
+    </svg>
+    <input
+      id="colophon-search-input"
+      class="colophon-search-input"
+      type="search"
+      name="q"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={labels.placeholder}
+      aria-label={labels.search}
+      aria-controls="colophon-search-panel"
+      aria-expanded="false"
+      data-colophon-search-input
+    />
+    <button
+      class="colophon-search-clear"
+      type="button"
+      hidden
+      aria-label={labels.clear}
+      title={labels.clear}
+      data-colophon-search-clear
+    >×</button>
+  </div>
+  <div class="colophon-search-panel" id="colophon-search-panel" hidden data-colophon-search-panel>
+    <p class="colophon-search-status" role="status" aria-live="polite" data-colophon-search-status></p>
+    <ul class="colophon-search-results" data-colophon-search-results></ul>
+  </div>
+  <script type="application/json" data-colophon-search-index set:html={indexJson}></script>
+</form>
+
+<script>
+  import { initAllSearch } from "./search-client";
+  initAllSearch();
+</script>
+
+<style is:global>
+  .colophon-search {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    width: min(14.5rem, 34vw);
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: left;
+    z-index: 40;
+  }
+  .colophon-search-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .colophon-search-field {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 2.375rem;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 999px;
+    background: var(--colophon-search-bg, rgba(128, 128, 128, 0.08));
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .colophon-search-field:focus-within {
+    border-color: var(--colophon-search-accent, currentColor);
+    background: var(--colophon-search-bg-focus, rgba(128, 128, 128, 0.12));
+  }
+  .colophon-search-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    margin-inline-start: 0.65rem;
+    opacity: 0.65;
+  }
+  .colophon-search-input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0.35rem 0 0.4rem;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .colophon-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    display: none;
+  }
+  .colophon-search-input::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+  .colophon-search-clear {
+    flex: 0 0 auto;
+    width: 1.85rem;
+    height: 1.85rem;
+    margin-inline-end: 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .colophon-search-clear:hover {
+    background: rgba(128, 128, 128, 0.18);
+  }
+  .colophon-search-panel {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    inset-inline-start: 0;
+    width: min(23rem, 86vw);
+    max-height: 22rem;
+    overflow: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--colophon-search-border, rgba(128, 128, 128, 0.35));
+    border-radius: 0.85rem;
+    background: var(--colophon-search-panel-bg, var(--card-bg, #faf9f6));
+    color: var(--colophon-search-panel-fg, inherit);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.18);
+  }
+  html[data-theme="dark"] .colophon-search-panel,
+  html.dark .colophon-search-panel {
+    background: var(--colophon-search-panel-bg, var(--card-bg, #1c1f23));
+    color: var(--colophon-search-panel-fg, inherit);
+  }
+  .colophon-search-status {
+    margin: 0.15rem 0.35rem 0.35rem;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+  .colophon-search-status:empty {
+    display: none;
+  }
+  .colophon-search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .colophon-search-result {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .colophon-search-result-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.6rem;
+    border-radius: 0.55rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .colophon-search-result-link:hover,
+  .colophon-search-result-link:focus-visible {
+    background: rgba(128, 128, 128, 0.15);
+  }
+  .colophon-search-result-title {
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .colophon-search-result-meta:empty {
+    display: none;
+  }
+  .colophon-search-result-meta {
+    font-size: 0.7rem;
+    opacity: 0.6;
+  }
+  .colophon-search-result-desc {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    opacity: 0.8;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .colophon-search :focus-visible {
+    outline: 2px solid var(--colophon-search-accent, currentColor);
+    outline-offset: 2px;
+  }
+  @media (max-width: 760px) {
+    .colophon-search {
+      width: min(12rem, 42vw);
+    }
+    .colophon-search-field {
+      height: 2.25rem;
+    }
+  }
+</style>
