@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { siteBuildLang, siteShareImage, profileData, siteTitle } from "../site";
+import { localizeEntries } from "../_colophon/localized-content";
+import { isSafeAssetUrl } from "../_colophon/social";
+import { formatDate, tagSlug, t } from "../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+  .slice(0, 5);
+const hero = siteShareImage && isSafeAssetUrl(siteShareImage) ? siteShareImage : "";
+---
+
+<Base title={siteTitle}>
+  <header class="whono-home-head">
+    <h1 class="page-title">{profileData.name || siteTitle}</h1>
+    {profileData.tagline && <p class="whono-home-tagline">{profileData.tagline}</p>}
+  </header>
+  {hero && <img class="whono-hero-image" src={hero} alt={siteTitle} width="1200" height="630" loading="eager" decoding="async" />}
+  {profileData.bio && <p class="whono-intro">{profileData.bio}</p>}
+  <section aria-labelledby="whono-index-title">
+    <div class="whono-section-head">
+      <h2 id="whono-index-title">{t("posts")}</h2>
+      <a href="/posts/">{t("viewAll")} →</a>
+    </div>
+    {posts.length === 0 ? (
+      <p class="whono-empty">{t("noPosts")}</p>
+    ) : (
+      <ul class="whono-entries">
+        {posts.map((post) => (
+          <li class="whono-entry">
+            <h3 class="whono-entry__title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+            {post.data.description && <p class="whono-entry__desc">{post.data.description}</p>}
+            <div class="whono-entry__meta">
+              <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+              {post.data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>

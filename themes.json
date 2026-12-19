@@ -44,6 +44,15 @@
       "dir": "themes/gyoza",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/gyoza.png",
       "descriptionEn": "Light, cute hand-crafted blog: round-avatar hero, gradient highlights, post cards and year archive."
+    },
+    {
+      "id": "whono",
+      "name": "Whono",
+      "description": "中文极简双栏写作：衬线排印、圆点侧栏导航、阅读模式与手写感注释。",
+      "demo": "https://gakkilov3.github.io/colophon-whono/",
+      "dir": "themes/whono",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/whono.png",
+      "descriptionEn": "Minimal two-column Chinese writing: serif typography, dot sidebar navigation, reading mode and handwritten notes."
     }
   ]
 }

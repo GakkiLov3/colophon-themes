@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { siteBuildLang, sitePostsPerPage } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
+import Base from "../../layouts/Base.astro";
+import { formatDate, formatPostCount, tagSlug, t } from "../../i18n";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  return paginate(posts, { pageSize: sitePostsPerPage });
+}) satisfies GetStaticPaths;
+
+const totalPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft).length;
+interface Props {
+  page: Page<CollectionEntry<"posts">>;
+}
+const { page } = Astro.props;
+---
+
+<Base title={t("posts")} prevUrl={page.url.prev} nextUrl={page.url.next}>
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">{t("posts")}</h1>
+      <span class="muted whono-count">{formatPostCount(totalPosts)}</span>
+    </div>
+  </header>
+  {page.data.length === 0 ? (
+    <p class="whono-empty">{t("noPosts")}</p>
+  ) : (
+    <ul class="whono-entries">
+      {page.data.map((post) => (
+        <li class="whono-entry">
+          <h2 class="whono-entry__title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+          {post.data.description && <p class="whono-entry__desc">{post.data.description}</p>}
+          <div class="whono-entry__meta">
+            <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+            {post.data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+  {page.lastPage > 1 && (
+    <nav class="whono-pagination" aria-label={t("pagination")}>
+      <span>{page.url.prev ? <a href={page.url.prev}>← {t("prevPage")}</a> : null}</span>
+      <span class="muted">{page.currentPage} / {page.lastPage}</span>
+      <span>{page.url.next ? <a href={page.url.next}>{t("nextPage")} →</a> : null}</span>
+    </nav>
+  )}
+</Base>

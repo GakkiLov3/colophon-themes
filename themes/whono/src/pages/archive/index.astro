@@ -1,0 +1,90 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
+import { formatDate, formatPostCount, tagSlug, t } from "../../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.published.getFullYear();
+  const list = byYear.get(year) ?? [];
+  list.push(post);
+  byYear.set(year, list);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+const projectStart = (value: unknown): string => {
+  const clean = String(value ?? "").trim();
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
+};
+const projects = [...localizeEntries(await getCollection("projects"), siteBuildLang)].sort((a, b) => {
+  const startA = projectStart(a.data.start);
+  const startB = projectStart(b.data.start);
+  if (startA && startB) {
+    return startB.localeCompare(startA) || a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+  }
+  if (startA) return -1;
+  if (startB) return 1;
+  return a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+});
+---
+
+<Base title={t("archive")}>
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">{t("archive")}</h1>
+    </div>
+  </header>
+  <section id="posts" data-timeline="posts">
+    <div class="whono-section-head">
+      <h2>{t("posts")}</h2>
+    </div>
+    {years.length === 0 ? (
+      <p class="whono-empty">{t("noPosts")}</p>
+    ) : (
+      years.map(([year, list]) => (
+        <div>
+          <h3 class="whono-archive-year">{year} <small>{formatPostCount(list.length)}</small></h3>
+          <ul class="whono-entries">
+            {list.map((post) => (
+              <li class="whono-entry">
+                <h4 class="whono-entry__title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h4>
+                <div class="whono-entry__meta">
+                  <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+                  {post.data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    )}
+  </section>
+  <section id="projects" data-timeline="projects">
+    <div class="whono-section-head">
+      <h2>{t("projects")}</h2>
+    </div>
+    {projects.length === 0 ? (
+      <p class="whono-empty">{t("noProjects")}</p>
+    ) : (
+      <ul class="whono-entries">
+        {projects.map((project) => {
+          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+          return (
+            <li class="whono-entry" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+              <h4 class="whono-entry__title"><a href={`/projects/${project.id}/`}>{project.data.title}</a></h4>
+              <div class="whono-entry__meta">
+                {period && <span>{period}</span>}
+                {project.data.description && <span>{project.data.description}</span>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </section>
+</Base>

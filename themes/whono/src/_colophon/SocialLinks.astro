@@ -1,0 +1,48 @@
+---
+import { normalizeSocial, socialIcon, type SocialProfileInput } from "./social";
+
+interface Props {
+  profile: SocialProfileInput & Record<string, unknown>;
+  showLabels?: boolean;
+  class?: string;
+  itemClass?: string;
+  linkClass?: string;
+}
+
+const {
+  profile,
+  showLabels = false,
+  class: className = "colophon-social",
+  itemClass = "colophon-social-item",
+  linkClass = "colophon-social-link",
+} = Astro.props;
+
+const items = normalizeSocial(profile);
+---
+
+{items.length > 0 && (
+  <ul class={className} data-colophon-social>
+    {items.map((item) => (
+      <li class={itemClass} data-social={item.kind}>
+        {item.linkable ? (
+          <a
+            class={linkClass}
+            href={item.href}
+            aria-label={item.name}
+            title={item.name}
+            target={/^mailto:/i.test(item.href) ? undefined : "_blank"}
+            rel={/^mailto:/i.test(item.href) ? undefined : "noopener noreferrer"}
+          >
+            <Fragment set:html={socialIcon(item.kind)} />
+            {showLabels && <span class="colophon-social-text">{item.text}</span>}
+          </a>
+        ) : (
+          <span class="colophon-social-wechat" title={item.name}>
+            <Fragment set:html={socialIcon(item.kind)} />
+            <span class="colophon-social-text">{item.text}</span>
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+)}

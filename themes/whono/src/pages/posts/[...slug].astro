@@ -1,0 +1,75 @@
+---
+import path from "node:path";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
+import { readImageSize } from "../../_colophon/images";
+import Base from "../../layouts/Base.astro";
+import Share from "../../_colophon/Share.astro";
+import { formatDate, tagSlug, t, isZh } from "../../i18n";
+import { estimateReading } from "../../utils/reading";
+
+export async function getStaticPaths() {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: index > 0 ? posts[index - 1] : undefined,
+      next: index < posts.length - 1 ? posts[index + 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  prev?: CollectionEntry<"posts">;
+  next?: CollectionEntry<"posts">;
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const published = post.data.published.toISOString().slice(0, 10);
+const cover = post.data.cover || "";
+const coverSize = cover.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), cover) : null;
+const { words, minutes } = estimateReading(post.body);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  shareImage={cover || undefined}
+  isArticle
+  isImmersive
+  publishedDate={post.data.published}
+  tags={post.data.tags}
+>
+  <article lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
+    <header class="whono-article-head">
+      <a class="whono-back" href="/posts/">← {t("backToPosts")}</a>
+      <h1 class="page-title">{post.data.title}</h1>
+      <div class="whono-article-meta">
+        <time datetime={published}>{formatDate(post.data.published)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{isZh ? `${words} 字 · 约 ${minutes} 分钟` : `${words} words · ${minutes} min read`}</span>
+        {post.data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+      </div>
+    </header>
+    {cover && (
+      <img class="whono-article-cover" src={cover} alt={post.data.title} width={coverSize?.width} height={coverSize?.height} loading="eager" decoding="async" />
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <div class="whono-share-row"><Share url={shareUrl} lang={siteBuildLang} /></div>
+    {(prev || next) && (
+      <nav class="whono-prevnext" aria-label={isZh ? "相邻文章" : "More posts"}>
+        {prev ? <a href={`/posts/${prev.id}/`}><span>← {isZh ? "上一篇" : "Previous"}</span><strong>{prev.data.title}</strong></a> : <span></span>}
+        {next ? <a href={`/posts/${next.id}/`}><span>{isZh ? "下一篇" : "Next"} →</span><strong>{next.data.title}</strong></a> : <span></span>}
+      </nav>
+    )}
+  </article>
+</Base>

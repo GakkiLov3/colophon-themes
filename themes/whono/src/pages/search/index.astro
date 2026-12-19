@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import SearchBox from "../../_colophon/Search.astro";
+import { buildSearchRecords } from "../../_colophon/search";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { siteBuildLang } from "../../site";
+import { t } from "../../i18n";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const records = [...buildSearchRecords(posts, "post", base), ...buildSearchRecords(projects, "project", base)];
+---
+
+<Base title={t("search")}>
+  <div class="whono-search-page">
+    <header class="page-header">
+      <div class="page-heading">
+        <h1 class="page-title">{t("search")}</h1>
+      </div>
+    </header>
+    <SearchBox records={records} lang={siteBuildLang} />
+  </div>
+</Base>

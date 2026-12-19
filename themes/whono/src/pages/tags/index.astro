@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { tagSlug, t } from "../../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const counts = new Map<string, { label: string; count: number }>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const slug = tagSlug(tag);
+    const current = counts.get(slug);
+    counts.set(slug, { label: current?.label ?? tag, count: (current?.count ?? 0) + 1 });
+  }
+}
+const tags = [...counts.entries()].sort((a, b) => a[1].label.localeCompare(b[1].label));
+---
+
+<Base title={t("tags")}>
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">{t("tags")}</h1>
+    </div>
+  </header>
+  {tags.length === 0 ? (
+    <p class="whono-empty">{t("noTags")}</p>
+  ) : (
+    <ul class="whono-tags">
+      {tags.map(([slug, tag]) => (
+        <li><a href={`/tags/${slug}/`}>#{tag.label}<span class="count">{tag.count}</span></a></li>
+      ))}
+    </ul>
+  )}
+</Base>

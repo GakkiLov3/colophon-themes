@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from "astro:content";
+import { contentLangAttr, findLocalizedEntry } from "../../_colophon/localized-content";
+import { isSafeAssetUrl } from "../../_colophon/social";
+import { siteBuildLang, siteDefaultLanguage, siteTitle, profileData } from "../../site";
+import Base from "../../layouts/Base.astro";
+import SocialLinks from "../../_colophon/SocialLinks.astro";
+import { t, isZh } from "../../i18n";
+
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
+const rendered = aboutEntry ? await render(aboutEntry) : null;
+const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+---
+
+<Base title={t("about")} description={profileData.bio || profileData.tagline}>
+  <header class="whono-about-head">
+    {avatar && (
+      <img
+        class="whono-about-avatar"
+        src={avatar}
+        alt={isZh ? `${profileData.name || siteTitle} 的头像` : `${profileData.name || siteTitle} avatar`}
+        width="76"
+        height="76"
+        loading="eager"
+        decoding="async"
+      />
+    )}
+    <div>
+      <h1 class="page-title">{t("about")}</h1>
+      <p>{profileData.name || siteTitle}{profileData.tagline ? ` · ${profileData.tagline}` : ""}</p>
+    </div>
+  </header>
+  {profileData.bio && <p class="whono-about-bio">{profileData.bio}</p>}
+  <div class="prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
+    {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
+  </div>
+  <div class="whono-about-social">
+    <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
+  </div>
+</Base>

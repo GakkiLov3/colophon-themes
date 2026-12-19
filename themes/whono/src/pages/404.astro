@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import { t } from "../i18n";
+---
+
+<Base title={`404 · ${t("notFoundTitle")}`} description={t("notFoundDesc")} noLanguageRedirect>
+  <header class="whono-article-head">
+    <h1 class="page-title">404 · {t("notFoundTitle")}</h1>
+    <p class="muted">{t("notFoundBody")}</p>
+    <a class="whono-back" href="/">← {t("backToHome")}</a>
+  </header>
+</Base>

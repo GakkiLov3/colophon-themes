@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { formatDate, tagSlug, t } from "../../i18n";
+
+export async function getStaticPaths() {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+  const bySlug = new Map<string, string>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = tagSlug(tag);
+      if (!bySlug.has(slug)) bySlug.set(slug, tag);
+    }
+  }
+  return [...bySlug.entries()].map(([slug, tag]) => ({ params: { tag: slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const slug = tagSlug(tag);
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft && post.data.tags.some((item) => tagSlug(item) === slug))
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+---
+
+<Base title={`#${tag}`}>
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">#{tag}</h1>
+      <a class="whono-back" href="/tags/">← {t("tags")}</a>
+    </div>
+  </header>
+  {posts.length === 0 ? (
+    <p class="whono-empty">{t("noPosts")}</p>
+  ) : (
+    <ul class="whono-entries">
+      {posts.map((post) => (
+        <li class="whono-entry">
+          <h2 class="whono-entry__title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+          {post.data.description && <p class="whono-entry__desc">{post.data.description}</p>}
+          <div class="whono-entry__meta">
+            <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

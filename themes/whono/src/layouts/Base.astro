@@ -1,0 +1,329 @@
+---
+import { getCollection } from "astro:content";
+import { localizeEntries } from "../_colophon/localized-content";
+import "../_colophon/markdown.css";
+import "../styles/whono/global.css";
+import "../styles/whono/article.css";
+import "../styles/whono-extra.css";
+import Head from "../_colophon/Head.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
+import Analytics from "../_colophon/analytics.astro";
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { toHtmlLang } from "../_colophon/head";
+import { siteRootBase } from "../_colophon/multilingual";
+import katexHref from "katex/dist/katex.css?url";
+import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
+import SearchBox from "../_colophon/Search.astro";
+import { buildSearchRecords } from "../_colophon/search";
+import { t, isZh } from "../i18n";
+import {
+  menuLinks,
+  profileData,
+  siteAnalytics,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteDescription,
+  siteIdentity,
+  siteLanguages,
+  siteRss,
+  siteRobots,
+  siteKatex,
+  siteShareImage,
+  siteThemeHue,
+  siteTitle,
+  siteVerification,
+} from "../site";
+
+interface Props {
+  title: string;
+  description?: string;
+  shareImage?: string;
+  isArticle?: boolean;
+  isImmersive?: boolean;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  noLanguageRedirect?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+
+const {
+  title,
+  description,
+  shareImage,
+  isArticle,
+  isImmersive = false,
+  publishedDate,
+  updatedDate,
+  tags,
+  noLanguageRedirect,
+  prevUrl,
+  nextUrl,
+} = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const contentCounts = {
+  posts: localizedPosts.length,
+  projects: localizedProjects.length,
+  notes: normalizeNotes(await getCollection("notes")).length,
+};
+const searchRecords = [
+  ...buildSearchRecords(localizedPosts, "post", base),
+  ...buildSearchRecords(localizedProjects, "project", base),
+];
+const currentPath = Astro.url.pathname;
+const navHref = (path: string) => {
+  const clean = path.trim();
+  if (/^https?:\/\//i.test(clean) || clean.startsWith("mailto:")) return clean;
+  const suffixAt = clean.search(/[?#]/);
+  const pathname = suffixAt >= 0 ? clean.slice(0, suffixAt) : clean;
+  const suffix = suffixAt >= 0 ? clean.slice(suffixAt) : "";
+  const normalized = pathname.endsWith("/") || pathname === "" ? pathname : `${pathname}/`;
+  const sub = normalized.replace(/^\/+|\/+$/g, "");
+  return `${noteHref(base, sub)}${suffix}`;
+};
+const sitemapHref = new URL(`${siteRootBase(base, siteBuildLang, siteDefaultLanguage).replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
+const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
+const labels: Record<string, string> = {
+  "/": t("home"),
+  "/posts/": t("posts"),
+  "/archive/": t("archive"),
+  "/tags/": t("tags"),
+  "/notes/": t("notes"),
+  "/projects/": t("projects"),
+  "/about/": t("about"),
+};
+const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const quote = profileData.tagline || profileData.bio || "";
+const quoteLines = quote.split(/\n+/).filter(Boolean).slice(0, 4);
+const readingModeLabel = isZh ? "阅读模式" : "Reading mode";
+const exitReadingLabel = isZh ? "退出阅读" : "Exit reading";
+const rssLabel = isZh ? "RSS 订阅" : "RSS feed";
+const themeLabel = isZh ? "切换外观" : "Change appearance";
+const themeModeNames: Record<string, string> = isZh
+  ? { light: "浅色", dark: "深色", system: "跟随系统" }
+  : { light: "light", dark: "dark", system: "system" };
+---
+
+<!doctype html>
+<html
+  lang={toHtmlLang(siteBuildLang)}
+  data-colophon-build-lang={siteBuildLang}
+  data-theme="light"
+  data-theme-mode="system"
+  style={`--theme-hue: ${siteThemeHue};`}
+>
+  <head>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var mode = "system";
+        try {
+          var stored = localStorage.getItem("whono.theme-mode");
+          if (stored === "light" || stored === "dark" || stored === "system") mode = stored;
+        } catch (e) {}
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.dataset.theme = dark ? "dark" : "light";
+        root.dataset.themeMode = mode;
+      })();
+    </script>
+    {siteKatex && <link rel="stylesheet" href={katexHref} />}
+    <Head
+      title={documentTitle}
+      headline={title}
+      description={description || siteDescription}
+      lang={siteBuildLang}
+      siteName={siteTitle}
+      siteDescription={siteDescription}
+      authorName={profileData.name || siteTitle}
+      shareImage={shareImage}
+      siteShareImage={siteShareImage}
+      defaultShareImage="/og-default.png"
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      isArticle={isArticle}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      robots={siteRobots}
+      rss={siteRss}
+      verification={siteVerification}
+      themeColorLight="#fffefc"
+      themeColorDark="#1a1a1a"
+      languages={siteLanguages}
+      defaultLanguage={siteDefaultLanguage}
+      noLanguageRedirect={noLanguageRedirect}
+    >
+      {siteIdentity.favicon ? (
+        <link rel="icon" href={siteIdentity.favicon} />
+      ) : (
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      )}
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </Head>
+  </head>
+  <body class:list={["whono-body", { "immersive-page": isImmersive }]}>
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
+    <div class="shell">
+      <aside id="site-sidebar" class="sidebar">
+        <a class="sidebar__title sidebar__title--site" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
+          <span class="sidebar__title-text">{siteTitle}</span>
+        </a>
+        {quoteLines.length > 0 && (
+          <div class="sidebar__quote">
+            {quoteLines.map((line) => (
+              <>
+                {line}
+                <br />
+              </>
+            ))}
+          </div>
+        )}
+        <nav class="whono-nav" aria-label={t("mainNav")}>
+          <ul class="nav">
+            {menuLinks.map((link) => {
+              const href = navHref(link.path);
+              const active = isNoteNavActive(href, currentPath, base);
+              return (
+                <li>
+                  <a href={href} aria-current={active ? "page" : undefined}>
+                    <span>{link.title || labels[link.path] || link.path}</span>
+                    <span class="dot" aria-hidden="true"></span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        {!isNotesPage && (
+          <div class="whono-search">
+            <SearchBox records={searchRecords} lang={siteBuildLang} />
+          </div>
+        )}
+        <div class="sidebar-actions">
+          <button
+            id="reader-toggle"
+            class="icon-button reader-toggle"
+            type="button"
+            aria-label={readingModeLabel}
+            aria-pressed="false"
+            aria-disabled={isImmersive ? "false" : "true"}
+            data-tooltip={readingModeLabel}
+            data-label-on={exitReadingLabel}
+            data-label-off={readingModeLabel}
+            tabindex={isImmersive ? 0 : -1}
+          >
+            <svg class="icon icon-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3H9a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16z"/><path d="M22 4.5A1.5 1.5 0 0 0 20.5 3H15a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h6A1.5 1.5 0 0 0 22 16z"/></svg>
+            <svg class="icon icon-book-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          </button>
+          {siteRss && (
+            <a class="icon-button rss-link" href="/rss.xml" aria-label={rssLabel} data-tooltip={rssLabel}>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
+            </a>
+          )}
+          <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label={themeLabel} data-tooltip={themeLabel}>
+            <svg class="icon icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+        </div>
+      </aside>
+      <div class="divider" aria-hidden="true"></div>
+      <main id="main" class="content" tabindex="-1">
+        <div class="content__inner">
+          <slot />
+          <footer class="site-footer">
+            <div class="whono-footer-row">
+              <SocialLinks
+                profile={profileData}
+                class="colophon-social"
+                itemClass="colophon-social-item"
+                linkClass="colophon-social-link"
+              />
+              <LanguageSwitcher
+                languages={siteLanguages}
+                current={siteBuildLang}
+                defaultLanguage={siteDefaultLanguage}
+                ariaLabel={t("switchLanguage")}
+                class="colophon-language-switcher"
+              />
+            </div>
+            <nav data-content-card aria-label={t("content")} class="whono-content-card">
+              <span>{t("content")}</span>
+              <a data-content-link="posts" href={base}>{t("posts")} <span data-count="posts">{contentCounts.posts}</span></a>
+              <a data-content-link="projects" href={`${base}projects/`}>{t("projects")} <span data-count="projects">{contentCounts.projects}</span></a>
+              <a data-content-link="notes" href={noteHref(base, "notes/")}>{t("notes")} <span data-count="notes">{contentCounts.notes}</span></a>
+            </nav>
+            <div class="whono-footer-meta">
+              <span>{siteIdentity.footer || `© ${new Date().getFullYear()} ${profileData.name || siteTitle}`}</span>
+              <a href={sitemapHref}>{t("sitemap")}</a>
+            </div>
+            <div class="whono-credit"><ColophonCredit /></div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
+    <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
+    <script is:inline define:vars={{ themeModeNames }}>
+      (function () {
+        var root = document.documentElement;
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+        var themeBtn = document.getElementById("theme-toggle");
+        function currentMode() {
+          var mode = root.dataset.themeMode || "system";
+          return mode === "light" || mode === "dark" || mode === "system" ? mode : "system";
+        }
+        function applyMode(mode) {
+          if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
+          var dark = mode === "dark" || (mode === "system" && media.matches);
+          root.dataset.theme = dark ? "dark" : "light";
+          root.dataset.themeMode = mode;
+          if (themeBtn) {
+            var label = themeBtn.getAttribute("data-base-label") || themeBtn.getAttribute("aria-label") || "";
+            if (!themeBtn.getAttribute("data-base-label")) themeBtn.setAttribute("data-base-label", label);
+            var next = label.replace(/\s*[（(].*[）)]\s*$/, "") + " (" + (themeModeNames[mode] || mode) + ")";
+            themeBtn.setAttribute("aria-label", next);
+            themeBtn.setAttribute("data-tooltip", next);
+            themeBtn.setAttribute("title", next);
+          }
+        }
+        applyMode(currentMode());
+        themeBtn?.addEventListener("click", function () {
+          var order = ["system", "light", "dark"];
+          var next = order[(order.indexOf(currentMode()) + 1) % order.length];
+          applyMode(next);
+          try { localStorage.setItem("whono.theme-mode", next); } catch (e) {}
+        });
+        media.addEventListener("change", function () { if (currentMode() === "system") applyMode("system"); });
+
+        // Reading mode (article / project detail only)
+        var body = document.body;
+        var readerBtn = document.getElementById("reader-toggle");
+        function setReaderLabel(el, label) {
+          el.setAttribute("aria-label", label);
+          el.setAttribute("data-tooltip", label);
+        }
+        function applyReader(on) {
+          if (on) body.dataset.reading = "immersive";
+          else delete body.dataset.reading;
+          if (readerBtn) {
+            readerBtn.setAttribute("aria-pressed", on ? "true" : "false");
+            setReaderLabel(readerBtn, on ? readerBtn.getAttribute("data-label-on") : readerBtn.getAttribute("data-label-off"));
+          }
+        }
+        if (readerBtn && body.classList.contains("immersive-page")) {
+          readerBtn.setAttribute("aria-disabled", "false");
+          readerBtn.tabIndex = 0;
+          readerBtn.addEventListener("click", function () {
+            applyReader(body.dataset.reading !== "immersive");
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

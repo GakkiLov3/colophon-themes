@@ -1,0 +1,51 @@
+---
+import path from "node:path";
+import { getCollection } from "astro:content";
+import { localizeEntries } from "../../_colophon/localized-content";
+import Base from "../../layouts/Base.astro";
+import { isSafeAssetUrl, isSafeLink } from "../../_colophon/social";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { readImageSize } from "../../_colophon/images";
+import { siteBuildLang } from "../../site";
+import { t } from "../../i18n";
+
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+---
+
+<Base title={t("projects")}>
+  <header class="page-header">
+    <div class="page-heading">
+      <h1 class="page-title">{t("projects")}</h1>
+    </div>
+  </header>
+  {projects.length === 0 ? (
+    <p class="whono-empty">{t("noProjects")}</p>
+  ) : (
+    <ul class="whono-cards">
+      {projects.map((project) => {
+        const link = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
+        const cover = (project.data.cover || "").trim();
+        const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
+        const coverSize = coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
+        const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+        return (
+          <li class="whono-card" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+            {coverSafe && (
+              <a class="whono-card__cover" href={`/projects/${project.id}/`} aria-label={project.data.title}>
+                <img src={coverSafe} alt={project.data.title} width={coverSize?.width} height={coverSize?.height} loading="lazy" decoding="async" />
+              </a>
+            )}
+            <h2><a href={`/projects/${project.id}/`}>{project.data.title}</a></h2>
+            {project.data.description && <p>{project.data.description}</p>}
+            <div class="whono-card__meta">
+              {period && <span>{period}</span>}
+              {link && <a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")} ↗</a>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+</Base>
