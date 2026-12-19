@@ -1,4 +1,3 @@
-import type { CollectionEntry } from "astro:content"
 import { createEffect, createMemo, createSignal, For, onMount } from "solid-js"
 import Fuse from "fuse.js"
 import ArrowCard from "@components/ArrowCard"
@@ -6,15 +5,21 @@ import { cn } from "@lib/utils"
 import SearchBar from "@components/SearchBar"
 import { formatShowingCount, t } from "../i18n"
 
+type SearchCard = {
+  id: string
+  collection: "posts" | "projects"
+  data: any
+}
+
 type Props = {
   entry_name: "posts" | "projects"
   tags: string[]
-  data: CollectionEntry<"posts">[] | CollectionEntry<"projects">[]
+  data: SearchCard[]
 }
 
 export default function SearchCollection({ entry_name, data, tags }: Props) {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "")
-  const coerced = data.map((entry) => entry as CollectionEntry<"posts">)
+  const coerced = data
 
   const [query, setQuery] = createSignal("")
   const [filter, setFilter] = createSignal(new Set<string>())
@@ -27,7 +32,7 @@ export default function SearchCollection({ entry_name, data, tags }: Props) {
     threshold: 0.4,
   })
 
-  const collection = createMemo<CollectionEntry<"posts">[]>(() => {
+  const collection = createMemo<SearchCard[]>(() => {
     const filtered = (query().trim().length < 1
       ? coerced
       : fuse.search(query()).map((result) => result.item)

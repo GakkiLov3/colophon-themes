@@ -137,7 +137,7 @@ export const siteFeatures = {
 
 const rawPostsPerPage = Number(rawOptions.postsPerPage)
 export const sitePostsPerPage =
-  Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 8
+  Number.isFinite(rawPostsPerPage) ? Math.min(50, Math.max(1, Math.floor(rawPostsPerPage))) : 8
 
 const rawIdentity = (rawOptions.identity ?? {}) as {
   logo?: string

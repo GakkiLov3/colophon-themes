@@ -26,8 +26,8 @@ export async function GET(context: Context) {
       description: item.data.description,
       ...(item.data.published ? { pubDate: item.data.published } : {}),
       link: item.collection === "posts"
-        ? `${base}/posts/${item.slug}/`
-        : `${base}/projects/${item.slug}/`,
+        ? `${base}/posts/${item.id}/`
+        : `${base}/projects/${item.id}/`,
     })),
   })
 }

@@ -106,6 +106,21 @@
 	],
 	"capabilities": {
 		"catalog": 1,
-		"provides": ["archive", "tags", "search", "pagination", "readingTime", "projects.detail", "jsonld", "shareImage", "katex", "notes", "share", "github.cards"]
-	}
+		"provides": [
+			"archive",
+			"tags",
+			"search",
+			"pagination",
+			"readingTime",
+			"projects.detail",
+			"jsonld",
+			"shareImage",
+			"katex",
+			"notes",
+			"share",
+			"github.cards"
+		]
+	},
+	"description": "大标题首页，单页叙事感强。",
+	"descriptionEn": "Large headline home page with a strong editorial narrative."
 }

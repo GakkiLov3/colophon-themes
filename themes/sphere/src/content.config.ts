@@ -1,10 +1,11 @@
-import { defineCollection, z } from "astro:content"
-import { isSafeAssetUrl, isSafeLink } from "../_colophon/social"
+import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 
-const cleanTags = (tags: string[]) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))]
+const cleanTags = (tags: string[]) => [...new Set(tags.map((item) => item.trim()).filter(Boolean))];
 
 const posts = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
@@ -15,16 +16,16 @@ const posts = defineCollection({
     lang: z.string().optional(),
     translationOf: z.string().optional(),
   }),
-})
+});
 
 const projectMonth = z
   .string()
   .optional()
   .default("")
-  .transform((value) => value.trim())
+  .transform((value) => value.trim());
 
 const projects = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string(),
     description: z.string().default(""),
@@ -40,10 +41,10 @@ const projects = defineCollection({
     lang: z.string().optional(),
     translationOf: z.string().optional(),
   }),
-})
+});
 
 const spec = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/spec", pattern: "**/*.md" }),
   schema: z
     .object({
       title: z.string().optional(),
@@ -51,16 +52,15 @@ const spec = defineCollection({
       translationOf: z.string().optional(),
     })
     .passthrough(),
-})
+});
 
-/** 小笺：扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，字符串或 YAML Date），没有 tags */
 const notes = defineCollection({
-  type: "content",
+  loader: glob({ base: "./src/content/notes", pattern: "**/*.md" }),
   schema: z.object({
     date: z
       .union([z.string(), z.date()])
       .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim())),
   }),
-})
+});
 
-export const collections = { posts, projects, spec, notes }
+export const collections = { posts, projects, spec, notes };

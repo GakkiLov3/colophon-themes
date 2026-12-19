@@ -15,7 +15,7 @@ const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
 
 const byYear = new Map<number, typeof posts>()
 for (const post of posts) {
-  const year = post.data.published ? post.data.published.getFullYear() : new Date().getFullYear()
+  const year = post.data.published ? post.data.published.getUTCFullYear() : new Date().getUTCFullYear()
   const list = byYear.get(year) ?? []
   list.push(post)
   byYear.set(year, list)
@@ -76,7 +76,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
                     {post.data.published ? formatDate(post.data.published) : ""}
                   </span>
                   <a
-                    href={`/posts/${post.slug}/`}
+                    href={`/posts/${post.id}/`}
                     class="font-medium text-black dark:text-white hover:underline underline-offset-2"
                   >
                     {post.data.title}
@@ -101,7 +101,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
               return (
                 <li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex items-baseline gap-4">
                   <span class="text-xs font-mono opacity-65 shrink-0 w-36">{period || `#${project.data.order ?? 0}`}</span>
-                  <a href={`/projects/${project.slug}/`} class="font-medium text-black dark:text-white hover:underline underline-offset-2">{project.data.title}</a>
+                  <a href={`/projects/${project.id}/`} class="font-medium text-black dark:text-white hover:underline underline-offset-2">{project.data.title}</a>
                 </li>
               )
             })}

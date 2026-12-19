@@ -15,6 +15,23 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
       (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0),
   );
 
+const cardProjects = projects.map((project) => ({
+  id: project.id,
+  collection: "projects" as const,
+  data: {
+    title: project.data.title,
+    description: project.data.description,
+    tags: project.data.tags,
+    cover: project.data.cover,
+    link: project.data.link,
+    repoUrl: project.data.repoUrl,
+    published: project.data.published,
+    start: project.data.start,
+    end: project.data.end,
+    order: project.data.order,
+  },
+}));
+
 const tags = [
   ...new Set(projects.flatMap((project) => project.data.tags)),
 ].sort((a, b) => a.localeCompare(b));
@@ -38,7 +55,7 @@ const tags = [
         client:load
         entry_name={"projects"}
         tags={tags}
-        data={projects}
+        data={cardProjects}
       />
     </div>
   </BottomLayout>

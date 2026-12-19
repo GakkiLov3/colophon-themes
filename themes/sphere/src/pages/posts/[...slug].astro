@@ -11,7 +11,7 @@ import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
 export async function getStaticPaths() {
   const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft)
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: post,
   }))
 }
