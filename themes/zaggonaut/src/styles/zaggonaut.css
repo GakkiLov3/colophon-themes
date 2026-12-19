@@ -90,7 +90,8 @@ body.zg-body button, body.zg-body input, body.zg-body textarea, body.zg-body sel
 .zg-nav a[aria-current="page"] { background: transparent; }
 .zg-nav-num { color: var(--zg-accent); font-family: var(--zg-mono); font-size: 0.62rem; }
 .zg-tools { display: flex; align-items: center; gap: 0.55rem; margin-left: auto; }
-.zg-top-search { position: relative; width: 10.5rem; }
+.zg-top-search { position: relative; width: 12.5rem; }
+.zg-top-search .colophon-search { width: 100%; max-width: 100%; min-width: 0; }
 .zg-top-search .colophon-search-field {
   height: 2.2rem; border-radius: 0; border: 2px solid var(--zg-line); background: var(--zg-panel);
   font-family: var(--zg-mono); font-size: 0.78rem; box-shadow: 2px 2px 0 var(--zg-line);
@@ -300,7 +301,7 @@ body.zg-body button, body.zg-body input, body.zg-body textarea, body.zg-body sel
 @media (max-width: 1000px) {
   .zg-works-grid, .zg-works-grid--all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .zg-hero-foot { grid-template-columns: 1fr; }
-  .zg-top-search { width: 9rem; }
+  .zg-top-search { width: 9.5rem; }
   .zg-nav { order: 3; width: 100%; margin-left: 0; gap: 0.25rem 0.9rem; }
   .zg-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .zg-footer-grid > :last-child { grid-column: 1 / -1; }
