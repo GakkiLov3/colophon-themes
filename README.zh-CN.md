@@ -21,7 +21,7 @@
 | `starfolio` | **Starfolio** | 现代开发者作品集：简历式首屏、精选项目与清爽的文章列表 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-starfolio/) | [webrating/starfolio](https://github.com/webrating/starfolio) |
 | `misthaven` | **Misthaven** | 安静极简博客：雾面留白、舒适阅读与克制的动效 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-misthaven/) | [CnBarrier404/astro-theme-misthaven](https://github.com/CnBarrier404/astro-theme-misthaven) |
 | `zaggonaut` | **Zaggonaut** | 复古高对比个人站：粗描边、偏移硬阴影、像素感等宽标题与滚动 marquee | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-zaggonaut/) | [RATIU5/zaggonaut](https://github.com/RATIU5/zaggonaut) |
-| `multiterm` | **Multiterm** | 终端等宽风格个人站：窗口标题栏 hero、提示符细节、浅色纸面与深色荧光终端主题 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-multiterm/) | [Multiterm](https://github.com/multiterm) |
+| `multiterm` | **Multiterm** | 终端等宽风格个人站：窗口标题栏 hero、提示符细节、浅色纸面与深色荧光终端主题 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-multiterm/) | [Multiterm](https://github.com/stelcodes/multiterm-astro) |
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
