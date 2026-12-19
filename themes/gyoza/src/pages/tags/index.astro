@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import TagList from "../../components/TagList.astro";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { t } from "../../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const tagCounts = new Map<string, { name: string; count: number }>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const key = tag.trim().toLowerCase();
+    const existing = tagCounts.get(key);
+    if (existing) existing.count += 1;
+    else tagCounts.set(key, { name: tag, count: 1 });
+  }
+}
+const tags = [...tagCounts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+---
+
+<Base title={t("tags")}>
+  <div class="gy-page max-w-[820px]">
+    <header class="mb-8">
+      <h1 class="gy-page-title">{t("tags")}</h1>
+      <p class="gy-muted m-0">{tags.length} {t("tags")}</p>
+    </header>
+    {tags.length === 0 ? <p class="gy-muted">{t("noTags")}</p> : <TagList tags={tags} />}
+  </div>
+</Base>

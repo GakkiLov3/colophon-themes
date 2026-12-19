@@ -1,0 +1,110 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import SectionBlock from "../../components/SectionBlock.astro";
+import Share from "../../_colophon/Share.astro";
+import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { formatDate, tagSlug, t, isZh } from "../../i18n";
+import { estimateReading } from "../../utils/reading";
+
+export async function getStaticPaths() {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: index > 0 ? posts[index - 1] : undefined,
+      next: index < posts.length - 1 ? posts[index + 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  prev?: CollectionEntry<"posts">;
+  next?: CollectionEntry<"posts">;
+}
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const published = post.data.published.toISOString().slice(0, 10);
+const { words, minutes } = estimateReading(post.body);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const tocHeadings = (headings || []).filter((heading) => heading.depth >= 2 && heading.depth <= 4);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  shareImage={post.data.cover || undefined}
+  isArticle
+  publishedDate={post.data.published}
+  tags={post.data.tags}
+>
+  <div class="gy-detail-head relative overflow-hidden">
+    <div class="absolute -z-1 top-0 inset-x-0 h-[300px] bg-gradient-to-b from-accent/10 to-transparent" aria-hidden="true"></div>
+    <header class="max-w-[820px] mx-auto px-4 pt-12 md:pt-16 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold leading-tight m-0">{post.data.title}</h1>
+      <p class="mt-4 text-sm text-secondary justify-center flex flex-wrap items-center gap-x-2 gap-y-1">
+        <time datetime={published}>{formatDate(post.data.published)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{isZh ? `${words} 字` : `${words} words`}</span>
+        <span aria-hidden="true">·</span>
+        <span>{isZh ? `${minutes} 分钟` : `${minutes} min read`}</span>
+      </p>
+      {post.data.tags.length > 0 && (
+        <ul class="mt-4 flex flex-wrap justify-center gap-2 list-none p-0">
+          {post.data.tags.map((tag) => (
+            <li>
+              <a class="inline-flex items-center px-2 py-1 rounded-lg bg-accent/10 text-sm text-accent hover:bg-accent/20" href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+  </div>
+
+  <div class="max-w-[1100px] mx-auto px-4 md:px-8 py-12 grid lg:grid-cols-[minmax(0,1fr)_260px] gap-8">
+    <article class="min-w-0" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
+      {post.data.cover && (
+        <img class="w-full max-h-[420px] object-cover rounded-2xl mb-8 border border-primary" src={post.data.cover} alt={post.data.title} loading="eager" decoding="async" />
+      )}
+      <div class="markdown">
+        <Content />
+      </div>
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-primary pt-6">
+        <Share url={shareUrl} lang={siteBuildLang} />
+        <a class="text-sm text-secondary hover:text-accent" href="/posts/">← {t("backToPosts")}</a>
+      </div>
+    </article>
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-20 space-y-8">
+        {tocHeadings.length > 0 && (
+          <SectionBlock title={t("toc")}>
+            <nav aria-label={t("toc")}>
+              <ul class="list-none p-0 m-0 space-y-2 text-sm">
+                {tocHeadings.map((heading) => (
+                  <li style={`padding-left: ${Math.max(0, heading.depth - 2) * 0.75}rem;`}>
+                    <a class="text-secondary hover:text-accent" href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </SectionBlock>
+        )}
+        {(prev || next) && (
+          <SectionBlock title={isZh ? "上下篇" : "More posts"}>
+            <div class="space-y-3 text-sm">
+              {prev && <a class="block text-secondary hover:text-accent" href={`/posts/${prev.id}/`}>← {prev.data.title}</a>}
+              {next && <a class="block text-secondary hover:text-accent" href={`/posts/${next.id}/`}>{next.data.title} →</a>}
+            </div>
+          </SectionBlock>
+        )}
+      </div>
+    </aside>
+  </div>
+</Base>

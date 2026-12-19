@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import SocialLinks from "../../_colophon/SocialLinks.astro";
+import { contentLangAttr, findLocalizedEntry } from "../../_colophon/localized-content";
+import { isSafeAssetUrl } from "../../_colophon/social";
+import { siteBuildLang, siteDefaultLanguage, profileData, siteTitle } from "../../site";
+import { t, isZh } from "../../i18n";
+
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
+const rendered = aboutEntry ? await render(aboutEntry) : null;
+const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+---
+
+<Base title={t("about")} description={profileData.bio || profileData.tagline}>
+  <div class="gy-page max-w-[900px]">
+    <header class="flex flex-col md:flex-row items-center gap-6 mb-10">
+      {avatar && (
+        <div class="size-[128px] shrink-0 rounded-full overflow-hidden border border-primary bg-zinc-100 dark:bg-zinc-800">
+          <img class="size-full object-cover" src={avatar} alt={isZh ? `${profileData.name || siteTitle} 的头像` : `${profileData.name || siteTitle} avatar`} width="128" height="128" loading="eager" decoding="async" />
+        </div>
+      )}
+      <div class="text-center md:text-left">
+        <h1 class="gy-page-title mb-1">{profileData.name || siteTitle}</h1>
+        {profileData.tagline && <p class="m-0 text-accent font-semibold">{profileData.tagline}</p>}
+        <SocialLinks
+          profile={profileData}
+          class="mt-4 flex flex-wrap gap-3 items-center justify-center md:justify-start"
+          itemClass="colophon-social-item"
+          linkClass="colophon-social-link"
+        />
+      </div>
+    </header>
+    <div class="gy-card p-6 md:p-8">
+      <div class="markdown" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
+        {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
+      </div>
+    </div>
+  </div>
+</Base>

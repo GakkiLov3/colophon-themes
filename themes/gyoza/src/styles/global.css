@@ -1,0 +1,41 @@
+@import './iconfont.css';
+@import './shiki.css';
+@import './markdown.css';
+
+::selection {
+  background-color: theme('colors.accent');
+  color: white;
+}
+
+[data-theme='dark'] ::selection {
+  background-color: theme('colors.accent/0.3');
+}
+
+html {
+  color: theme('textColor.primary');
+  background-color: theme('backgroundColor.root');
+  scroll-padding-top: 64px;
+  scroll-behavior: smooth;
+}
+
+html.gray {
+  filter: grayscale(1);
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+body {
+  min-height: 100vh;
+  background-color: theme('backgroundColor.root');
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,12 @@
+---
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<span class="relative inline-block" class:list={[className]}>
+  <span class="absolute top-[30%] left-0 w-full h-[40%] bg-accent/30 -rotate-3" aria-hidden="true"></span>
+  <span class="relative"><slot /></span>
+</span>

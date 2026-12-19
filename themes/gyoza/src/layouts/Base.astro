@@ -1,0 +1,370 @@
+---
+import { getCollection } from "astro:content";
+import { localizeEntries } from "../_colophon/localized-content";
+import "../_colophon/markdown.css";
+import "../styles/global.css";
+import Head from "../_colophon/Head.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
+import Analytics from "../_colophon/analytics.astro";
+import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { toHtmlLang } from "../_colophon/head";
+import { siteRootBase } from "../_colophon/multilingual";
+import katexHref from "katex/dist/katex.css?url";
+import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
+import { buildSearchRecords } from "../_colophon/search";
+import { isSafeAssetUrl } from "../_colophon/social";
+import { t } from "../i18n";
+import {
+  gyozaThemeCss,
+  menuIconFor,
+  menuLinks,
+  profileData,
+  siteAnalytics,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteDescription,
+  siteIdentity,
+  siteLanguages,
+  siteRss,
+  siteRobots,
+  siteKatex,
+  siteShareImage,
+  siteTitle,
+  siteVerification,
+} from "../site";
+
+interface Props {
+  title: string;
+  description?: string;
+  shareImage?: string;
+  isArticle?: boolean;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  noLanguageRedirect?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+
+const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const contentCounts = {
+  posts: localizedPosts.length,
+  projects: localizedProjects.length,
+  notes: normalizeNotes(await getCollection("notes")).length,
+};
+const searchRecords = [
+  ...buildSearchRecords(localizedPosts, "post", base),
+  ...buildSearchRecords(localizedProjects, "project", base),
+];
+const currentPath = Astro.url.pathname;
+const navHref = (path: string) => {
+  const clean = path.trim();
+  if (/^https?:\/\//i.test(clean) || clean.startsWith("mailto:")) return clean;
+  const suffixAt = clean.search(/[?#]/);
+  const pathname = suffixAt >= 0 ? clean.slice(0, suffixAt) : clean;
+  const suffix = suffixAt >= 0 ? clean.slice(suffixAt) : "";
+  const normalized = pathname.endsWith("/") || pathname === "" ? pathname : `${pathname}/`;
+  const sub = normalized.replace(/^\/+|\/+$/g, "");
+  return `${noteHref(base, sub)}${suffix}`;
+};
+const sitemapHref = new URL(`${siteRootBase(base, siteBuildLang, siteDefaultLanguage).replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href;
+const documentTitle = title && title !== siteTitle ? `${title} | ${siteTitle}` : siteTitle;
+const labels: Record<string, string> = {
+  "/": t("home"),
+  "/posts/": t("posts"),
+  "/projects/": t("projects"),
+  "/notes/": t("notes"),
+  "/archive/": t("archive"),
+  "/tags/": t("tags"),
+  "/about/": t("about"),
+};
+const searchHref = `${base}search/`;
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+const brandMark = avatar || siteIdentity.logo;
+const siteInitial = (profileData.name || siteTitle || "G").trim().slice(0, 1).toUpperCase();
+const isZhUi = /^zh/i.test(siteBuildLang);
+const themeLabels = isZhUi
+  ? { group: "外观主题", light: "浅色", system: "跟随系统", dark: "深色", menu: "导航菜单", close: "关闭菜单" }
+  : { group: "Colour theme", light: "Light", system: "System", dark: "Dark", menu: "Navigation menu", close: "Close menu" };
+---
+
+<!doctype html>
+<html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} data-theme="light" data-theme-mode="system">
+  <head>
+    <style is:inline set:html={gyozaThemeCss}></style>
+    <script is:inline>
+      (function () {
+        var mode = "system";
+        try { mode = localStorage.getItem("gyoza.theme") || localStorage.getItem("colophon.theme") || "system"; } catch (e) {}
+        if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeMode = mode;
+      })();
+    </script>
+    {siteKatex && <link rel="stylesheet" href={katexHref} />}
+    <Head
+      title={documentTitle}
+      headline={title}
+      description={description || siteDescription}
+      lang={siteBuildLang}
+      siteName={siteTitle}
+      siteDescription={siteDescription}
+      authorName={profileData.name || siteTitle}
+      shareImage={shareImage}
+      siteShareImage={siteShareImage}
+      defaultShareImage="/og-default.png"
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      isArticle={isArticle}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      robots={siteRobots}
+      rss={siteRss}
+      verification={siteVerification}
+      themeColorLight="#ffffff"
+      themeColorDark="#1c1c1e"
+      languages={siteLanguages}
+      defaultLanguage={siteDefaultLanguage}
+      noLanguageRedirect={noLanguageRedirect}
+    >
+      {siteIdentity.favicon ? (
+        <link rel="icon" href={siteIdentity.favicon} />
+      ) : (
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+      )}
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </Head>
+  </head>
+  <body class="min-h-screen">
+    <a class="skip-link" href="#main">{t("skipToContent")}</a>
+
+    <header class="gy-header fixed top-0 inset-x-0 h-16 z-20">
+      <div class="gy-blur absolute inset-0 -z-1"></div>
+      <div class="max-w-[1100px] h-full mx-auto px-3 md:px-4 grid grid-cols-[64px_1fr_64px] items-center">
+        <div class="flex items-center justify-center md:justify-start">
+          <button type="button" id="gy-menu-toggle" class="gy-icon-button inline-flex items-center justify-center md:hidden" aria-label={themeLabels.menu} aria-expanded="false" aria-controls="gy-mobile-drawer">
+            <i class="iconfont icon-menu" aria-hidden="true"></i>
+          </button>
+          <a class="gy-logo hidden md:inline-flex items-center justify-center" href={base} aria-label={siteTitle}>
+            {brandMark ? <img class="size-10 rounded-2xl object-cover" src={brandMark} alt="" width="40" height="40" /> : <span class="gy-logo-fallback">{siteInitial}</span>}
+          </a>
+        </div>
+
+        <div class="relative flex items-center justify-center min-w-0">
+          <a class="gy-logo inline-flex items-center justify-center md:hidden" href={base} aria-label={siteTitle}>
+            {brandMark ? <img class="size-10 rounded-2xl object-cover" src={brandMark} alt="" width="40" height="40" /> : <span class="gy-logo-fallback">{siteInitial}</span>}
+          </a>
+          <nav class="gy-pill hidden md:block" aria-label={t("mainNav")}>
+            <div class="gy-pill-inner text-sm">
+              {menuLinks.map((link) => {
+                const href = navHref(link.path);
+                const active = isNoteNavActive(href, currentPath, base);
+                return (
+                  <a class:list={["gy-nav-item", { "is-active": active }]} href={href} aria-current={active ? "page" : undefined}>
+                    {active && <i class:list={["iconfont", menuIconFor(link.path)]} aria-hidden="true"></i>}
+                    <span>{link.title || labels[link.path] || link.path}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+
+        <div class="flex items-center justify-end">
+          <a href={searchHref} class="gy-search-button inline-flex items-center justify-center" aria-label={t("search")} title={t("search")}>
+            <i class="iconfont icon-search" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div id="gy-mobile-drawer" class="fixed inset-0 z-40 hidden md:hidden" role="dialog" aria-modal="true" aria-label={themeLabels.menu}>
+      <a class="gy-drawer-overlay absolute inset-0" href="#main" data-gy-drawer-close aria-label={themeLabels.close}></a>
+      <div class="gy-drawer absolute inset-y-0 left-0 w-[min(19rem,84vw)] p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-bold">{siteTitle}</span>
+          <button type="button" class="gy-icon-button inline-flex items-center justify-center" id="gy-menu-close" aria-label={themeLabels.close}>
+            <i class="iconfont icon-close" aria-hidden="true"></i>
+          </button>
+        </div>
+        {menuLinks.map((link) => {
+          const href = navHref(link.path);
+          const active = isNoteNavActive(href, currentPath, base);
+          return (
+            <a class:list={["gy-drawer-link", { "is-active": active }]} href={href} aria-current={active ? "page" : undefined}>
+              <i class:list={["iconfont", menuIconFor(link.path)]} aria-hidden="true"></i>
+              <span>{link.title || labels[link.path] || link.path}</span>
+            </a>
+          );
+        })}
+        <a class="gy-drawer-link" href={searchHref}>
+          <i class="iconfont icon-search" aria-hidden="true"></i>
+          <span>{t("search")}</span>
+        </a>
+      </div>
+    </div>
+
+    <main id="main" class="relative z-1 pt-16 min-h-main bg-primary">
+      <slot />
+    </main>
+
+    <footer class="relative z-1 border-t border-primary text-secondary text-sm">
+      <div class="max-w-[1100px] mx-auto px-4 md:px-8 py-8 space-y-5">
+        <nav data-content-card aria-label={t("content")} class="gy-content-card">
+          <span class="font-semibold text-primary">{t("content")}</span>
+          <a data-content-link="posts" href={base}>{t("posts")} <span data-count="posts">{contentCounts.posts}</span></a>
+          <a data-content-link="projects" href={`${base}projects/`}>{t("projects")} <span data-count="projects">{contentCounts.projects}</span></a>
+          <a data-content-link="notes" href={noteHref(base, "notes/")}>{t("notes")} <span data-count="notes">{contentCounts.notes}</span></a>
+        </nav>
+        <div class="gy-footer-row">
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <span>&copy; {new Date().getFullYear()} <a class="hover:text-accent text-primary" href={base}>{profileData.name || siteTitle}</a></span>
+            {siteRss && <a class="hover:text-accent inline-flex items-center gap-1" href="/rss.xml"><i class="iconfont icon-rss" aria-hidden="true"></i><span>RSS</span></a>}
+            <a class="hover:text-accent inline-flex items-center gap-1" href={sitemapHref}><i class="iconfont icon-map" aria-hidden="true"></i><span>{t("sitemap")}</span></a>
+          </div>
+          <div class="gy-theme-switch" role="group" aria-label={themeLabels.group}>
+            <button type="button" class="gy-theme-btn" data-gy-theme="light" aria-label={themeLabels.light} aria-pressed="false" title={themeLabels.light}><i class="iconfont icon-sun" aria-hidden="true"></i></button>
+            <button type="button" class="gy-theme-btn" data-gy-theme="system" aria-label={themeLabels.system} aria-pressed="false" title={themeLabels.system}><i class="iconfont icon-computer" aria-hidden="true"></i></button>
+            <button type="button" class="gy-theme-btn" data-gy-theme="dark" aria-label={themeLabels.dark} aria-pressed="false" title={themeLabels.dark}><i class="iconfont icon-moon" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <SocialLinks profile={profileData} class="colophon-social gy-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
+          <LanguageSwitcher
+            languages={siteLanguages}
+            current={siteBuildLang}
+            defaultLanguage={siteDefaultLanguage}
+            ariaLabel={t("switchLanguage")}
+            class="colophon-language-switcher"
+          />
+        </div>
+        {siteIdentity.footer && <p class="text-center text-xs opacity-70 m-0">{siteIdentity.footer}</p>}
+        <div class="text-center text-xs opacity-80"><ColophonCredit /></div>
+      </div>
+    </footer>
+
+    <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
+    <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+        function currentMode() {
+          return root.dataset.themeMode || "system";
+        }
+        function applyMode(mode) {
+          if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
+          var dark = mode === "dark" || (mode === "system" && media.matches);
+          root.dataset.theme = dark ? "dark" : "light";
+          root.dataset.themeMode = mode;
+          document.querySelectorAll("[data-gy-theme]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button.getAttribute("data-gy-theme") === mode));
+            button.classList.toggle("is-active", button.getAttribute("data-gy-theme") === mode);
+          });
+        }
+        applyMode(currentMode());
+        document.querySelectorAll("[data-gy-theme]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var mode = button.getAttribute("data-gy-theme") || "system";
+            applyMode(mode);
+            try { localStorage.setItem("gyoza.theme", mode); } catch (e) {}
+          });
+        });
+        media.addEventListener("change", function () { if (currentMode() === "system") applyMode("system"); });
+
+        var toggle = document.getElementById("gy-menu-toggle");
+        var drawer = document.getElementById("gy-mobile-drawer");
+        var closeBtn = document.getElementById("gy-menu-close");
+        function setDrawer(open) {
+          if (!drawer || !toggle) return;
+          drawer.classList.toggle("hidden", !open);
+          toggle.setAttribute("aria-expanded", String(open));
+          document.body.classList.toggle("overflow-hidden", open);
+          if (open) {
+            var first = drawer.querySelector("a, button");
+            if (first) first.focus();
+          } else {
+            toggle.focus();
+          }
+        }
+        if (toggle && drawer) {
+          toggle.addEventListener("click", function () { setDrawer(drawer.classList.contains("hidden")); });
+          if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
+          drawer.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setDrawer(false); }); });
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !drawer.classList.contains("hidden")) setDrawer(false);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: rgb(var(--color-bg-root));
+    --fg: rgb(var(--color-text-primary));
+    --muted: rgb(var(--color-text-secondary));
+    --line: rgb(var(--color-border-primary));
+    --accent: hsl(var(--theme-hue) 82% 56%);
+    --card-bg: rgb(var(--color-bg-primary));
+  }
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; --accent: hsl(calc(var(--theme-hue) + 28) 80% 72%); }
+  body { color: var(--fg); font-family: "Noto Sans SC", "Source Han Sans SC", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { text-underline-offset: 2px; }
+  .skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 60; padding: .6rem .9rem; border-radius: .6rem; background: var(--card-bg); color: var(--fg); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .skip-link:focus { top: 1rem; }
+  .gy-header { transition: background .2s ease; }
+  .gy-blur { background: color-mix(in srgb, rgb(var(--color-bg-root)) 78%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, rgb(var(--color-border-primary)) 60%, transparent); }
+  .gy-logo { align-items: center; justify-content: center; text-decoration: none; }
+  .gy-logo-fallback { display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 1rem; background: rgb(var(--color-accent) / .14); color: rgb(var(--color-accent)); font-weight: 800; }
+  .gy-pill { position: relative; }
+  .gy-pill-inner { display: flex; align-items: center; border-radius: 999px; padding: .25rem 1rem; background: linear-gradient(to bottom, rgb(250 250 250 / .72), rgb(255 255 255 / .92)); box-shadow: 0 10px 15px -3px rgb(24 24 27 / .06), 0 4px 6px -4px rgb(24 24 27 / .06), inset 0 0 0 1px rgb(24 24 27 / .05); backdrop-filter: blur(12px); }
+  html[data-theme="dark"] .gy-pill-inner { background: linear-gradient(to bottom, rgb(24 24 27 / .72), rgb(39 39 42 / .92)); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .08); }
+  .gy-nav-item { position: relative; display: inline-flex; align-items: center; gap: .5rem; padding: .4rem 1rem; color: rgb(var(--color-text-primary)); text-decoration: none; white-space: nowrap; transition: color .15s ease; }
+  .gy-nav-item:hover, .gy-nav-item.is-active { color: rgb(var(--color-accent)); }
+  .gy-nav-item.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(to right, transparent, rgb(var(--color-accent) / .7), transparent); }
+  .gy-icon-button, .gy-search-button { width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1px solid rgb(var(--color-border-primary)); background: rgb(var(--color-bg-primary) / .8); color: rgb(var(--color-text-primary)); font-size: 1.05rem; cursor: pointer; text-decoration: none; transition: color .15s ease, border-color .15s ease; }
+  .gy-icon-button:hover, .gy-search-button:hover { color: rgb(var(--color-accent)); border-color: rgb(var(--color-accent) / .5); }
+  .gy-drawer-overlay { background: rgb(0 0 0 / .35); backdrop-filter: blur(2px); }
+  .gy-drawer { background: rgb(var(--color-bg-primary)); color: rgb(var(--color-text-primary)); box-shadow: 12px 0 40px rgb(0 0 0 / .18); overflow-y: auto; }
+  .gy-drawer-link { display: flex; align-items: center; gap: .75rem; padding: .65rem .75rem; border-radius: .75rem; color: inherit; text-decoration: none; }
+  .gy-drawer-link:hover, .gy-drawer-link.is-active { background: rgb(var(--color-accent) / .1); color: var(--accent); }
+  .gy-content-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .9rem; }
+  .gy-content-card a { color: rgb(var(--color-text-primary)); text-decoration: none; }
+  .gy-content-card a:hover { color: rgb(var(--color-accent)); }
+  .gy-footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .gy-theme-switch { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgb(var(--color-border-primary)); background: rgb(var(--color-bg-primary)); }
+  .gy-theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 0; border-radius: 999px; background: transparent; color: rgb(var(--color-text-secondary)); cursor: pointer; }
+  .gy-theme-btn.is-active { background: rgb(var(--color-bg-root)); color: rgb(var(--color-accent)); box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+  .min-h-main { min-height: calc(100vh - 240px); }
+  .gy-page { max-width: 1100px; margin: 0 auto; padding: 3rem 1rem; }
+  .gy-page-title { font-size: 1.9rem; font-weight: 800; margin: 0 0 .5rem; }
+  .gy-muted { color: rgb(var(--color-text-secondary)); }
+  .gy-card { border: 1px solid rgb(var(--color-border-primary)); border-radius: 1rem; background: rgb(var(--color-bg-primary)); }
+  .markdown.prose { max-width: none; line-height: 1.8; }
+  .markdown.prose img { max-width: 100%; height: auto; }
+  .markdown.prose pre { max-height: none; }
+  .markdown.prose code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; }
+  .markdown.prose .colophon-github-card { text-decoration: none; }
+  .colophon-social { display: flex; flex-wrap: wrap; gap: .65rem; list-style: none; margin: 0; padding: 0; }
+  .colophon-social-link { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(var(--color-bg-secondary)); color: rgb(var(--color-text-primary)); text-decoration: none; transition: transform .15s ease, color .15s ease; }
+  .colophon-social-link:hover { color: var(--accent); transform: translateY(-1px); }
+  .colophon-social-link svg { width: 1.1rem; height: 1.1rem; }
+  .colophon-language-switcher { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+  .colophon-language-switcher a, .colophon-language-switcher span { color: rgb(var(--color-text-secondary)); text-decoration: none; font-size: .8rem; padding: .15rem .45rem; border-radius: .4rem; }
+  .colophon-language-switcher a:hover, .colophon-language-switcher [aria-current] { color: rgb(var(--color-accent)); background: rgb(var(--color-accent) / .08); }
+  :focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+  @media (min-width: 768px) {
+    .gy-page { padding: 4.5rem 2rem 3.5rem; }
+  }
+</style>

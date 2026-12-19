@@ -35,6 +35,15 @@
       "dir": "themes/firefly",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/firefly.png",
       "descriptionEn": "Feature flagship: sidebar cards, project filters, word counts and richer reading settings."
+    },
+    {
+      "id": "gyoza",
+      "name": "Gyoza",
+      "description": "可爱轻盈的手作风：圆形头像首屏、渐变高亮、文章卡片与年份归档。",
+      "demo": "https://gakkilov3.github.io/colophon-gyoza/",
+      "dir": "themes/gyoza",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/gyoza.png",
+      "descriptionEn": "Light, cute hand-crafted blog: round-avatar hero, gradient highlights, post cards and year archive."
     }
   ]
 }

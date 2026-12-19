@@ -1,0 +1,96 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import SectionBlock from "../../components/SectionBlock.astro";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { formatProjectPeriod } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
+import { formatPostCount, t, isZh } from "../../i18n";
+
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.published.getFullYear();
+  const list = byYear.get(year) ?? [];
+  list.push(post);
+  byYear.set(year, list);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+const projectStart = (value: unknown): string => {
+  const clean = String(value ?? "").trim();
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(clean) ? clean : "";
+};
+const projects = [...localizeEntries(await getCollection("projects"), siteBuildLang)].sort((a, b) => {
+  const startA = projectStart(a.data.start);
+  const startB = projectStart(b.data.start);
+  if (startA && startB) {
+    return startB.localeCompare(startA) || a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+  }
+  if (startA) return -1;
+  if (startB) return 1;
+  return a.data.order - b.data.order || a.data.title.localeCompare(b.data.title);
+});
+const formatShortDate = (date: Date) => {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${month}.${day}`;
+};
+---
+
+<Base title={t("archive")}>
+  <div class="gy-page">
+    <header class="mb-4">
+      <h1 class="gy-page-title">{t("archive")}</h1>
+      <p class="gy-muted m-0">{formatPostCount(posts.length)} · {projects.length} {isZh ? "个作品" : "projects"}</p>
+    </header>
+
+    <section id="posts" data-timeline="posts" class="mt-10">
+      <h2 class="sr-only">{t("posts")}</h2>
+      {years.length === 0 ? (
+        <p class="gy-muted">{t("noPosts")}</p>
+      ) : (
+        years.map(([year, list]) => (
+          <div class="relative py-10">
+            <h3
+              class="absolute -top-3 left-0 md:-left-8 text-[5rem] md:text-[7rem] text-transparent leading-none font-bold pointer-events-none select-none m-0"
+              style="-webkit-text-stroke: 2px rgb(var(--color-text-primary) / 0.1); font-family: 'Atkinson', sans-serif;"
+              aria-hidden="true"
+            >
+              {year}
+            </h3>
+            <ul class="relative space-y-4 list-none p-0 m-0">
+              {list.map((post) => (
+                <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <time class="shrink-0 text-gray-600 dark:text-gray-300 text-sm tabular-nums" datetime={post.data.published.toISOString().slice(0, 10)}>{formatShortDate(post.data.published)}</time>
+                  <a class="hover:text-accent hover:underline underline-offset-2" href={`/posts/${post.id}/`}>{post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      )}
+    </section>
+
+    <section id="projects" data-timeline="projects" class="mt-8">
+      <SectionBlock title={t("projects")}>
+        {projects.length === 0 ? (
+          <p class="gy-muted">{t("noProjects")}</p>
+        ) : (
+          <ul class="list-none p-0 m-0 space-y-4">
+            {projects.map((project) => {
+              const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+              return (
+                <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
+                  {period && <span class="shrink-0 text-sm text-secondary tabular-nums">{period}</span>}
+                  <a class="hover:text-accent hover:underline underline-offset-2" href={`/projects/${project.id}/`}>{project.data.title}</a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </SectionBlock>
+    </section>
+  </div>
+</Base>

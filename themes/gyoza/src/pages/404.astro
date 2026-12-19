@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import { t, isZh } from "../i18n";
+---
+
+<Base title={`404 · ${t("notFoundTitle")}`} description={t("notFoundDesc")} noLanguageRedirect>
+  <div class="gy-page max-w-[720px] text-center py-24">
+    <p class="text-[5rem] leading-none font-extrabold text-accent m-0" aria-hidden="true">404</p>
+    <h1 class="gy-page-title mt-2">404 · {t("notFoundTitle")}</h1>
+    <p class="gy-muted">{t("notFoundBody")}</p>
+    <p class="mt-8"><a class="inline-flex items-center gap-2 rounded-full bg-accent/10 px-4 py-2 text-accent hover:bg-accent/20" href="/">← {t("backToHome")}</a></p>
+    <p class="text-sm text-secondary mt-4">{isZh ? "也许你想看看文章或作品。" : "Maybe take a look at posts or projects instead."}</p>
+  </div>
+</Base>

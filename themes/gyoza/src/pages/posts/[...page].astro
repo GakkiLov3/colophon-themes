@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import SectionBlock from "../../components/SectionBlock.astro";
+import TagList from "../../components/TagList.astro";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { siteBuildLang, sitePostsPerPage } from "../../site";
+import { formatPostCount, t, isZh } from "../../i18n";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  return paginate(posts, { pageSize: sitePostsPerPage });
+}) satisfies GetStaticPaths;
+
+const allPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 12)
+  .map(([name, count]) => ({ name, count }));
+
+interface Props {
+  page: Page<CollectionEntry<"posts">>;
+}
+
+const { page } = Astro.props;
+---
+
+<Base title={t("posts")} prevUrl={page.url.prev} nextUrl={page.url.next}>
+  <div class="gy-page grid lg:grid-cols-[auto_300px] gap-10">
+    <div class="min-w-0">
+      <header class="mb-10">
+        <h1 class="gy-page-title">{t("posts")}</h1>
+        <p class="gy-muted m-0">{formatPostCount(allPosts.length)}</p>
+      </header>
+      <SectionBlock title={page.currentPage > 1 ? (isZh ? `第 ${page.currentPage} 页` : `Page ${page.currentPage}`) : isZh ? "全部文章" : "All posts"}>
+        {page.data.length === 0 ? (
+          <p class="gy-muted">{t("noPosts")}</p>
+        ) : (
+          <ul class="-my-4 list-none p-0 m-0">
+            {page.data.map((post) => (
+              <li><PostCard entry={post} /></li>
+            ))}
+          </ul>
+        )}
+        {page.lastPage > 1 && (
+          <nav class="pagination flex justify-between gap-4 mt-8" aria-label={t("pagination")}>
+            <span>{page.url.prev ? <a href={page.url.prev}>{t("prevPage")}</a> : null}</span>
+            <span class="gy-muted">{page.currentPage} / {page.lastPage}</span>
+            <span>{page.url.next ? <a href={page.url.next}>{t("nextPage")}</a> : null}</span>
+          </nav>
+        )}
+      </SectionBlock>
+    </div>
+    <aside class="md:sticky md:top-20 h-fit">
+      <SectionBlock title={t("tags")}>
+        <TagList tags={tags} />
+      </SectionBlock>
+    </aside>
+  </div>
+</Base>

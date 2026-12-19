@@ -1,0 +1,119 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import PostCard from "../components/PostCard.astro";
+import SectionBlock from "../components/SectionBlock.astro";
+import Highlight from "../components/Highlight.astro";
+import TagList from "../components/TagList.astro";
+import SocialLinks from "../_colophon/SocialLinks.astro";
+import { localizeEntries } from "../_colophon/localized-content";
+import { isSafeAssetUrl } from "../_colophon/social";
+import { siteBuildLang, profileData, siteTitle, sitePostsPerPage } from "../site";
+import { t, isZh } from "../i18n";
+
+const allPosts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const latest = allPosts.slice(0, Math.max(1, sitePostsPerPage));
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 12)
+  .map(([name, count]) => ({ name, count }));
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+const headingPrefix = isZh ? "你好，我是" : "Hi there, I'm";
+const arrowLabel = isZh ? "向下浏览最新文章" : "Scroll to latest posts";
+---
+
+<Base title={siteTitle}>
+  <section class="lg:-mt-16 lg:h-dvh lg:min-h-[720px]" aria-label={isZh ? "首页介绍" : "Introduction"}>
+    <div class="relative max-w-[1300px] mx-auto h-full px-4 grid lg:grid-cols-2 items-center justify-items-center">
+      <div class="mt-[72px] lg:mt-0 max-w-[590px]">
+        <h1 class="text-3xl text-balance text-center lg:text-left font-normal leading-snug">
+          <span class="block">{headingPrefix} <Highlight class="font-extrabold">{profileData.name || siteTitle}</Highlight> <span aria-hidden="true">👋</span></span>
+          {profileData.tagline && <span class="block mt-1">{profileData.tagline}</span>}
+        </h1>
+        {profileData.bio && <p class="text-sm text-secondary mt-4 text-center lg:text-left leading-relaxed">{profileData.bio}</p>}
+        <SocialLinks
+          profile={profileData}
+          class="mt-10 flex gap-4 flex-wrap items-center justify-center lg:justify-start"
+          itemClass="colophon-social-item"
+          linkClass="gy-hero-social"
+        />
+      </div>
+      <div class="mt-10 lg:mt-0">
+        {avatar ? (
+          <div class="size-[200px] lg:size-[300px] rounded-full overflow-hidden border border-primary bg-zinc-100 dark:bg-zinc-800">
+            <img class="size-full object-cover" src={avatar} alt={isZh ? `${profileData.name || siteTitle} 的头像` : `${profileData.name || siteTitle} avatar`} width="300" height="300" loading="eager" decoding="async" />
+          </div>
+        ) : (
+          <div class="size-[200px] lg:size-[300px] rounded-full overflow-hidden border border-primary bg-accent/10 flex items-center justify-center text-6xl lg:text-7xl font-extrabold text-accent" aria-hidden="true">
+            {(profileData.name || siteTitle || "G").trim().slice(0, 1).toUpperCase()}
+          </div>
+        )}
+      </div>
+      <div class="mt-10 lg:mt-0 lg:absolute lg:inset-x-0 lg:bottom-8 flex flex-col items-center">
+        <a href="#latest" class="gy-hero-arrow text-xl" aria-label={arrowLabel}>
+          <i class="iconfont icon-down" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="latest" class="max-w-[1100px] px-4 md:px-8 py-16 mx-auto grid lg:grid-cols-[auto_300px] gap-10">
+    <div class="min-w-0">
+      <SectionBlock title={isZh ? "最新发布" : "Latest posts"}>
+        {latest.length === 0 ? (
+          <p class="gy-muted">{t("noPosts")}</p>
+        ) : (
+          <ul class="-my-4 list-none p-0 m-0">
+            {latest.map((post) => (
+              <li><PostCard entry={post} /></li>
+            ))}
+          </ul>
+        )}
+        <div class="mt-6 text-right">
+          <a class="text-sm text-accent hover:underline inline-flex items-center gap-1" href="/posts/">
+            {t("viewAll")} <i class="iconfont icon-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </SectionBlock>
+    </div>
+    <div>
+      <aside class="md:sticky md:top-20 space-y-10">
+        <SectionBlock title={t("tags")}>
+          <TagList tags={tags} />
+          {tags.length > 0 && (
+            <div class="mt-3 text-right">
+              <a class="text-sm text-secondary hover:text-accent" href="/tags/">
+                {t("viewAll")} <i class="iconfont icon-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          )}
+        </SectionBlock>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .gy-hero-social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: rgb(var(--color-accent));
+    color: #fff;
+    text-decoration: none;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .gy-hero-social:hover { transform: scale(1.06); opacity: .92; }
+  .gy-hero-social svg { width: 1.1rem; height: 1.1rem; }
+  .gy-hero-arrow { color: rgb(var(--color-text-secondary)); text-decoration: none; animation: gy-bounce 1.6s infinite; }
+  @keyframes gy-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+</style>

@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import { siteBuildLang } from "../../site";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { t, tagSlug, formatPostCount } from "../../i18n";
+
+export async function getStaticPaths() {
+  const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+  const bySlug = new Map<string, string>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = tagSlug(tag);
+      if (!bySlug.has(slug)) bySlug.set(slug, tag);
+    }
+  }
+  return [...bySlug.entries()].map(([slug, tag]) => ({ params: { tag: slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const slug = tagSlug(tag);
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
+  .filter((post) => !post.data.draft && post.data.tags.some((item) => tagSlug(item) === slug))
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+---
+
+<Base title={`#${tag}`}>
+  <div class="gy-page max-w-[820px]">
+    <header class="mb-8">
+      <h1 class="gy-page-title">#{tag}</h1>
+      <p class="gy-muted m-0">{formatPostCount(posts.length)}</p>
+    </header>
+    {posts.length === 0 ? (
+      <p class="gy-muted">{t("noPosts")}</p>
+    ) : (
+      <ul class="-my-4 list-none p-0 m-0">
+        {posts.map((post) => (
+          <li><PostCard entry={post} /></li>
+        ))}
+      </ul>
+    )}
+    <p class="mt-8"><a class="text-sm text-secondary hover:text-accent" href="/tags/">← {t("backToTags")}</a></p>
+  </div>
+</Base>
