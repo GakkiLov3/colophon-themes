@@ -28,6 +28,10 @@ jobs:
             node: 22
           - theme: whono
             node: 22
+          - theme: constructa
+            node: 22
+          - theme: starfolio
+            node: 22
           - theme: template
             node: 22
     steps:
@@ -44,7 +48,7 @@ jobs:
         working-directory: themes/${{ matrix.theme }}
         run: |
           case "${{ matrix.theme }}" in
-            fuwari|cactus|firefly|gyoza|whono) pnpm install --frozen-lockfile ;;
+            fuwari|cactus|firefly|gyoza|whono|constructa|starfolio) pnpm install --frozen-lockfile ;;
             template) pnpm install --frozen-lockfile ;;
             sphere) npm ci ;;
           esac

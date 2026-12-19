@@ -39,8 +39,8 @@
   "options": [
     {
       "key": "themeColorHue",
-      "label": "主题色相（构成主义配色：红 10 / 蓝 220 / 绿 145 / 粉 330 / 橙 24 / 荧光 65）",
-      "labelEn": "Accent hue (red 10 / blue 220 / green 145 / pink 330 / orange 24 / cyber 65)",
+      "label": "主题色相（0–360，默认 262 紫罗兰）",
+      "labelEn": "Accent hue (0–360, default 262 violet)",
       "type": "number",
       "default": 262,
       "min": 0,
