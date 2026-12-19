@@ -14,6 +14,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { prepareGithubCards } from "./github-cards.mjs";
 
 const root = process.cwd();
 const readJson = (file, fallback) => {
@@ -123,6 +124,20 @@ const build = async (language, target, basePathForLanguage) => {
     await run(pagefindBin, ["--site", target]);
   }
 };
+
+// Best-effort build-time GitHub card enrichment (shared floor). If an explicit map is supplied through the
+// environment (tests/CI), keep it; otherwise fetch with short timeouts and never block the build on failures.
+if (process.env.COLOPHON_GITHUB_CARDS === undefined) {
+  try {
+    const result = await prepareGithubCards({ root });
+    process.env.COLOPHON_GITHUB_CARDS = JSON.stringify(result.cards);
+    console.log(
+      `[github-cards] ${Object.keys(result.cards).length} cards (${result.repos} referenced, ${result.fetched} fetched, ${result.failed} fallback)`,
+    );
+  } catch {
+    process.env.COLOPHON_GITHUB_CARDS = "{}";
+  }
+}
 
 const targets = languages.map((code) => ({
   code,

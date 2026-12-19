@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection } from "astro:content"
 import { siteBuildLang, siteDefaultLanguage } from "@consts"
 import { contentLangAttr, localizeEntries } from "@/_colophon/localized-content"
 import { t } from "../i18n"
+import Share from "../_colophon/Share.astro"
 
 type Props = {
   entry: CollectionEntry<"posts"> | CollectionEntry<"projects">
@@ -12,6 +13,7 @@ type Props = {
 const { entry } = Astro.props
 const { collection } = entry
 const { Content } = await entry.render()
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href
 
 // Get the next and prev entries (modulo to wrap index; hide on 0/1-item or draft pages)
 const items = localizeEntries(await getCollection(collection), siteBuildLang)
@@ -34,6 +36,9 @@ const next = hasNav ? items[(index + 1) % items.length] : null
   <article lang={contentLangAttr(entry.data.lang, siteDefaultLanguage)}>
     <Content/>
   </article>
+  <div class="mt-8 mb-8">
+    <Share url={shareUrl} lang={siteBuildLang} />
+  </div>
   {prev && next && (
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <a href={`/${prev.collection}/${prev.slug}/`} class="group p-4 gap-3 flex items-center border rounded-lg hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 blend">

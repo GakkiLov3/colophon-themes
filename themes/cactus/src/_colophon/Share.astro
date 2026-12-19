@@ -1,0 +1,183 @@
+---
+import { safeShareJson, shareLabels } from "./share";
+
+interface Props {
+  url: string;
+  lang?: string;
+}
+
+const { url, lang = "en" } = Astro.props;
+const labels = shareLabels(lang);
+const payload = { url, labels };
+---
+
+<div class="colophon-share" data-colophon-share data-share-url={url}>
+  <button
+    class="colophon-share-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="colophon-share-panel"
+    data-share-toggle
+  >
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path>
+    </svg>
+    <span>{labels.share}</span>
+  </button>
+  <div
+    class="colophon-share-panel"
+    id="colophon-share-panel"
+    role="group"
+    aria-label={labels.share}
+    hidden
+    data-share-panel
+  >
+    <label class="colophon-share-sr" for="colophon-share-url">{labels.linkLabel}</label>
+    <div class="colophon-share-linkrow">
+      <input
+        id="colophon-share-url"
+        class="colophon-share-url"
+        type="url"
+        readonly
+        value={url}
+        tabindex="-1"
+        data-share-url-input
+      />
+      <button class="colophon-share-copy" type="button" data-share-copy>{labels.copyLink}</button>
+    </div>
+    <button class="colophon-share-native" type="button" hidden data-share-native>{labels.nativeShare}</button>
+    <div class="colophon-share-qr" data-share-qr data-qr-label={labels.qrLabel}></div>
+    <p class="colophon-share-status" role="status" aria-live="polite" data-share-status></p>
+  </div>
+  <script type="application/json" data-share-config set:html={safeShareJson(payload)}></script>
+</div>
+
+<script>
+  import { initAllShare } from "./share-client";
+  initAllShare();
+</script>
+
+<style is:global>
+  .colophon-share {
+    position: relative;
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    z-index: 30;
+  }
+  .colophon-share-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .colophon-share-toggle:hover {
+    background: rgba(128, 128, 128, 0.12);
+  }
+  .colophon-share-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .colophon-share-panel {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    inset-inline-start: 0;
+    width: min(22rem, 86vw);
+    padding: 0.85rem;
+    border: 1px solid var(--colophon-share-border, rgba(128, 128, 128, 0.35));
+    border-radius: 0.85rem;
+    background: var(--colophon-share-panel-bg, var(--card-bg, #faf9f6));
+    color: var(--colophon-share-panel-fg, inherit);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.18);
+    z-index: 50;
+  }
+  html[data-theme="dark"] .colophon-share-panel,
+  html.dark .colophon-share-panel {
+    background: var(--colophon-share-panel-bg, var(--card-bg, #1c1f23));
+    color: var(--colophon-share-panel-fg, inherit);
+  }
+  .colophon-share-linkrow {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .colophon-share-url {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2.25rem;
+    padding: 0 0.55rem;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 0.5rem;
+    background: rgba(128, 128, 128, 0.08);
+    color: inherit;
+    font: 0.78rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .colophon-share-copy,
+  .colophon-share-native {
+    flex: 0 0 auto;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--primary, #2f6b57);
+    color: var(--colophon-share-button-fg, #fff);
+    font: 650 0.8rem/1.2 inherit;
+    cursor: pointer;
+  }
+  .colophon-share-native {
+    margin-top: 0.5rem;
+    background: rgba(128, 128, 128, 0.18);
+    color: inherit;
+  }
+  .colophon-share-copy:hover,
+  .colophon-share-native:hover {
+    filter: brightness(1.06);
+  }
+  .colophon-share-qr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.5rem;
+    margin-top: 0.65rem;
+    font-size: 0.75rem;
+    opacity: 0.9;
+  }
+  .colophon-share-qr svg {
+    width: 9.5rem;
+    height: 9.5rem;
+    max-width: 100%;
+    border-radius: 0.35rem;
+    background: #fff;
+    color: #000;
+  }
+  .colophon-share-status {
+    margin: 0.35rem 0 0;
+    min-height: 1.1em;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+  .colophon-share :focus-visible {
+    outline: 2px solid var(--colophon-share-accent, currentColor);
+    outline-offset: 2px;
+  }
+</style>

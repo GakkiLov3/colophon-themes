@@ -4,7 +4,8 @@ import Masthead from "@/components/blog/Masthead.astro";
 import TOC from "@/components/blog/TOC.astro";
 import WebMentions from "@/components/blog/webmentions/index.astro";
 import { t } from "../i18n";
-import { siteDefaultLanguage } from "../site.config";
+import { siteBuildLang, siteDefaultLanguage } from "../site.config";
+import Share from "../_colophon/Share.astro";
 import { contentLangAttr } from "@/_colophon/localized-content";
 
 import BaseLayout from "./Base.astro";
@@ -19,6 +20,7 @@ const socialImage = (ogImage || cover || "").trim();
 const articleDate = published.toISOString();
 const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
 <BaseLayout
@@ -42,6 +44,9 @@ const readingTime: string = remarkPluginFrontmatter.readingTime;
 				<slot />
 				<WebMentions />
 			</div>
+		</div>
+		<div class="not-prose mt-8">
+			<Share url={shareUrl} lang={siteBuildLang} />
 		</div>
 	</article>
 	<button

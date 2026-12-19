@@ -9,7 +9,8 @@ import { getDir, getPostUrlBySlug } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
-import { siteDefaultLanguage } from "../../config";
+import { siteConfig, siteDefaultLanguage } from "../../config";
+import Share from "../../_colophon/Share.astro";
 import { contentLangAttr } from "../../_colophon/localized-content";
 
 export async function getStaticPaths() {
@@ -22,6 +23,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 <MainGridLayout banner={entry.data.cover} title={entry.data.title} description={entry.data.description} lang={entry.data.lang} setOGTypeArticle={true} headings={headings} cover={entry.data.cover} publishedDate={entry.data.published} updatedDate={entry.data.updated} tags={entry.data.tags}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
@@ -83,6 +85,9 @@ const { Content, headings, remarkPluginFrontmatter } = await entry.render();
                 <Markdown class="mb-6 markdown-content onload-animation">
                     <Content />
                 </Markdown>
+            </div>
+            <div class="mb-6 onload-animation">
+                <Share url={shareUrl} lang={String(siteConfig.lang)} />
             </div>
 
 

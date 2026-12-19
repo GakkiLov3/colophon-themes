@@ -14,11 +14,21 @@ type AnyNode = Record<string, any>;
 const ADMONITION_TYPES = new Set(["note", "tip", "important", "warning", "caution"]);
 let cardSeq = 0;
 
+interface GithubCardInfo {
+  description?: string;
+  stars?: number;
+  forks?: number;
+  language?: string;
+  license?: string;
+  avatarUrl?: string;
+}
+
 interface MarkdownLabels {
   videoTitle: string;
   githubLoading: string;
   githubFailure: string;
   githubNoDescription: string;
+  githubCards?: Record<string, GithubCardInfo>;
 }
 
 const DEFAULT_LABELS: MarkdownLabels = {
@@ -28,12 +38,26 @@ const DEFAULT_LABELS: MarkdownLabels = {
   githubNoDescription: "No description",
 };
 
+/** Read the optional build-time GitHub card map injected by build-multilingual.mjs. */
+function githubCardsFromEnv(): Record<string, GithubCardInfo> | undefined {
+  try {
+    const raw = typeof process !== "undefined" ? process.env?.COLOPHON_GITHUB_CARDS : "";
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, GithubCardInfo>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function markdownLabels(options: Partial<MarkdownLabels> = {}): MarkdownLabels {
-  const out = { ...DEFAULT_LABELS };
-  for (const key of Object.keys(out) as Array<keyof MarkdownLabels>) {
+  const out: MarkdownLabels = { ...DEFAULT_LABELS };
+  for (const key of ["videoTitle", "githubLoading", "githubFailure", "githubNoDescription"] as const) {
     const value = String(options[key] ?? "").trim();
     if (value) out[key] = value;
   }
+  const cards = options.githubCards ?? githubCardsFromEnv();
+  if (cards && Object.keys(cards).length > 0) out.githubCards = cards;
   return out;
 }
 
@@ -211,6 +235,16 @@ function videoNode(src: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNod
   ]);
 }
 
+function compactNumber(value: unknown): string {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  try {
+    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  } catch {
+    return String(Math.round(n));
+  }
+}
+
 function githubCardNode(repoInput: string, labels: MarkdownLabels = DEFAULT_LABELS): AnyNode {
   let repo = String(repoInput || "").trim();
   repo = repo.replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
@@ -219,6 +253,45 @@ function githubCardNode(repoInput: string, labels: MarkdownLabels = DEFAULT_LABE
   }
   const uid = `cg${++cardSeq}-${repo.replace(/[^\w-]/g, "-")}`;
   const [owner, name] = repo.split("/");
+  const prefetched = labels.githubCards?.[repo.toLowerCase()];
+  const staticData = prefetched && typeof prefetched === "object" ? prefetched : null;
+
+  if (staticData) {
+    const description = String(staticData.description || "").trim().replace(/:[a-zA-Z0-9_]+:/g, "") || labels.githubNoDescription;
+    const avatar = typeof staticData.avatarUrl === "string" && /^https?:\/\//i.test(staticData.avatarUrl) ? staticData.avatarUrl : "";
+    return element(
+      "a",
+      {
+        id: uid,
+        className: ["colophon-github-card"],
+        href: `https://github.com/${repo}`,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "data-repo": repo,
+        "data-github-source": "build",
+      },
+      [
+        element("div", { className: ["cg-titlebar"] }, [
+          element("span", { className: ["cg-repo"] }, [
+            element("span", {
+              className: ["cg-avatar"],
+              style: avatar ? `background-image:url(${JSON.stringify(avatar)})` : undefined,
+            }, []),
+            textNode(`${owner}/${name}`),
+          ]),
+          element("span", { className: ["cg-arrow"] }, [textNode("↗")]),
+        ]),
+        element("div", { className: ["cg-description"] }, [textNode(description)]),
+        element("div", { className: ["cg-stats"] }, [
+          element("span", { className: ["cg-stars"] }, [textNode(`★ ${compactNumber(staticData.stars)}`)]),
+          element("span", { className: ["cg-forks"] }, [textNode(`⑂ ${compactNumber(staticData.forks)}`)]),
+          element("span", { className: ["cg-language"] }, [textNode(String(staticData.language || ""))]),
+          element("span", { className: ["cg-license"] }, [textNode(String(staticData.license || ""))]),
+        ]),
+      ],
+    );
+  }
+
   const script = `(function(){var repo=${JSON.stringify(repo)};var id=${JSON.stringify(uid)};var labels=${JSON.stringify({ loading: labels.githubLoading, failure: labels.githubFailure, noDescription: labels.githubNoDescription })};fetch("https://api.github.com/repos/"+repo,{referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(d){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");root.classList.remove("cg-failed");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=(d.description||labels.noDescription).replace(/:[a-zA-Z0-9_]+:/g,"");var av=root.querySelector(".cg-avatar");if(av&&d.owner&&d.owner.avatar_url)av.style.backgroundImage="url("+d.owner.avatar_url+")";var fmt=function(n){return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Number(n||0))};var stars=root.querySelector(".cg-stars");if(stars)stars.textContent="★ "+fmt(d.stargazers_count);var forks=root.querySelector(".cg-forks");if(forks)forks.textContent="⑂ "+fmt(d.forks);var lang=root.querySelector(".cg-language");if(lang)lang.textContent=d.language||"";var lic=root.querySelector(".cg-license");if(lic)lic.textContent=(d.license&&d.license.spdx_id)||"";}).catch(function(){var root=document.getElementById(id);if(!root)return;root.classList.remove("cg-loading");root.classList.add("cg-failed");var desc=root.querySelector(".cg-description");if(desc)desc.textContent=labels.failure;var stats=root.querySelector(".cg-stats");if(stats)stats.style.display="none"})})();`;
 
   return element(
@@ -230,6 +303,7 @@ function githubCardNode(repoInput: string, labels: MarkdownLabels = DEFAULT_LABE
       target: "_blank",
       rel: "noopener noreferrer",
       "data-repo": repo,
+      "data-github-source": "runtime",
     },
     [
       element("div", { className: ["cg-titlebar"] }, [
@@ -597,7 +671,7 @@ function demoteMarkdownH1(node: AnyNode): void {
   }
 }
 
-export function colophonRemarkPlugin(options: { videoTitle?: string } = {}) {
+export function colophonRemarkPlugin(options: Partial<MarkdownLabels> = {}) {
   const labels = markdownLabels(options);
   return (tree: AnyNode): void => {
     transformRemarkTree(tree, labels);
@@ -609,7 +683,7 @@ export function colophonRemarkPlugin(options: { videoTitle?: string } = {}) {
 /* Satteri plugin definitions (Astro 7 / Cactus)                       */
 /* ------------------------------------------------------------------ */
 
-export function satteriColophonMdastPlugins(options: { videoTitle?: string } = {}): Array<{ name: string; [key: string]: unknown }> {
+export function satteriColophonMdastPlugins(options: Partial<MarkdownLabels> = {}): Array<{ name: string; [key: string]: unknown }> {
   const labels = markdownLabels(options);
   return [
     {

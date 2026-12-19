@@ -1,4 +1,5 @@
 ---
+import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
@@ -8,11 +9,20 @@ import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import { isNoteNavActive } from "../_colophon/notes";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
-import Search from "./Search.svelte";
+import SearchBox from "../_colophon/Search.astro";
+import { localizeEntries } from "../_colophon/localized-content";
+import { buildSearchRecords } from "../_colophon/search";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
+const searchBase = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const searchPosts = localizeEntries(await getCollection("posts"), siteConfig.lang).filter((post) => !post.data.draft);
+const searchProjects = localizeEntries(await getCollection("projects"), siteConfig.lang);
+const searchRecords = [
+  ...buildSearchRecords(searchPosts, "post", searchBase),
+  ...buildSearchRecords(searchProjects, "project", searchBase),
+];
 
 let links: NavBarLink[] = navBarConfig.links.map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
@@ -61,8 +71,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
             })}
         </div>
         <div class="flex">
-            <!--<SearchPanel client:load>-->
-            <Search client:load></Search>
+            <SearchBox records={searchRecords} lang={String(siteConfig.lang)} />
             {!siteConfig.themeColor.fixed && (
                     <button type="button" aria-label={i18n(I18nKey.displaySettings)} aria-controls="display-setting" aria-expanded="false" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]" aria-hidden="true"></Icon>
@@ -141,3 +150,10 @@ if (document.readyState === 'loading') {
     loadPagefind();
 }
 </script>}
+
+<style is:global>
+  #navbar .colophon-search { width: min(11.5rem, 24vw); margin-right: 0.35rem; }
+  @media (max-width: 767px) {
+    #navbar .colophon-search { width: 7.5rem; }
+  }
+</style>

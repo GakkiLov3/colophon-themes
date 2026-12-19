@@ -1,0 +1,19 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { createI18n } from "../_colophon/i18n";
+import { siteBuildLang } from "../site";
+
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<MainGridLayout title="404">
+  <div class="card-base px-6 md:px-9 py-12 mx-auto w-full max-w-2xl text-center">
+    <h1 class="text-5xl font-bold mb-3">404</h1>
+    <p class="opacity-75 mb-6">{siteBuildLang.startsWith("zh") ? "这个页面不存在，可能已经被移动或删除。" : "This page does not exist — it may have moved or been deleted."}</p>
+    <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-(--primary) text-white font-medium transition hover:opacity-90" href={base}>
+      ← {t("home")}
+    </a>
+  </div>
+</MainGridLayout>

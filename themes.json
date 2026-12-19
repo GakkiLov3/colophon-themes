@@ -26,6 +26,15 @@
       "dir": "themes/cactus",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png",
       "descriptionEn": "Minimal single column for text-first blogs."
+    },
+    {
+      "id": "firefly",
+      "name": "Firefly",
+      "description": "功能旗舰：侧栏卡片、项目筛选、字数统计与更丰富的阅读设置。",
+      "demo": "https://gakkilov3.github.io/colophon-firefly/",
+      "dir": "themes/firefly",
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/firefly.png",
+      "descriptionEn": "Feature flagship: sidebar cards, project filters, word counts and richer reading settings."
     }
   ]
 }

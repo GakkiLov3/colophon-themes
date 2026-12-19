@@ -35,6 +35,19 @@ const fixtureProjectTitleKo = "콜로폰 체크 프로젝트 현재 KO";
 const fixtureFallbackPostMark = "中文主语言回退正文";
 const fixtureFallbackProjectMark = "中文作品回退正文";
 const fixtureAboutEn = "COLOPHON_CHECK_ABOUT_EN";
+const fixtureGithubDescription = "COLOPHON_CHECK_GITHUB_CARD_DESC";
+const fixtureGithubRepo = "GakkiLov3/colophon";
+const fixtureGithubFallbackRepo = "GakkiLov3/colophon-offline-fallback";
+const fixtureGithubCards = {
+  [fixtureGithubRepo.toLowerCase()]: {
+    description: fixtureGithubDescription,
+    stars: 1234,
+    forks: 56,
+    language: "TypeScript",
+    license: "MIT",
+    avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+  },
+};
 const fixtureBannerImage = "zz-colophon-banner.png";
 const fixtureShareImage = "zz-colophon-share.png";
 const fixturePngBase64 =
@@ -119,6 +132,7 @@ ${fixturePhrase}_ADMONITION
 ${fixturePhrase}_GITHUB_ALERT
 
 ::github{repo="GakkiLov3/colophon"}
+::github{repo="GakkiLov3/colophon-offline-fallback"}
 ::video{src="https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
 :::note[${fixturePhrase}_TITLE]
 ${fixturePhrase}_ADJACENT_ADMONITION
@@ -406,6 +420,27 @@ function extractDataCount(html, key) {
   return match ? stripTags(match[2]) : null;
 }
 
+function extractSearchPayload(html) {
+  const match = html.match(/<script\b[^>]*\bdata-colophon-search-index\b[^>]*>([\s\S]*?)<\/script>/i);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[1]);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function findShareRoot(html) {
+  return html.match(/<[^>]*\bdata-colophon-share\b[^>]*>/i)?.[0] ?? "";
+}
+
+function findGithubCard(html, repo) {
+  const escaped = repo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = html.match(new RegExp(`<a\\b[^>]*\\bdata-repo="${escaped}"[^>]*>[\\s\\S]*?<\\/a>`, "i"));
+  return match?.[0] ?? "";
+}
+
 function anchorAttrs(html, mode = "all") {
   const out = [];
   for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
@@ -618,6 +653,9 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, provided.has("katex"), "capabilities.provides 缺少 katex（KaTeX 为基础能力）");
   warnOrFail(theme, provided.has("notes"), "capabilities.provides 缺少 notes（0.4 起小笺是所有主题的地板能力）");
   warnOrFail(theme, provided.has("projects.detail"), "capabilities.provides 缺少 projects.detail（作品详情页与 Markdown 正文是所有主题的地板能力）");
+  for (const cap of ["search", "share", "github.cards"]) {
+    warnOrFail(theme, provided.has(cap), `capabilities.provides 缺少 ${cap}（0.6.1 共享主题地板能力）`);
+  }
   const notesSourceFiles = relList(path.join(themeDir, "src/pages"));
   warnOrFail(
     theme,
@@ -738,7 +776,11 @@ function runBuild(theme, themeDir, manifest, env) {
     cwd: themeDir,
     shell: true,
     encoding: "utf8",
-    env: { ...process.env, ...env },
+    env: {
+      ...process.env,
+      COLOPHON_GITHUB_CARDS: JSON.stringify(fixtureGithubCards),
+      ...env,
+    },
     maxBuffer: 64 * 1024 * 1024,
   });
   if (result.status !== 0) {
@@ -1045,6 +1087,38 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   const defaultLang = manifest.languages[0] || "zh_CN";
   const topics = ["", ...manifest.languages.filter((l) => l !== defaultLang).map((l) => `${l}/`)];
   const countHref = (html, href) => html.split(`href="${href}"`).length - 1;
+  const assertShare = (html, label, expectedUrl) => {
+    const rootTags = html.match(/<[^>]*\bdata-colophon-share\b[^>]*>/gi) || [];
+    warnOrFail(theme, rootTags.length === 1, `${label}: 应恰好有一个 data-colophon-share 分享组件，实际 ${rootTags.length}`);
+    const root = rootTags[0] || "";
+    warnOrFail(
+      theme,
+      root.includes(`data-share-url="${expectedUrl}"`),
+      `${label}: 分享组件 data-share-url 应为当前语言 canonical URL ${expectedUrl}，实际 ${root || "(缺失)"}`,
+    );
+    for (const needle of [
+      "data-share-toggle",
+      "data-share-panel",
+      "data-share-url-input",
+      "data-share-copy",
+      "data-share-qr",
+      "data-share-config",
+    ]) {
+      warnOrFail(theme, html.includes(needle), `${label}: 分享组件缺少 ${needle}`);
+    }
+    warnOrFail(theme, html.includes(`value="${expectedUrl}"`), `${label}: 分享链接输入框缺少当前语言 URL ${expectedUrl}`);
+    const configMatch = html.match(/<script\b[^>]*\bdata-share-config\b[^>]*>([\s\S]*?)<\/script>/i);
+    let configOk = false;
+    if (configMatch) {
+      try {
+        const parsed = JSON.parse(configMatch[1]);
+        configOk = parsed?.url === expectedUrl && typeof parsed?.labels?.copyLink === "string" && parsed.labels.copyLink.length > 0;
+      } catch {
+        configOk = false;
+      }
+    }
+    warnOrFail(theme, configOk, `${label}: 分享组件内嵌配置缺失、URL 不正确或文案未本地化`);
+  };
   const rootBasePath = basePath === "/" ? "/" : `${basePath.replace(/\/+$/, "")}/`;
   const checkInternalTarget = (label, kind, href) => {
     if (!href) {
@@ -1137,6 +1211,94 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     }
     const indexHtml = fs.readFileSync(path.join(outDir, prefix + "index.html"), "utf8");
     const archivePageHtml = fs.readFileSync(path.join(outDir, prefix + "archive/index.html"), "utf8");
+    const expectedBaseForLang = `${rootBasePath}${prefix}`;
+    const hasInlineSearch = /\bdata-colophon-search\b/.test(indexHtml);
+    const searchPageRel = `${prefix}search/index.html`;
+    if (!hasInlineSearch) {
+      warnOrFail(
+        theme,
+        fs.existsSync(path.join(outDir, searchPageRel)),
+        `[${lang}] 首页没有内嵌 data-colophon-search，且缺少 ${searchPageRel} 搜索页`,
+      );
+      warnOrFail(
+        theme,
+        hasAnchor(indexHtml, `${expectedBaseForLang}search/`),
+        `[${lang}] 首页没有搜索表单，也没有指向 ${expectedBaseForLang}search/ 的搜索入口`,
+      );
+    }
+    const searchHostHtml = hasInlineSearch
+      ? indexHtml
+      : fs.existsSync(path.join(outDir, searchPageRel))
+        ? fs.readFileSync(path.join(outDir, searchPageRel), "utf8")
+        : "";
+    if (searchHostHtml) {
+      warnOrFail(theme, /\bdata-colophon-search\b/.test(searchHostHtml), `[${lang}] 搜索入口缺少 data-colophon-search 共享搜索组件`);
+      for (const needle of ["data-colophon-search-input", "data-colophon-search-results", "data-colophon-search-status", "data-colophon-search-clear", "data-colophon-search-index"]) {
+        warnOrFail(theme, searchHostHtml.includes(needle), `[${lang}] 共享搜索组件缺少 ${needle}`);
+      }
+      const searchPayload = extractSearchPayload(searchHostHtml);
+      warnOrFail(
+        theme,
+        !!searchPayload && Array.isArray(searchPayload.records) && searchPayload.labels && typeof searchPayload.labels.placeholder === "string",
+        `[${lang}] 内嵌搜索索引数据缺失或无法解析`,
+      );
+      if (searchPayload && Array.isArray(searchPayload.records)) {
+        const records = searchPayload.records;
+        const expectedUrlBase = `https://example.github.io${expectedBaseForLang}`;
+        const expectedPostUrl = `${expectedBaseForLang}posts/${fixtureName}/`;
+        const expectedProjectUrl = `${expectedBaseForLang}projects/${fixtureProjectName}/`;
+        const postRecord = records.find((r) => r?.url === expectedPostUrl);
+        const projectRecord = records.find((r) => r?.url === expectedProjectUrl);
+        const expectedPostTitle = lang === "en" ? fixtureTitleEn : lang === "ko" ? fixtureTitleKo : "Colophon Check Fixture";
+        const expectedProjectTitle = lang === "en" ? fixtureProjectTitleEn : lang === "ko" ? fixtureProjectTitleKo : fixtureProjectTitle;
+        const expectedPostBody = lang === "en" ? `${fixturePhrase}_EN_BODY` : lang === "ko" ? `${fixturePhrase}_KO_BODY` : `${fixturePhrase}_ADMONITION`;
+        const expectedProjectBody = lang === "en" ? `${fixturePhrase}_EN_PROJECT_BODY` : lang === "ko" ? `${fixturePhrase}_KO_PROJECT_BODY` : `${fixturePhrase}_PROJECT_BODY`;
+        warnOrFail(
+          theme,
+          !!postRecord && postRecord.kind === "post" && postRecord.title === expectedPostTitle && String(postRecord.body || "").includes(expectedPostBody),
+          `[${lang}] 搜索索引缺少本地化文章记录或 URL / 标题 / 正文不符：期望 ${expectedPostTitle} @ ${expectedPostUrl}`,
+        );
+        warnOrFail(
+          theme,
+          !!projectRecord && projectRecord.kind === "project" && projectRecord.title === expectedProjectTitle && String(projectRecord.body || "").includes(expectedProjectBody),
+          `[${lang}] 搜索索引缺少本地化作品记录或 URL / 标题 / 正文不符：期望 ${expectedProjectTitle} @ ${expectedProjectUrl}`,
+        );
+        const fallbackPost = records.find((r) => r?.url === `${expectedBaseForLang}posts/${fixtureNameB}/`);
+        const fallbackProject = records.find((r) => r?.url === `${expectedBaseForLang}projects/${fixtureProjectNameB}/`);
+        warnOrFail(theme, fallbackPost?.title === fixtureTitleB, `[${lang}] 无译文文章应在搜索索引中回退主语言标题`);
+        warnOrFail(theme, fallbackProject?.title === fixtureProjectTitleB, `[${lang}] 无译文作品应在搜索索引中回退主语言标题`);
+        warnOrFail(
+          theme,
+          records.every((r) => r && (r.kind === "post" || r.kind === "project") && typeof r.url === "string" && !r.url.includes("/notes/")),
+          `[${lang}] 搜索索引只能包含文章与作品，不得包含 /notes/`,
+        );
+        warnOrFail(
+          theme,
+          records.every((r) => !JSON.stringify(r).includes(fixtureNotePhrase)),
+          `[${lang}] 搜索索引不得收录小笺正文`,
+        );
+        const urls = records.map((r) => r?.url);
+        warnOrFail(theme, new Set(urls).size === urls.length, `[${lang}] 搜索索引存在重复条目或译文重复收录`);
+        warnOrFail(theme, records.filter((r) => r?.url === expectedPostUrl).length === 1, `[${lang}] 搜索索引应恰好收录一条主语言文章 fixture`);
+        warnOrFail(theme, records.filter((r) => r?.url === expectedProjectUrl).length === 1, `[${lang}] 搜索索引应恰好收录一条主语言作品 fixture`);
+        warnOrFail(
+          theme,
+          typeof searchPayload.labels.placeholder === "string" &&
+            searchPayload.labels.placeholder.length > 0 &&
+            searchPayload.labels.placeholder !== "searchPlaceholder" &&
+            typeof searchPayload.labels.noResults === "string" &&
+            searchPayload.labels.noResults.length > 0,
+          `[${lang}] 搜索组件文案未正确本地化`,
+        );
+        void expectedUrlBase;
+      }
+    }
+    const postDetailHtmlForShare = fs.readFileSync(path.join(outDir, `${prefix}posts/${fixtureName}/index.html`), "utf8");
+    assertShare(
+      postDetailHtmlForShare,
+      `[${lang}] 文章详情`,
+      `https://example.github.io${expectedBaseForLang}posts/${fixtureName}/`,
+    );
     checkSwitcher(theme, indexHtml, `[${lang}] ${prefix}index.html`, {
       languages: manifest.languages,
       defaultLang,
@@ -1184,6 +1346,26 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   ]) {
     warnOrFail(theme, fixtureHtml.includes(needle), `通用 Markdown 渲染缺失：${needle}`);
   }
+  const prefetchedCard = findGithubCard(fixtureHtml, fixtureGithubRepo);
+  warnOrFail(
+    theme,
+    !!prefetchedCard &&
+      /\bdata-github-source="build"/.test(prefetchedCard) &&
+      prefetchedCard.includes(fixtureGithubDescription) &&
+      !/\bcg-loading\b/.test(prefetchedCard) &&
+      !prefetchedCard.includes("api.github.com"),
+    "GitHub 卡片 best-effort 构建增强：已缓存仓库应直接输出静态描述 / 数据，不能停留在加载态或再次运行时请求",
+  );
+  const fallbackCard = findGithubCard(fixtureHtml, fixtureGithubFallbackRepo);
+  warnOrFail(
+    theme,
+    !!fallbackCard &&
+      /\bdata-github-source="runtime"/.test(fallbackCard) &&
+      /\bcg-loading\b/.test(fallbackCard) &&
+      fallbackCard.includes("api.github.com") &&
+      fallbackCard.includes("正在加载仓库…"),
+    "GitHub 卡片 best-effort 降级：未缓存仓库应保留原有加载卡片与运行时回退，且本地化加载文案",
+  );
   warnOrFail(theme, !fixtureHtml.includes(":::note"), "带标题且紧跟在 ::video 后的 Admonition 指令未被转换");
   warnOrFail(
     theme,
@@ -1230,6 +1412,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   }
   for (const needle of [".colophon-code-copy", ".colophon-code-copy-host"]) {
     warnOrFail(theme, cssBlob.includes(needle), `共享复制按钮样式缺失：${needle}`);
+  }
+  const inlineStyleBlob = walkHtml(outDir)
+    .flatMap((rel) => [...fs.readFileSync(path.join(outDir, rel), "utf8").matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]))
+    .join("\n");
+  const sharedStyleBlob = `${cssBlob}\n${inlineStyleBlob}`;
+  for (const needle of [".colophon-search-panel", ".colophon-share-panel", ".colophon-share-qr"]) {
+    warnOrFail(theme, sharedStyleBlob.includes(needle), `0.6.1 共享地板组件样式缺失：${needle}`);
   }
 
   // themeColor must visibly drive a primary style, not just accent-color or text selection.
@@ -1575,9 +1764,10 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
 
   // /projects/ stays ordered by `order` ascending.
   const projectsPageHtml = fs.readFileSync(path.join(outDir, "projects/index.html"), "utf8");
-  const idxSample = projectsPageHtml.indexOf(projectTitle);
-  const idxFinished = projectsPageHtml.indexOf(fixtureProjectTitleB);
-  const idxPresent = projectsPageHtml.indexOf(fixtureProjectTitle);
+  const projectsPageVisible = projectsPageHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const idxSample = projectsPageVisible.indexOf(projectTitle);
+  const idxFinished = projectsPageVisible.indexOf(fixtureProjectTitleB);
+  const idxPresent = projectsPageVisible.indexOf(fixtureProjectTitle);
   warnOrFail(
     theme,
     idxSample >= 0 && idxFinished >= 0 && idxPresent >= 0,
@@ -1590,7 +1780,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   );
   warnOrFail(
     theme,
-    !/<(?:a|button)\b[^>]*>[^<]*(?:阅读全文|了解更多|Read more)[^<]*<\/(?:a|button)>/i.test(projectsPageHtml),
+    !/<(?:a|button)\b[^>]*>[^<]*(?:阅读全文|了解更多|Read more)[^<]*<\/(?:a|button)>/i.test(projectsPageVisible),
     "/projects/ 作品卡片不应再出现「阅读全文 / 了解更多 / Read more」CTA",
   );
 
@@ -1607,6 +1797,11 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     const detailHtml = fs.readFileSync(
       path.join(outDir, `${prefix}projects/${fixtureProjectName}/index.html`),
       "utf8",
+    );
+    assertShare(
+      detailHtml,
+      `[${lang}] 作品详情`,
+      `https://example.github.io${expectedBase}projects/${fixtureProjectName}/`,
     );
     const projectBodyNeedles = lang === "en"
       ? [

@@ -12,6 +12,8 @@ import { toHtmlLang } from "../_colophon/head";
 import { siteRootBase } from "../_colophon/multilingual";
 import katexHref from "katex/dist/katex.css?url";
 import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
+import SearchBox from "../_colophon/Search.astro";
+import { buildSearchRecords } from "../_colophon/search";
 import { t } from "../i18n";
 import {
   menuLinks,
@@ -45,12 +47,18 @@ interface Props {
 }
 
 const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
 const contentCounts = {
-  posts: localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft).length,
-  projects: localizeEntries(await getCollection("projects"), siteBuildLang).length,
+  posts: localizedPosts.length,
+  projects: localizedProjects.length,
   notes: normalizeNotes(await getCollection("notes")).length,
 };
-const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const searchRecords = [
+  ...buildSearchRecords(localizedPosts, "post", base),
+  ...buildSearchRecords(localizedProjects, "project", base),
+];
 const currentPath = Astro.url.pathname;
 const navHref = (path: string) => {
   const clean = path.trim();
@@ -130,6 +138,7 @@ const labels: Record<string, string> = {
         {siteIdentity.logo && <img src={siteIdentity.logo} alt="" width="28" height="28" />}
         <span>{siteTitle}</span>
       </a>
+      <SearchBox records={searchRecords} lang={siteBuildLang} />
       <nav aria-label={t("mainNav")}>
         {menuLinks.map((link) => {
           const href = navHref(link.path);

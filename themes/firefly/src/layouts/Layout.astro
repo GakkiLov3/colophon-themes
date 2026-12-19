@@ -1,0 +1,188 @@
+---
+import Head from "../_colophon/Head.astro";
+import CodeCopy from "../_colophon/CodeCopy.astro";
+import Analytics from "../_colophon/analytics.astro";
+import ColophonCredit from "../_colophon/ColophonCredit.astro";
+import { toHtmlLang } from "../_colophon/head";
+import { createI18n } from "../_colophon/i18n";
+import katexHref from "katex/dist/katex.css?url";
+import {
+  profileData,
+  siteAnalytics,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteDescription,
+  siteIdentity,
+  siteKatex,
+  siteLanguages,
+  siteRobots,
+  siteRss,
+  siteShareImage,
+  siteThemeHue,
+  siteTitle,
+  siteVerification,
+} from "../site";
+import { siteConfig } from "@/config/siteConfig";
+import { backgroundWallpaper } from "@/config/backgroundWallpaper";
+import { BANNER_HEIGHT, BANNER_HEIGHT_HOME, BANNER_HEIGHT_NON_HOME, BANNER_HEIGHT_NON_HOME_MIN, PAGE_WIDTH } from "@/constants/constants";
+import { isHomePage } from "@/utils/layout-utils";
+import "@/styles/main.css";
+import "@/styles/immersive-reading.css";
+import "@/styles/variables.styl";
+import "../_colophon/markdown.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: string;
+  setOGTypeArticle?: boolean;
+  postSlug?: string;
+  postCoverImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
+  hasWallpaper?: boolean;
+  publishedDate?: Date | string;
+  updatedDate?: Date | string;
+  tags?: string[];
+  prevUrl?: string;
+  nextUrl?: string;
+  noLanguageRedirect?: boolean;
+}
+
+const {
+  title,
+  description,
+  lang = siteBuildLang,
+  setOGTypeArticle = false,
+  postCoverImage,
+  hasWallpaper = false,
+  publishedDate,
+  updatedDate,
+  tags,
+  prevUrl,
+  nextUrl,
+  noLanguageRedirect = false,
+} = Astro.props;
+
+const pageTitle = title ? (title === siteTitle ? title : `${title} | ${siteTitle}`) : siteTitle;
+const i18n = createI18n({ lang: siteBuildLang });
+const is404 = /\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
+const home = isHomePage(Astro.url.pathname);
+const wallpaperMode = backgroundWallpaper.mode;
+const fullscreenLayout = backgroundWallpaper.fullscreen?.layout ?? "classic";
+---
+
+<!doctype html>
+<html
+  lang={toHtmlLang(siteBuildLang)}
+  data-colophon-build-lang={siteBuildLang}
+  data-theme="light"
+  class="bg-(--page-bg) text-[14px] md:text-[16px]"
+  data-wallpaper-mode={wallpaperMode}
+  data-fullscreen-layout={fullscreenLayout}
+  data-has-wallpaper={hasWallpaper ? "" : undefined}
+  data-tag-style={siteConfig.tagStyle ?? "pill"}
+  data-category-style={siteConfig.categoryStyle ?? "rectangle"}
+  style={`--theme-hue: ${siteThemeHue}; --hue: ${siteThemeHue};`}
+>
+  <head>
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme") || "system";
+          var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          var hue = localStorage.getItem("hue");
+          if (hue && /^\d+(?:\.\d+)?$/.test(hue)) {
+            document.documentElement.style.setProperty("--hue", hue);
+            document.documentElement.style.setProperty("--theme-hue", hue);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    {siteKatex && <link rel="stylesheet" href={katexHref} />}
+    <Head
+      title={pageTitle}
+      headline={title || siteTitle}
+      description={description || siteDescription}
+      lang={siteBuildLang}
+      siteName={siteTitle}
+      siteDescription={siteDescription}
+      authorName={profileData.name || siteTitle}
+      shareImage={postCoverImage}
+      siteShareImage={siteShareImage}
+      defaultShareImage="/og-default.png"
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      isArticle={setOGTypeArticle}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      tags={tags}
+      robots={siteRobots}
+      rss={siteRss}
+      verification={siteVerification}
+      themeColorLight="#f5f2ea"
+      themeColorDark="#121416"
+      languages={siteLanguages}
+      defaultLanguage={siteDefaultLanguage}
+      noLanguageRedirect={noLanguageRedirect || is404}
+    >
+      {siteIdentity.favicon ? (
+        <link rel="icon" href={siteIdentity.favicon} />
+      ) : (
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      )}
+    </Head>
+    <style
+      define:vars={{
+        configHue: siteThemeHue,
+        "page-width": `${siteConfig.pageWidth ?? PAGE_WIDTH}rem`,
+        "banner-height-home": `${BANNER_HEIGHT_HOME}vh`,
+        "banner-height-non-home": `max(${BANNER_HEIGHT_NON_HOME}vh, ${BANNER_HEIGHT_NON_HOME_MIN}px)`,
+        "banner-height": `${BANNER_HEIGHT}vh`,
+      }}
+    ></style>
+    <slot name="head" />
+  </head>
+  <body class:list={["min-h-screen", { "is-home": home }]}>
+    <a class="skip-link" href="#main-content">{i18n.t("skipToContent")}</a>
+    <div id="progress-bar"></div>
+    <div class="transition-main">
+      <slot />
+    </div>
+    <CodeCopy copyLabel={i18n.t("copyCode")} copiedLabel={i18n.t("copied")} />
+    <Analytics
+      id={siteAnalytics.id}
+      showOnSite={siteAnalytics.showOnSite}
+      variant="both"
+      path={Astro.url.pathname}
+      suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"}
+    />
+    <script is:inline>
+      (function () {
+        var toggles = document.querySelectorAll("[data-theme-toggle], #template-theme-toggle");
+        function apply(dark) {
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          toggles.forEach(function (btn) { btn.setAttribute("aria-pressed", String(dark)); });
+        }
+        apply(document.documentElement.classList.contains("dark"));
+        toggles.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var dark = !document.documentElement.classList.contains("dark");
+            apply(dark);
+            try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+          });
+        });
+      })();
+    </script>
+    <script>
+      import { initLayout } from "@/utils/layout-init";
+      initLayout();
+    </script>
+  </body>
+</html>

@@ -8,6 +8,7 @@ import PageLayout from "@/layouts/Base.astro";
 import { siteBuildLang, siteDefaultLanguage } from "@/site.config";
 import { formatProjectPeriod } from "../../_colophon/i18n";
 import { t } from "../../i18n";
+import Share from "@/_colophon/Share.astro";
 
 export async function getStaticPaths() {
 	const projects = localizeEntries(await getCollection("projects"), siteBuildLang);
@@ -32,6 +33,7 @@ const coverSize =
 const safeLink =
 	project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
 const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const meta = {
 	title: project.data.title,
 	description: project.data.description,
@@ -84,6 +86,9 @@ const meta = {
 			class="prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-muted prose-headings:hover:before:text-accent mt-8 sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none"
 		>
 			<Content />
+		</div>
+		<div class="mt-8">
+			<Share url={shareUrl} lang={siteBuildLang} />
 		</div>
 	</article>
 

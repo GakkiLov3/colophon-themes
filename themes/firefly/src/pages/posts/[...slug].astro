@@ -1,0 +1,97 @@
+---
+import { render } from "astro:content";
+import { Icon } from "astro-icon/components";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import Share from "../../_colophon/Share.astro";
+import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { contentLangAttr } from "../../_colophon/localized-content";
+import { createI18n } from "../../_colophon/i18n";
+import { getSortedPosts, type PostForList } from "@/utils/content-utils";
+import { getPostUrlBySlug, getTagUrl, removeFileExtension, url } from "@/utils/url-utils";
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+  return posts.map((entry) => ({
+    params: { slug: removeFileExtension(entry.id) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const data = entry.data;
+const slug = removeFileExtension(entry.id);
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const cover = data.cover || "";
+const coverAbs = cover ? new URL(url(cover), Astro.site ?? Astro.url).href : undefined;
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const words = Number(remarkPluginFrontmatter?.words ?? 0);
+const minutes = Number(remarkPluginFrontmatter?.minutes ?? 0);
+const dateText = new Intl.DateTimeFormat(siteBuildLang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US", {
+  year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+}).format(new Date(data.published));
+const prev = data.prevSlug ? { slug: data.prevSlug, title: data.prevTitle } : null;
+const next = data.nextSlug ? { slug: data.nextSlug, title: data.nextTitle } : null;
+---
+
+<MainGridLayout
+  title={data.title}
+  description={data.description || data.title}
+  lang={siteBuildLang}
+  setOGTypeArticle={true}
+  postSlug={slug}
+  postCoverImage={coverAbs}
+  publishedDate={data.published}
+  updatedDate={data.updated}
+  tags={data.tags}
+  headings={headings}
+  bannerPostMeta={{ title: data.title, description: data.description, published: data.published, updated: data.updated, words, minutes }}
+>
+  <article class="card-base px-6 md:px-9 py-7 mx-auto w-full max-w-4xl" lang={contentLangAttr(data.lang, siteDefaultLanguage)}>
+    <header class="mb-6">
+      <h1 class="text-3xl md:text-[2.25rem] font-bold leading-tight mb-3">{data.title}</h1>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm opacity-70">
+        <time datetime={new Date(data.published).toISOString()}>{dateText}</time>
+        {Number.isFinite(words) && words > 0 && (
+          <span data-reading-words={String(words)} data-reading-minutes={String(minutes)}>
+            {siteBuildLang.startsWith("zh") ? `${words} 字 · 约 ${minutes} 分钟` : `${words} words · ${minutes} min read`}
+          </span>
+        )}
+        {data.tags.length > 0 && (
+          <span class="flex flex-wrap gap-2">
+            {data.tags.map((tag) => (
+              <a class="tag-pill transition hover:opacity-80" href={getTagUrl(tag)}>#{tag}</a>
+            ))}
+          </span>
+        )}
+      </div>
+      {data.description && <p class="mt-4 text-base opacity-75 leading-relaxed">{data.description}</p>}
+    </header>
+    {cover && (
+      <div class="mb-6 overflow-hidden rounded-2xl" id="post-cover">
+        <img src={cover} alt={data.title} loading="eager" decoding="async" class="w-full h-auto object-cover" />
+      </div>
+    )}
+    <div class="prose colophon-prose max-w-none">
+      <Content />
+    </div>
+    <div class="article-share mt-8 pt-6 border-t border-black/10 dark:border-white/15">
+      <Share url={shareUrl} lang={siteBuildLang} />
+    </div>
+    {(prev || next) && (
+      <nav class="mt-8 pt-6 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center justify-between gap-3 text-sm">
+        {prev ? (
+          <a class="inline-flex items-center gap-1 text-(--primary) hover:underline" href={getPostUrlBySlug(prev.slug)}>
+            <Icon name="material-symbols:arrow-back" /> {prev.title}
+          </a>
+        ) : <span />}
+        {next ? (
+          <a class="inline-flex items-center gap-1 text-(--primary) hover:underline" href={getPostUrlBySlug(next.slug)}>
+            {next.title} <Icon name="material-symbols:arrow-forward" />
+          </a>
+        ) : <span />}
+      </nav>
+    )}
+  </article>
+</MainGridLayout>

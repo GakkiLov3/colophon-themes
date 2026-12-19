@@ -1,10 +1,14 @@
 ---
-import Search from "@/components/Search.astro";
+import { getCollection } from "astro:content";
+import { getAllPosts } from "@/data/post";
+import { localizeEntries } from "@/_colophon/localized-content";
+import SearchBox from "@/_colophon/Search.astro";
+import { buildSearchRecords } from "@/_colophon/search";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 import { menuLinks } from "@/site.config";
 import { isNoteNavActive } from "../../_colophon/notes";
 import { t } from "../../i18n";
-import { siteConfig, siteIdentity } from "../../site.config";
+import { siteBuildLang, siteConfig, siteIdentity } from "../../site.config";
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
 const stripBase = (p: string) => {
@@ -14,6 +18,13 @@ const stripBase = (p: string) => {
 };
 const currentPath = stripBase(Astro.url.pathname);
 const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, "") || "/");
+const searchBase = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const searchPosts = await getAllPosts();
+const searchProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const searchRecords = [
+  ...buildSearchRecords(searchPosts, "post", searchBase),
+  ...buildSearchRecords(searchProjects, "project", searchBase),
+];
 ---
 
 <header
@@ -77,7 +88,7 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 			}
 		</nav>
 	</div>
-	<Search />
+	<div class="cactus-search"><SearchBox records={searchRecords} lang={siteBuildLang} /></div>
 	<ThemeToggle />
 	<mobile-button>
 		<button
@@ -168,3 +179,8 @@ const isCurrent = (target: string) => currentPath === (target.replace(/\/+$/, ""
 		customElements.define("mobile-button", MobileNavBtn);
 	}
 </script>
+
+<style is:global>
+  .cactus-search .colophon-search { width: min(10.5rem, 27vw); }
+  .cactus-search .colophon-search-field { height: 2.25rem; }
+</style>

@@ -1,10 +1,10 @@
-# Colophon 主题契约（0.5.5 地板）
+# Colophon 主题契约（0.6.1 地板）
 
 本文是主题作者的速查：必须满足什么、怎么自检。贡献流程与命令见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，英文见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ## 换主题只换外观
 
-**允许差异**：配色、字体、字号、间距、圆角、卡片形态、明暗细节、首页排布、搜索交互、阅读时间 / 目录 / 置顶 / 上下篇 / 作品列表卡片形态与详情页题图、标题排版 / 评论位、小笺热力图配色细节。
+**允许差异**：配色、字体、字号、间距、圆角、卡片形态、明暗细节、首页排布、搜索入口的位置、阅读时间 / 目录 / 置顶 / 上下篇 / 作品列表卡片形态与详情页题图、标题排版 / 小笺热力图配色细节。
 
 **不允许差异**：内容路径、必需路由、设置项行为、头部标签、语言覆盖、多语言外壳与切换、逐条文章 / 作品 / 关于页译文选择与回退、通用 Markdown 渲染结果、作品详情页与正文 Markdown 渲染、Colophon 页脚署名、小笺热力图 / 点击跳转 / 聚合 / 排序与标记契约。
 
@@ -70,15 +70,38 @@
 - 配色套用主题主色 / accent（Sphere 保持单色）；无标签 UI、无 `/notes/tag/`；小笺**不进** `/archive/`、`/rss.xml`、`/tags/`、站内搜索（Pagefind 容器需 `data-pagefind-ignore` 且不得带 `data-pagefind-body`）。
 - 矩阵 / 强度 / 排序 / 分组 / URL 唯一实现在 `_shared/notes.ts`，基础样式 `_shared/notes.css`；禁止主题各自复制一份逻辑。
 
+## 站内搜索、分享与 GitHub 卡片：0.6.1 新地板
+
+### 站内搜索（共享实现）
+
+- 所有主题统一使用 `_shared/search.ts` + `search-client.ts` + `Search.astro`（同步到 `src/_colophon/`），不再依赖 Pagefind；主题可以决定搜索入口位置（导航内联、图标链接到 `/search/` 等），但每种声明语言的每个页面都必须有可见、可访问的搜索入口，并指向或渲染 `[data-colophon-search]`。
+- 搜索索引由 `buildSearchRecords()` 生成并内嵌在 `script[data-colophon-search-index]`：**仅文章与作品**，按 `localizeEntries()` 选择当前语言译文并回退主语言；每条记录含 `kind/title/description/tags/body/url`，`url` 带 `BASE_URL` 与语言前缀；`stripMarkdown()` 去除 Markdown 语法但保留正文文字；单条正文最多 6000 字符；`safeSearchJson()` 转义 `<`、U+2028、U+2029。
+- 必须排除：小笺、草稿、译文独立记录（`<slug>.<locale>`）、以免归档/列表/搜索出现重复条目；`/notes/` 页面不得输出搜索索引或 main 搜索结果，且当主题保留 Pagefind 依赖时必须标记 `data-pagefind-ignore`。
+- 交互：输入即时筛选（标题 / 摘要 / 标签 / 正文，大小写不敏感），最多显示 12 条；清空按钮、Escape、点击外部关闭、`aria-expanded` 与结果状态 `aria-live`；无结果/加载/清除文案按构建语言本地化（zh_CN、en、zh_TW、ko、ja）。
+
+### 分享 / 二维码 / 复制链接（共享实现）
+
+- 文章详情与作品详情统一包含一个 `_shared/Share.astro`（`data-colophon-share`）；小笺没有单独页面，不要求分享组件；列表、归档、关于等页面不要求。
+- `data-share-url` 与内嵌 `script[data-share-config]` 的 `url` 必须是当前语言页面的绝对 canonical URL（`new URL(Astro.url.pathname, Astro.site ?? Astro.url).href`），子路径 `/demo/` 与非默认语言壳均应保持正确前缀。
+- 功能：复制链接（Clipboard API，失败回退 `textarea + execCommand`）并显示复制成功/失败状态；支持时显示原生 `navigator.share()`；本地生成二维码（vendored MIT `qrcode-generator@1.4.4`，动态加载 `_shared/qrcode.js`，输出可缩放 SVG），**禁止调用任何第三方二维码或图片服务**；面板支持 Escape / 点击外部关闭与焦点恢复。
+- 标记契约：`[data-colophon-share]`、`[data-share-toggle]`、`[data-share-panel]`、`[data-share-url-input]`、`[data-share-copy]`、`[data-share-qr]`、`[data-share-status]`；文案本地化。
+
+### GitHub 卡片构建期数据增强（best-effort 共享地板）
+
+- 共享构建脚本在 `build-multilingual.mjs` 调用 `prepareGithubCards()`（`_shared/github-cards.mjs`）：扫描 `src/content/**/*.{md,mdx,markdown}` 中的 `::github{repo="owner/name"}`，最多 50 个仓库，按仓库抓取描述、stars、forks、语言、许可证与头像并写入 `node_modules/.cache/colophon-github-cards.json`；单次超时默认 2000ms（`COLOPHON_GITHUB_CARDS_TIMEOUT_MS` 可调），使用匿名请求或可选 `GITHUB_TOKEN`（绝不要求用户配置 token）。
+- **构建永不阻塞**：抓取超时、限流、离线或解析失败时保留旧缓存，或用原卡片降级；构建结果通过环境变量 `COLOPHON_GITHUB_CARDS` 传入 `markdown.ts`（若外部已设置则尊重注入值，checker/确定性构建使用）。不得记录 token。
+- 渲染：有构建期数据时输出静态 `.colophon-github-card`（`data-github-source="build"`，无 `cg-loading`，不发起运行时 API 请求）；无数据时输出 `data-github-source="runtime"` + `cg-loading`，保留浏览器端 `https://api.github.com/repos/<repo>` 补全与本地化 loading/failure/no-description 文案作为渐进增强。
+- checker 用固定 `COLOPHON_GITHUB_CARDS` 数据验证静态分支（描述存在、无运行时请求、无 loading 文案）和未缓存仓库的运行时降级分支（`cg-loading` + 本地化文案 + 运行时 API 脚本）；不要求构建环境真实联网。
+
 ## `.site.json` 与设置
 
-必填：`id`（与 `themes.json` 一致）、`build`（`packageManager` / `node` / `command` / `output` / `rewriteBase`）、`content`（`posts` / `projects` / `profile` / `notes`）、`postFields`、`projectFields`、`languages`、`options`、`routes`（`{path,label,labelEn?}[]`，含 `/notes/`）、`capabilities`（`{catalog: 1, provides: string[]}`，含 `notes`、`katex`）。
+必填：`id`（与 `themes.json` 一致）、`build`（`packageManager` / `node` / `command` / `output` / `rewriteBase`）、`content`（`posts` / `projects` / `profile` / `notes`）、`postFields`、`projectFields`、`languages`、`options`、`routes`（`{path,label,labelEn?}[]`，含 `/notes/`）、`capabilities`（`{catalog: 1, provides: string[]}`，必含 `notes`、`katex`、`projects.detail`、`search`、`share`、`github.cards`）。
 
 - `packageManager: "pnpm"` 时 `package.json` 必须写 `"packageManager": "pnpm@<ver>"`；`astro.config.*` 必须读 `site: process.env.SITE_URL` 与 `base: process.env.BASE_PATH`。
 - `options[]`：`key`、`label`、`labelEn?`、`type`（`number` / `boolean` / `string` / `select` / `image`）、`default`、可选 `min/max/step/choices/group/hint/requires`。`type: "image"` 渲染为路径 + 上传 + 清除；`select` 用 `choices: [{value,label,labelEn?}]`；工作台只显示 `group` 为 `look/content/features` 且所需能力已提供的项（未声明不显示，不是置灰）。
 - 内置选项：`themeColorHue`（0–360）、`postsPerPage`、`features.rss`、`features.katex`、`banner.src` / `banner.position`（Fuwari）。站点级设置：`lang`、`shareImage`、`identity.{logo,favicon,footer}`、`menu[{label,href}]`、`features.robots`、`analytics.{id,showOnSite}`、`verification.{google,bing}`。
 - **能力必须对应可见效果**：不能只把变量接到 `accent-color` / `:focus-visible` / `::selection`。`themeColor` 仅当主色明显随 `themeColorHue` 变化时声明；黑白极简主题（Sphere）不得声明 `themeColorHue` / `themeColor`。checker 校验 `themeColor` 主题的构建 CSS 把色相变量用于可见主色；`projects.detail`、逐条多语言（含关于页）、作品卡片交互、纯归档与 Colophon 署名均为地板要求。
-- 天花板能力：`search`、`archive`、`tags`、`pagination`、`toc`、`readingTime`、`comments`、`jsonld`、`shareImage`、`themeColor`、`banner`；地板能力为 `notes`、`projects.detail`、`katex`（`features.katex` 默认 `true`、`requires: "katex"`）；`banner` 目前由 Fuwari 提供。
+- 天花板能力（可选额外能力，按主题实际可见效果登记）：`archive`、`tags`、`pagination`、`toc`、`readingTime`、`wordCount`、`jsonld`、`shareImage`、`themeColor`、`banner`、`musicPlayer`、`projects.filter`；地板能力为 `notes`、`projects.detail`、`katex`（`features.katex` 默认 `true`、`requires: "katex"`）、`search`、`share`、`github.cards`；`banner` 目前由 Fuwari / Firefly 提供。**明确不做**：评论、留言板、友链、动态 / 说说（并入小笺）、独立相册、赞助、追番 / 影视 / 书单追踪；新主题不得保留这些路由、依赖或外部请求。字数统计是可选额外能力，不进入地板或 checker 强制项。
 
 ## 头部、安全、多语言与图片
 
@@ -106,6 +129,9 @@
 | `localized-content.ts` | 逐条译文分组、按构建语言选择译文与回退、共享字段以主条目为准 |
 | `ColophonCredit.astro` | 每页页脚 `Powered by Colophon` 署名与链接 |
 | `katex.ts` | KaTeX / Fontsource 只打包 woff2 |
+| `search.ts` + `search-client.ts` + `Search.astro` | 统一站内搜索索引（文章 + 作品）、客户端筛选与无障碍交互、本地化文案 |
+| `share.ts` + `share-client.ts` + `Share.astro` + `qrcode.js` + `qrcode.d.ts` | 文章 / 作品详情分享：复制链接、原生分享、本地二维码（vendored qrcode-generator） |
+| `github-cards.mjs` + `markdown.ts` GitHub 卡片分支 | 构建期 best-effort 数据增强（缓存、超时、失败降级）+ 运行时回退 |
 
 ## 检查器与接入新主题
 
@@ -116,7 +142,7 @@ pnpm sync:kit:check
 pnpm check:theme all        # 或 fuwari / cactus / sphere / template
 ```
 
-`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致（含 `projects.detail`）；必需页面文件（含 `src/pages/projects/[...slug].astro`）；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入主语言 / 译文文章与作品 fixture、`about.en.md`、标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、作品列表到详情链接 / 详情正文渲染 / 正文图片无重复 base 且懒加载 / 外链与返回列表、每页 `Powered by Colophon` 署名与链接属性、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
+`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致（含 `projects.detail`、`search`、`share`、`github.cards`）；必需页面文件（含 `src/pages/projects/[...slug].astro`）；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入主语言 / 译文文章与作品 fixture、`about.en.md`、标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、作品列表到详情链接 / 详情正文渲染 / 正文图片无重复 base 且懒加载 / 外链与返回列表、每页 `Powered by Colophon` 署名与链接属性、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、每语言搜索入口 / 索引内容与回退 / 无译文重复或小笺泄漏 / 本地化标签、文章与作品详情 `data-colophon-share` / canonical URL / 复制与二维码标记和样式、GitHub 卡片静态构建分支与运行时降级分支、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
 
 新增主题步骤：
 

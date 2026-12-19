@@ -3,6 +3,7 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import { siteBuildLang, siteDefaultLanguage } from "../../site";
 import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
+import Share from "../../_colophon/Share.astro";
 import { formatDate, t } from "../../i18n";
 import { tagSlug } from "../../i18n";
 
@@ -18,6 +19,7 @@ interface Props {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const published = post.data.published.toISOString().slice(0, 10);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
 <Base
@@ -40,5 +42,6 @@ const published = post.data.published.toISOString().slice(0, 10);
     )}
     <Content />
   </article>
+  <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
   <p><a href="/posts/">← {t("backToPosts")}</a></p>
 </Base>

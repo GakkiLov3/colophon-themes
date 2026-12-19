@@ -106,17 +106,6 @@
 	],
 	"capabilities": {
 		"catalog": 1,
-		"provides": [
-			"archive",
-			"tags",
-			"search",
-			"pagination",
-			"readingTime",
-			"projects.detail",
-			"jsonld",
-			"shareImage",
-			"katex",
-			"notes"
-		]
+		"provides": ["archive", "tags", "search", "pagination", "readingTime", "projects.detail", "jsonld", "shareImage", "katex", "notes", "share", "github.cards"]
 	}
 }

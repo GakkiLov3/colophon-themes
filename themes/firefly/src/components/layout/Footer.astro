@@ -1,0 +1,70 @@
+---
+import { getCollection } from "astro:content";
+import ColophonCredit from "../../_colophon/ColophonCredit.astro";
+import LanguageSwitcher from "../../_colophon/LanguageSwitcher.astro";
+import SocialLinks from "../../_colophon/SocialLinks.astro";
+import { createI18n } from "../../_colophon/i18n";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { normalizeNotes, noteHref } from "../../_colophon/notes";
+import {
+  profileData,
+  siteBuildLang,
+  siteDefaultLanguage,
+  siteIdentity,
+  siteLanguages,
+  siteRss,
+  siteTitle,
+  siteDefaultLanguage as defaultLang,
+} from "../../site";
+
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const baseRaw = import.meta.env.BASE_URL || "/";
+const base = baseRaw.endsWith("/") ? baseRaw : `${baseRaw}/`;
+const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((p) => !p.data.draft);
+const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const notes = normalizeNotes(await getCollection("notes"));
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => {
+  const clean = href.replace(/\/+$/, "") || "/";
+  const cur = currentPath.replace(/\/+$/, "") || "/";
+  return cur === clean || (clean !== "/" && cur.startsWith(`${clean}/`));
+};
+const footerText = siteIdentity.footer || `© ${new Date().getFullYear()} ${siteTitle}`;
+---
+
+<footer class="site-footer pointer-events-auto pb-4 md:pb-6 colophon-footer">
+  <div class="transition border-t border-black/10 dark:border-white/15 mt-10 mb-5 border-dashed mx-10">
+  </div>
+  <div class="transition flex flex-col items-center justify-center gap-3 px-4 text-sm text-center">
+    <div>{footerText}</div>
+    <SocialLinks
+      profile={profileData}
+      class="colophon-social justify-center"
+      itemClass="colophon-social-item"
+      linkClass="colophon-social-link"
+    />
+    <nav data-content-card aria-label={t("content")} class="content-card colophon-content-card">
+      <span class="content-card-title">{t("content")}</span>
+      <a data-content-link="posts" href={base}>{t("posts")} <span data-count="posts">{localizedPosts.length}</span></a>
+      <a data-content-link="projects" href={`${base}projects/`}>{t("projects")} <span data-count="projects">{localizedProjects.length}</span></a>
+      <a data-content-link="notes" href={noteHref(base, "notes/")}>{t("notes")} <span data-count="notes">{notes.length}</span></a>
+    </nav>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <LanguageSwitcher
+        languages={siteLanguages}
+        current={siteBuildLang}
+        defaultLanguage={siteDefaultLanguage}
+        ariaLabel={t("switchLanguage")}
+        class="colophon-language-switcher"
+      />
+      {siteRss && (
+        <>
+          <a href={`${base}rss.xml`}>RSS</a>
+          <a href={new URL(`${base.replace(/\/+$/, "")}/sitemap-index.xml`, Astro.site ?? Astro.url).href}>{t("sitemap")}</a>
+        </>
+      )}
+    </div>
+    <ColophonCredit />
+  </div>
+</footer>

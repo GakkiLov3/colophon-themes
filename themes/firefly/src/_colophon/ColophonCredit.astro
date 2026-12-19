@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+}
+const className = Astro.props.class ?? "";
+---
+
+<span data-colophon-credit class:list={["colophon-credit", className]}>
+  Powered by <a href="https://colophonapp.pages.dev/" target="_blank" rel="noopener noreferrer">Colophon</a>
+</span>
+
+<style>
+  .colophon-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+  }
+</style>

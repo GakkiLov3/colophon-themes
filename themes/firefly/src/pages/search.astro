@@ -1,0 +1,50 @@
+---
+import { getCollection } from "astro:content";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import SearchBox from "../_colophon/Search.astro";
+import { buildSearchRecords } from "../_colophon/search";
+import { localizeEntries } from "../_colophon/localized-content";
+import { siteBuildLang } from "../site";
+import { createI18n } from "../_colophon/i18n";
+
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
+const projects = localizeEntries(await getCollection("projects"), siteBuildLang);
+const records = [
+  ...buildSearchRecords(posts, "post", base),
+  ...buildSearchRecords(projects, "project", base),
+];
+---
+
+<MainGridLayout title={t("search")}>
+  <div class="card-base px-6 md:px-9 py-7 mx-auto w-full max-w-4xl">
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <h1 class="text-3xl font-bold leading-tight">{t("search")}</h1>
+      <a class="text-sm text-(--primary) hover:underline" href={base}>← {t("home")}</a>
+    </div>
+    <div class="sphere-search-page">
+      <SearchBox records={records} lang={siteBuildLang} />
+    </div>
+  </div>
+</MainGridLayout>
+
+<style is:global>
+  .sphere-search-page .colophon-search {
+    display: block;
+    width: 100%;
+    font-size: 1rem;
+  }
+  .sphere-search-page .colophon-search-panel {
+    position: static;
+    width: 100%;
+    max-height: 60vh;
+    margin-top: 0.75rem;
+    box-shadow: none;
+  }
+  .sphere-search-page .colophon-search-field {
+    height: 2.75rem;
+    background: var(--card-bg, #fff);
+  }
+</style>

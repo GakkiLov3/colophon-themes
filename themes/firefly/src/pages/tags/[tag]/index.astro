@@ -1,0 +1,51 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { createI18n } from "../../../_colophon/i18n";
+import { siteBuildLang } from "../../../site";
+import { getSortedPosts } from "@/utils/content-utils";
+import { getPostUrlBySlug, getTagUrl, removeFileExtension, tagToSlug } from "@/utils/url-utils";
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+  const tags = new Map<string, string>();
+  for (const post of posts) {
+    for (const tag of post.data.tags || []) {
+      const slug = tagToSlug(tag);
+      if (!tags.has(slug)) tags.set(slug, tag.trim());
+    }
+  }
+  return [...tags.entries()].map(([slug, tag]) => ({
+    params: { tag: slug },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const slug = tagToSlug(tag);
+const posts = await getSortedPosts();
+const matched = posts.filter((post) => (post.data.tags || []).some((item) => tagToSlug(item) === slug));
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const dateText = (date: Date) => new Intl.DateTimeFormat(siteBuildLang.startsWith("zh") ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(date));
+---
+
+<MainGridLayout title={tag} description={`#${tag}`}>
+  <div class="card-base px-6 md:px-9 py-7 mx-auto w-full max-w-4xl">
+    <h1 class="text-3xl font-bold leading-tight mb-2">#{tag}</h1>
+    <p class="text-sm opacity-70 mb-5">
+      {siteBuildLang.startsWith("zh") ? `${matched.length} 篇文章` : `${matched.length} ${matched.length === 1 ? "post" : "posts"}`}
+    </p>
+    <ul class="space-y-3">
+      {matched.map((post) => (
+        <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <time datetime={new Date(post.data.published).toISOString()} class="text-sm opacity-60">{dateText(post.data.published)}</time>
+          <a class="font-medium hover:text-(--primary) transition" href={getPostUrlBySlug(removeFileExtension(post.id))}>{post.data.title}</a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-7 flex flex-wrap gap-3 text-sm">
+      <a class="opacity-70 hover:underline" href={getTagUrl(tag)}>#{tag}</a>
+      <a class="opacity-70 hover:underline" href={import.meta.env.BASE_URL + "tags/"}>← {t("tags")}</a>
+    </div>
+  </div>
+</MainGridLayout>

@@ -1,0 +1,72 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { localizeEntries } from "../_colophon/localized-content";
+import { siteBuildLang } from "../site";
+import { getSortedPosts, getSortedProjects } from "@/utils/content-utils";
+import { getPostUrlBySlug, url } from "@/utils/url-utils";
+import { createI18n } from "../_colophon/i18n";
+
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const posts = await getSortedPosts();
+const projects = [...(await getSortedProjects())].sort((a, b) => {
+  const aStart = /^\d{4}-\d{2}$/.test(a.data.start ?? "") ? a.data.start : "";
+  const bStart = /^\d{4}-\d{2}$/.test(b.data.start ?? "") ? b.data.start : "";
+  if (aStart && bStart && aStart !== bStart) return bStart.localeCompare(aStart);
+  if (aStart && !bStart) return -1;
+  if (!aStart && bStart) return 1;
+  return Number(a.data.order ?? 0) - Number(b.data.order ?? 0) || a.data.title.localeCompare(b.data.title);
+});
+const yearOf = (date: Date) => new Intl.DateTimeFormat(siteBuildLang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US", { year: "numeric", timeZone: "UTC" }).format(new Date(date));
+const monthDay = (date: Date) => new Intl.DateTimeFormat(siteBuildLang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US", { month: "2-digit", day: "2-digit", timeZone: "UTC" }).format(new Date(date));
+const years = new Map<string, typeof posts>();
+for (const post of posts) {
+  const year = yearOf(post.data.published);
+  if (!years.has(year)) years.set(year, []);
+  years.get(year)!.push(post);
+}
+const slugOf = (entry: { id?: string; slug?: string }) => String(entry.slug || entry.id || "").replace(/\.(md|mdx|markdown)$/i, "");
+---
+
+<MainGridLayout title={t("archive")}>
+  <div class="max-w-4xl mx-auto px-2 md:px-4 space-y-4">
+    <header class="card-base px-6 py-5">
+      <h1 class="text-2xl md:text-3xl font-bold">{t("archive")}</h1>
+    </header>
+
+    <section id="posts" class="card-base px-6 py-5">
+      <h2 class="text-xl font-bold mb-4">{t("posts")}</h2>
+      <div data-timeline="posts" class="space-y-6">
+        {[...years.entries()].map(([year, items]) => (
+          <div class="archive-year">
+            <h3 class="text-lg font-semibold mb-2">{year}</h3>
+            <ul class="space-y-2">
+              {items.map((post) => (
+                <li class="flex items-baseline gap-3">
+                  <time datetime={new Date(post.data.published).toISOString()} class="text-sm opacity-60 tabular-nums">{monthDay(post.data.published)}</time>
+                  <a class="transition hover:text-(--primary) font-medium" href={getPostUrlBySlug(slugOf(post))}>{post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="projects" class="card-base px-6 py-5">
+      <h2 class="text-xl font-bold mb-4">{t("projects")}</h2>
+      <ul data-timeline="projects" class="space-y-3">
+        {projects.map((project) => {
+          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
+          return (
+            <li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex flex-wrap items-baseline justify-between gap-2">
+              <a class="transition hover:text-(--primary) font-medium" href={url(`/projects/${slugOf(project)}/`)}>{project.data.title}</a>
+              {period && <span class="text-sm opacity-60">{period}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+</MainGridLayout>

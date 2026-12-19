@@ -1,0 +1,31 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { createI18n } from "../../_colophon/i18n";
+import { siteBuildLang } from "../../site";
+import { getTagList } from "@/utils/content-utils";
+import { getTagUrl } from "@/utils/url-utils";
+
+const i18n = createI18n({ lang: siteBuildLang });
+const t = i18n.t;
+const tags = await getTagList();
+---
+
+<MainGridLayout title={t("tags")}>
+  <div class="card-base px-6 md:px-9 py-7 mx-auto w-full max-w-4xl">
+    <h1 class="text-3xl font-bold leading-tight mb-5">{t("tags")}</h1>
+    {tags.length === 0 ? (
+      <p class="opacity-70">{siteBuildLang.startsWith("zh") ? "还没有标签。" : "No tags yet."}</p>
+    ) : (
+      <ul class="flex flex-wrap gap-2.5">
+        {tags.map((tag) => (
+          <li>
+            <a href={getTagUrl(tag.name)} class="tag-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm transition hover:opacity-80">
+              <span>#{tag.name}</span>
+              <span class="opacity-60 tabular-nums">{tag.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</MainGridLayout>

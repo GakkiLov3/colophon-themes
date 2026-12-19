@@ -15,10 +15,11 @@
 | ID | 名称 | 风格 | 运行环境 | 语言外壳 | 演示站 | 上游（MIT） |
 |---|---|---|---|---|---|---|
 | `fuwari` | **Fuwari** | 侧栏卡片，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-fuwari/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `firefly` | **Firefly** | 功能旗舰：卡片侧栏、项目筛选、字数统计与更丰富的阅读设置 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-firefly/) | [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly) |
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-cactus`、`colophon-sphere` 是官方演示站（四站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.5.5）。
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-cactus`、`colophon-sphere` 是官方演示站（五站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.1）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰。
 
 ## 目录
 
@@ -45,14 +46,15 @@ _shared/          head / i18n / Markdown / 小笺 / 多语言共享实现的唯�
 - 作品详情是所有主题的地板能力：`/projects/<slug>/` 用与文章相同的 Markdown 管线渲染完整正文（文字与多图自由穿插），列表卡片链接到详情并保留外链；`capabilities.provides` 必含 `projects.detail`。
 - 页脚署名是地板能力：每一页（含 404、小笺与作品详情）通过 `_shared/ColophonCredit.astro` 显示 `Powered by Colophon` 并链接到 <https://colophonapp.pages.dev/>，替换上游旧的 `Powered by …` 署名。
 - `/notes/` 是所有主题的地板能力：365 天热力图、点击有内容的日期跳到月→日时间线、本地化空状态、无标签；小笺不进归档、RSS、标签与搜索。
-- `themes.json#demo` 指向各主题固定的示例站（Fuwari → `colophon-fuwari`、Sphere → `colophon-sphere`、Cactus → `colophon-cactus`）；`colophon-demo` 是真实验收演示站，主题会变，不作为任何主题卡的跳转目标。
+- 0.6.1 共享地板：通过 `_shared/search.ts` 提供文章 + 作品站内搜索（按语言、不含小笺 / 草稿 / 译文）；文章与作品详情通过 `_shared/share.ts` + 内置 `qrcode.js` 支持复制链接、原生分享与本地二维码；通过 `_shared/github-cards.mjs` 在构建期 best-effort 补全 GitHub 卡片数据（超时或失败绝不阻塞构建，保留运行时降级）。
+- `themes.json#demo` 指向各主题固定的示例站（Fuwari → `colophon-fuwari`、Firefly → `colophon-firefly`、Sphere → `colophon-sphere`、Cactus → `colophon-cactus`）；`colophon-demo` 是真实验收演示站，主题会变，不作为任何主题卡的跳转目标。
 - 多语言外壳与 head / Markdown / analytics / social 共享实现来自 `_shared/`；用 `pnpm sync:kit` 同步，禁止手改 `src/_colophon/`。
 - 质量基线：每页单一 `<h1>`、canonical / JSON-LD / OG / Twitter、URL 白名单、`zh_CN` + `en` 界面文案、本地图片真实宽高 + 懒加载。
 
 ## 本地开发
 
 ```bash
-cd themes/fuwari          # 或 sphere（npm）、cactus、template
+cd themes/fuwari          # 或 firefly、sphere（npm）、cactus、template
 pnpm install && pnpm dev
 SITE_URL=https://example.github.io BASE_PATH=/ pnpm build
 SITE_URL=https://example.github.io/demo BASE_PATH=/demo/ pnpm build
