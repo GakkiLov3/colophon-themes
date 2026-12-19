@@ -7,7 +7,7 @@ Whono 是 Colophon 的「中文极简双栏写作」主题：衬线排印、可�
 - 左固定侧栏（站点名 / 斜体手记 / 圆点导航 / 搜索 / 书架 · RSS · 外观按钮）+ 右正文单列，窄屏折叠为顶部横向导航。
 - 原生本地字体子集（LXGW WenKai Lite、Noto Serif SC，全部 woff2）与奶油白 / 炭黑配色；`prefers-reduced-motion` 下停止过渡。
 - 三态外观（浅色 / 跟随系统 / 深色，`localStorage["whono.theme-mode"]`）、文章 / 作品详情页的沉浸阅读模式（隐藏侧栏与页脚、加大正文；正文右下角浮动退出按钮，也支持 Escape 退出并归还焦点）。
-- 正文支持表格、引用、代码块与复制按钮、KaTeX 公式、`:::note` / `:::tip` / `:::info` / `:::warning` 手写注释、`:::details` / `:::spoiler`、`<figure class="figure--sm|md|lg|full|left|center|right">` 图注与 `<ul class="gallery cols-2|cols-3">` 图库（原始 HTML）、`==高亮==`、GitHub 卡片与共享 Markdown 能力。
+- 正文支持表格、引用、代码块与复制按钮、KaTeX 公式；`:::note` / `:::tip` / `:::warning` 使用共享 Admonitions，额外保留 `:::info` 手写感注释、`:::details` / `:::spoiler`、`<figure class="figure--sm|md|lg|full|left|center|right">` 图注与 `<ul class="gallery cols-2|cols-3">` 图库（原始 HTML，同一 rehype 管线补齐懒加载与真实宽高）、`==高亮==`、GitHub 卡片与共享 Markdown 能力。
 - 主题主色 `themeColorHue`（默认 0，按构建语言生成可见的朱红主色与暗色珊瑚主色）。
 
 ## Colophon 契约

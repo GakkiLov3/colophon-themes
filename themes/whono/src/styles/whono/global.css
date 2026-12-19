@@ -1,5 +1,5 @@
 /* Whono public styles adapted for Colophon: tokens, base typography and
-   two-column shell. Upstream admin-only rules and unused page styles are removed. */
+   two-column shell. Upstream dashboard-only rules and unused page styles are removed. */
 @import "./components/layout.css";
 @import "./components/lists.css";
 @import "./components/entry-tags.css";
@@ -303,9 +303,9 @@ hr {
 /* ===============================
    响应式
 ================================ */
-/* 公开站点窄屏变量；AdminLayout 输出 body.admin-page 时不进入公开移动端壳层。 */
+/* 公开站点窄屏变量。 */
 @media (max-width: 900px) {
-  body:not(.admin-page) {
+  body.whono-body {
     color-scheme: light;
     --sidebar: 1fr;
     --tap-min-h: 44px;
@@ -315,7 +315,7 @@ hr {
     --header-gap: 4px;
   }
 
-  :root[data-theme="dark"] body:not(.admin-page) {
+  :root[data-theme="dark"] body.whono-body {
     color-scheme: dark;
     --bg: #1a1a1a;
     --text: #e5e5e5;
@@ -326,25 +326,25 @@ hr {
     --code-content-bg: #222222;
   }
 
-  body:not(.admin-page) .intro {
+  body.whono-body .intro {
     margin: 16px 0 22px;
   }
 
 }
 
 @media (min-width: 641px) and (max-width: 900px) {
-  body:not(.admin-page) {
+  body.whono-body {
     --pad-x: 28px;
   }
 
 }
 
 @media (max-width: 640px) {
-  body:not(.admin-page) {
+  body.whono-body {
     --pad-x: 18px;
   }
 
-  body:not(.admin-page) .intro {
+  body.whono-body .intro {
     margin: 12px 0 18px;
   }
 }

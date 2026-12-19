@@ -653,7 +653,7 @@
   transform: none;
 }
 @media (max-width: 900px) {
-  :root[data-theme="dark"] body.whono-body:not(.admin-page) {
+  :root[data-theme="dark"] body.whono-body {
     --accent: hsl(var(--theme-hue) 91% 71%);
     --accent-soft: hsl(var(--theme-hue) 91% 71% / 0.12);
   }
