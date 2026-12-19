@@ -9,9 +9,10 @@ interface Props {
   project: any;
   index?: number;
   eager?: boolean;
+  headingLevel?: 2 | 3;
 }
 
-const { project, index = 0, eager = false } = Astro.props;
+const { project, index = 0, eager = false, headingLevel = 3 } = Astro.props;
 const data = project.data;
 const isEn = siteBuildLang === "en";
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
@@ -50,7 +51,7 @@ const order = String(data.order ?? 0).padStart(2, "0");
   </div>
   <div class="sf-project-body">
     <div class="sf-project-title-row">
-      <h3><a href={detailHref}>{data.title}</a></h3>
+      {headingLevel === 2 ? <h2><a href={detailHref}>{data.title}</a></h2> : <h3><a href={detailHref}>{data.title}</a></h3>}
       <a class="sf-project-arrow" href={detailHref} aria-label={data.title} aria-hidden="true" tabindex="-1">↗</a>
     </div>
     {period && <p class="sf-project-period">{period}</p>}

@@ -1,5 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import path from "node:path";
+import { readImageSize } from "../../_colophon/images";
+import { isSafeAssetUrl } from "../../_colophon/social";
 import { siteBuildLang, siteDefaultLanguage } from "../../site";
 import { contentLangAttr, localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
@@ -21,6 +24,9 @@ const { Content } = await render(post);
 const published = post.data.published.toISOString().slice(0, 10);
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const isEn = siteBuildLang === "en";
+const cover = (post.data.cover || "").trim();
+const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
+const coverSize = coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
 ---
 
 <Base
@@ -46,9 +52,9 @@ const isEn = siteBuildLang === "en";
         )}
       </div>
     </header>
-    {post.data.cover && (
+    {coverSafe && (
       <figure class="sf-post-cover">
-        <img src={post.data.cover} alt={post.data.title} loading="eager" decoding="async" />
+        <img src={coverSafe} alt={post.data.title} width={coverSize?.width} height={coverSize?.height} loading="eager" decoding="async" />
       </figure>
     )}
     <div class="prose sf-prose" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>

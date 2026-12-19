@@ -22,7 +22,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
     <p class="sf-muted">{t("noProjects")}</p>
   ) : (
     <div class="sf-projects-grid sf-projects-grid--all">
-      {projects.map((project, index) => <ProjectCard project={project} index={index} eager={index < 2} />)}
+      {projects.map((project, index) => <ProjectCard project={project} index={index} eager={index < 2} headingLevel={2} />)}
     </div>
   )}
 </Base>

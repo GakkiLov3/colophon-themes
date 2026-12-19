@@ -129,8 +129,11 @@ const loaderStatus = {
             root.classList.remove("loader-active");
             root.dataset.loaderState = "complete";
             var overlay = document.querySelector("[data-site-loader]");
+            var active = document.activeElement;
+            var wasInLoader = !!(overlay && (overlay.contains(active) || active === document.body || active === null));
             if (overlay) { overlay.hidden = true; overlay.setAttribute("aria-hidden", "true"); }
             document.querySelectorAll("[data-loader-inert]").forEach(function (el) { el.inert = false; el.removeAttribute("data-loader-inert"); });
+            if (wasInLoader) { var focusMain = document.getElementById("main"); if (focusMain) focusMain.focus({ preventScroll: true }); }
           }, 7000);
         } catch (e) {}
       })();
@@ -240,7 +243,7 @@ const loaderStatus = {
         </button>
       </div>
     </header>
-    <main id="main" class="con-main">
+    <main id="main" class="con-main" tabindex="-1">
       <slot />
     </main>
     <footer class="con-footer">
@@ -322,13 +325,14 @@ const loaderStatus = {
         var loader = document.querySelector("[data-site-loader]");
         function release(result) {
           if (loader && loader.dataset.loaderDone === "1") return;
+          var active = document.activeElement;
+          var focusWasInLoader = !!(loader && (loader.contains(active) || active === document.body || active === null));
           if (loader) { loader.dataset.loaderDone = "1"; loader.hidden = true; loader.setAttribute("aria-hidden", "true"); }
           root.classList.remove("loader-active");
           root.dataset.loaderState = "complete";
           root.dataset.loaderResult = result || "done";
           document.querySelectorAll("[data-loader-inert]").forEach(function (el) { el.inert = false; el.removeAttribute("data-loader-inert"); });
-          var focusWasInLoader = loader && loader.contains(document.activeElement);
-          if (focusWasInLoader) { var main = document.getElementById("main"); if (main) main.focus({ preventScroll: true }); }
+          if (focusWasInLoader && result !== "bypassed" && result !== "print" && result !== "restored") { var main = document.getElementById("main"); if (main) main.focus({ preventScroll: true }); }
         }
         if (!loader || !root.classList.contains("loader-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("screen").matches) {
           release("bypassed");

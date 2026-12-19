@@ -94,8 +94,8 @@ button { font: inherit; color: inherit; }
   width: 100%;
   max-width: var(--sf-shell-max);
   margin: 0 auto;
-  padding: 5.5rem var(--sf-gutter) 3rem;
-  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+  padding: 5.5rem var(--sf-gutter) 6.5rem;
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
 }
 .sf-main { display: block; min-height: 40vh; }
 
@@ -316,9 +316,9 @@ button { font: inherit; color: inherit; }
 .sf-pill:hover { opacity: 0.86; }
 .sf-project-body { padding: 1.1rem 1.25rem 1.35rem; }
 .sf-project-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-.sf-project-title-row h3 { margin: 0; font-size: 1.16rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.025em; }
-.sf-project-title-row h3 a { text-decoration: none; }
-.sf-project-title-row h3 a:hover { color: var(--sf-accent-strong); }
+.sf-project-title-row h2, .sf-project-title-row h3 { margin: 0; font-size: 1.16rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.025em; }
+.sf-project-title-row h2 a, .sf-project-title-row h3 a { text-decoration: none; }
+.sf-project-title-row h2 a:hover, .sf-project-title-row h3 a:hover { color: var(--sf-accent-strong); }
 .sf-project-arrow { color: var(--sf-muted-fg); font-size: 1.05rem; line-height: 1.2; text-decoration: none; flex: none; }
 .sf-project-card:hover .sf-project-arrow { color: var(--sf-accent-strong); }
 .sf-project-period { margin: 0.22rem 0 0.7rem; color: var(--sf-muted-fg); font-size: 0.82rem; }
@@ -538,7 +538,7 @@ a.sf-chip:hover, .sf-chip--link:hover { border-color: var(--sf-accent); color: v
   gap: 0.38rem;
   max-width: 100%;
   padding: 0.42rem;
-  overflow-x: auto;
+  overflow: visible;
   border: 1px solid var(--sf-border);
   border-radius: 999px;
   background: color-mix(in srgb, var(--sf-card) 88%, transparent);
@@ -620,7 +620,7 @@ html[data-theme="dark"] .sf-theme-toggle .sf-icon-sun { display: block; }
   .sf-about-block { padding: 1.2rem; }
   .sf-about-identity { gap: 0.85rem; }
   .sf-contact-card { padding: 2.9rem 1.15rem 2rem; }
-  .sf-dock { gap: 0.28rem; padding: 0.35rem; }
+  .sf-dock { gap: 0.28rem; padding: 0.35rem; overflow-x: auto; overflow-y: hidden; }
   .sf-dock-item { width: 2.15rem; height: 2.15rem; border-radius: 0.72rem; }
   .sf-dock-extra { display: none; }
   .sf-dock-item::after { display: none; }

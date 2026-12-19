@@ -2,9 +2,9 @@
 import { getCollection, render } from "astro:content";
 import Base from "../layouts/Base.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import { findLocalizedEntry, localizeEntries } from "../_colophon/localized-content";
+import { contentLangAttr, findLocalizedEntry, localizeEntries } from "../_colophon/localized-content";
 import { isSafeAssetUrl, normalizeSocial, socialIcon } from "../_colophon/social";
-import { profileData, siteBuildLang, siteTitle } from "../site";
+import { profileData, siteBuildLang, siteDefaultLanguage, siteTitle } from "../site";
 import { formatDate, tagSlug, t } from "../i18n";
 
 const isEn = siteBuildLang === "en";
@@ -61,7 +61,7 @@ const tagline = profileData.tagline && profileData.tagline !== profileData.bio ?
 
   <section id="about" class="sf-section" aria-labelledby="sf-about-title">
     <h2 id="sf-about-title" class="sf-h2">{isEn ? "About" : "关于"}</h2>
-    <div class="prose sf-prose">
+    <div class="prose sf-prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
       {AboutContent ? <AboutContent /> : <p>{description}</p>}
     </div>
     <p class="sf-section-link"><a class="sf-text-link" href={`${base}about/`}>{isEn ? "More about me" : "更多关于我"} <span aria-hidden="true">→</span></a></p>
