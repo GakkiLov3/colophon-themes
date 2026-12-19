@@ -1454,6 +1454,7 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
   for (const rel of walkHtml(outDir)) {
     const html = fs.readFileSync(path.join(outDir, rel), "utf8");
     warnOrFail(theme, !html.includes("evil.example"), `${rel}: 不安全 URL fixture（// 或 /\\）未被白名单拦截`);
+    if (html.includes("api/allPostMeta.json")) usesAllPostMeta = true;
 
     for (const tag of html.match(/<a\b[^>]*\btarget=["']_blank["'][^>]*>/gi) || []) {
       const relMatch = tag.match(/\brel=["']([^"']*)["']/i);
@@ -1463,7 +1464,8 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
         tokens.has("noopener") && tokens.has("noreferrer"),
         `${rel}: target="_blank" 链接缺少 rel="noopener noreferrer"：${tag.slice(0, 180)}`,
       );
-    }  }
+    }
+  }
   if (usesAllPostMeta) {
     const metaFile = path.join(outDir, "api/allPostMeta.json");
     warnOrFail(theme, fs.existsSync(metaFile), "页面引用了本地 api/allPostMeta.json（日历），但构建产物缺少该文件");

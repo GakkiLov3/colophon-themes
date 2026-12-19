@@ -15,11 +15,11 @@
 | `navBarConfig.ts` | 本地化导航入口（首页、文章、作品、小笺、归档、关于、标签等） |
 | `sidebarConfig.ts` | Firefly 侧栏 / 移动底栏组件布局（profile、tags、stats、calendar、toc） |
 | `backgroundWallpaper.ts` | Banner 壁纸与首页标语（取自站点资料，无独立上游标语） |
-| `announcementConfig.ts` / `analyticsConfig.ts` / `coverImageConfig.ts` / `effectsConfig.ts` / `expressiveCodeConfig.ts` / `fontConfig.ts` / `mermaidConfig.ts` / `plantumlConfig.ts` / `musicConfig.ts` / `displaySettingsConfig.ts` | 保留的 Firefly 外观与阅读设置；默认不启用外部统计、远程音乐或评论 |
+| `announcementConfig.ts` / `coverImageConfig.ts` / `effectsConfig.ts` / `expressiveCodeConfig.ts` / `fontConfig.ts` / `mermaidConfig.ts` / `plantumlConfig.ts` / `displaySettingsConfig.ts` | 保留的 Firefly 外观与阅读设置；不包含外部统计、远程音乐或评论 |
 
 ## 已删除的上游配置
 
-`booknavConfig.ts`、`commentConfig.ts`、`dynamicConfig.ts`、`friendsConfig.ts`、`galleryConfig.ts`、`licenseConfig.ts`、`pioConfig.ts`、`sponsorConfig.ts` 及其类型定义已随对应页面 / 组件移除，不再导出，也不提供隐藏开关。要改变站点数据请修改 `src/data/site.json` 或 `profile.json`，不要把上游模块配置重新加回主题。
+`booknavConfig.ts`、`commentConfig.ts`、`dynamicConfig.ts`、`friendsConfig.ts`、`galleryConfig.ts`、`licenseConfig.ts`、`pioConfig.ts`、`sponsorConfig.ts`、`musicConfig.ts`、`analyticsConfig.ts`（上游统计 / 追踪配置）及其类型定义已随对应页面 / 组件移除，不再导出，也不提供隐藏开关。要改变站点数据请修改 `src/data/site.json` 或 `profile.json`，不要把上游模块配置重新加回主题。
 
 ## 校验与同步
 
