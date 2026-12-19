@@ -10,7 +10,7 @@
 - 动效：marquee 滚动、几何漂浮、卡片 hover 抬升、`IntersectionObserver` 章节显现（均为 CSS transition / animation，`prefers-reduced-motion` 下静止）；打印样式输出无 chrome 的可打印 dossier。
 - 明暗切换（`localStorage["colophon.theme"]` / 跟随系统，`◐` 按钮）、响应式 nav、⌘/Ctrl + K 聚焦搜索。
 - 完整 Colophon 地板：`/notes/` 365 天热力图时间线（无搜索 / 分享）、纯双时间线 `/archive/`、共享搜索（顶栏 SearchBox + `/search/` 页，索引文章 + 作品，排除小笺 / 草稿）、文章 / 作品分享 + 本地 SVG 二维码、GitHub 卡片 best-effort、KaTeX、逐条译文与 About 译文、双语外壳、内容卡片、`Powered by Colophon`。
-- `.site.json`：`themeColorHue`（默认 10）、`postsPerPage`、`features.rss`、`features.katex`；额外能力 `readingTime`；未声明字数统计 / 站点统计。
+- `.site.json`：`themeColorHue`（默认 10）、`postsPerPage`、`features.rss`、`features.katex`；不声明阅读时间 / 字数统计 / 站点统计等额外能力。
 
 ## 与上游的差异
 
