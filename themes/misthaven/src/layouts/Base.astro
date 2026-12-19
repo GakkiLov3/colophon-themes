@@ -156,7 +156,6 @@ const editionLabel = isEn ? 'QUIET NOTES & WORKS' : '安静地记录';
           const text = link.title || labels[link.path] || link.path;
           return (
             <a href={href} aria-current={active ? "page" : undefined}>
-              <span class="mh-nav-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <span>{text}</span>
             </a>
           );

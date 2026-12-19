@@ -32,7 +32,7 @@ export const siteIdentity = {
 export const siteThemeHue =
   typeof raw.themeColorHue === "number" && Number.isFinite(raw.themeColorHue) && raw.themeColorHue >= 0 && raw.themeColorHue <= 360
     ? raw.themeColorHue
-    : 10;
+    : 210;
 const rawPerPage = Number(raw.postsPerPage);
 export const sitePostsPerPage = Number.isFinite(rawPerPage) && rawPerPage >= 1 ? Math.floor(rawPerPage) : 8;
 

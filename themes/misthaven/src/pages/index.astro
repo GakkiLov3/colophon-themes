@@ -30,9 +30,6 @@ const coverFor = (cover: string | undefined) => {
 
 <Base title={siteTitle}>
   <section class="mh-hero" aria-labelledby="mh-hero-title">
-    <div class="mh-shape mh-shape-a" aria-hidden="true"></div>
-    <div class="mh-shape mh-shape-b" aria-hidden="true"></div>
-    <div class="mh-shape mh-shape-c" aria-hidden="true"></div>
     <p class="mh-kicker"><span>NOTES</span> / <span>{isEn ? 'ESSAYS, NOTES & WORKS' : '随笔、小笺与作品'}</span> / <span>2026</span></p>
     <h1 id="mh-hero-title" class="mh-hero-title">
       <span class="mh-hero-name">{profileData.name || siteTitle}</span>
@@ -49,15 +46,6 @@ const coverFor = (cover: string | undefined) => {
       </nav>
     </div>
   </section>
-
-  <div class="mh-marquee" aria-hidden="true">
-    <div class="mh-marquee-track">
-      <span>{isEn ? 'A QUIET PLACE TO THINK' : 'A QUIET PLACE TO THINK'}</span><span>✳</span>
-      <span>{isEn ? 'ESSAYS & NOTES' : 'ESSAYS & NOTES'}</span><span>✳</span>
-      <span>{isEn ? 'LESS, BUT BETTER' : 'LESS, BUT BETTER'}</span><span>✳</span>
-      <span>{isEn ? 'A QUIET PLACE TO THINK' : 'A QUIET PLACE TO THINK'}</span><span>✳</span>
-    </div>
-  </div>
 
   <section class="mh-section" aria-labelledby="mh-works-title">
     <header class="mh-section-head">

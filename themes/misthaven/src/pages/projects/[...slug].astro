@@ -41,7 +41,7 @@ const orderLabel = String(project.data.order ?? 0).padStart(2, "0");
   <article class="mh-case">
     <p class="mh-back"><a href="/projects/">← {t("backToProjects")}</a></p>
     <header class="mh-case-head">
-      <p class="mh-kicker">CASE FILE / {orderLabel} / {period || "—"}</p>
+      <p class="mh-kicker">{siteBuildLang === "en" ? "Project" : "作品"} / {orderLabel} / {period || "—"}</p>
       <h1>{project.data.title}</h1>
       {project.data.description && <p class="mh-page-lead">{project.data.description}</p>}
       {link && (

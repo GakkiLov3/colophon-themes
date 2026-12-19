@@ -11,7 +11,7 @@
   --mh-line: rgba(18, 17, 16, 0.28);
   --mh-line-soft: rgba(18, 17, 16, 0.12);
   --mh-panel: #faf5e9;
-  --mh-accent: hsl(var(--theme-hue, 10) 88% 46%);
+  --mh-accent: hsl(var(--theme-hue, 210) 88% 46%);
   --mh-accent-surface: color-mix(in srgb, var(--mh-accent) 50%, #000);
   --mh-accent-ink: #fffdf6;
   --mh-accent-soft: color-mix(in srgb, var(--mh-accent) 14%, transparent);
@@ -33,7 +33,7 @@ html[data-theme="dark"] {
   --mh-line: rgba(240, 232, 216, 0.3);
   --mh-line-soft: rgba(240, 232, 216, 0.13);
   --mh-panel: #1b1916;
-  --mh-accent: hsl(var(--theme-hue, 10) 92% 62%);
+  --mh-accent: hsl(var(--theme-hue, 210) 92% 62%);
   --mh-accent-surface: var(--mh-accent);
   --mh-accent-ink: #121110;
   --mh-shadow: 6px 6px 0 rgba(240, 232, 216, 0.35);
@@ -482,3 +482,28 @@ body.mh-body {
   .mh-journal-item { grid-template-columns: 1fr auto; }
   .mh-journal-item time { grid-column: 1 / -1; }
 }
+
+/* --- Clean single-theme typography / share adjustments --- */
+.mh-work-body h2, .mh-work-body h3 { font-family: var(--mh-display); font-weight: 500; font-size: 1.12rem; letter-spacing: -0.015em; text-transform: none; line-height: 1.3; margin: 0 0 0.45rem; }
+.mh-journal-item h2, .mh-journal-item h3 { font-family: var(--mh-display); font-weight: 500; font-size: 1.12rem; letter-spacing: -0.015em; text-transform: none; line-height: 1.35; margin: 0 0 0.3rem; }
+.mh-main h1:not(.mh-hero-title):not(.mh-page-head h1) { font-family: var(--mh-display); font-weight: 500; text-transform: none; }
+.mh-case-head h1 { font-family: var(--mh-display); font-weight: 500; text-transform: none; line-height: 1.1; }
+.card h2 { font-family: var(--mh-display); font-weight: 500; text-transform: none; }
+.notes-page-header h1, .colophon-notes h1 { font-family: var(--mh-display); font-weight: 500; text-transform: none; }
+.colophon-share-toggle { border-radius: 999px; }
+.colophon-share-panel { border-radius: 16px; }
+
+/* --- Final Misthaven overrides: neutralize legacy layer leaks --- */
+.mh-brand-text strong { font-family: var(--mh-display); font-weight: 600; font-size: 1.08rem; letter-spacing: 0; text-transform: none; }
+.mh-main h1:not(.mh-hero-title):not(.mh-page-head h1) { font-family: var(--mh-display); font-weight: 500; font-size: clamp(2.2rem, 5.5vw, 3.5rem); line-height: 1.1; letter-spacing: -0.02em; text-transform: none; margin-top: 2.8rem; margin-bottom: 0.7rem; border-bottom: 1px solid var(--mh-line); padding-bottom: 0.8rem; }
+.mh-main > h1 { border-bottom: 1px solid var(--mh-line); padding-top: 2.8rem; padding-bottom: 0.8rem; font-size: clamp(2.2rem, 5.5vw, 3.5rem); }
+.mh-main section > h2 { font-family: var(--mh-display); font-weight: 500; font-size: clamp(1.45rem, 2.6vw, 1.95rem); letter-spacing: -0.01em; text-transform: none; line-height: 1.2; }
+.mh-work-body h2, .mh-work-body h3 { font-family: var(--mh-display); font-weight: 500; font-size: 1.28rem; letter-spacing: -0.01em; text-transform: none; line-height: 1.3; margin: 0 0 0.35rem; }
+.mh-journal-item h2, .mh-journal-item h3 { font-family: var(--mh-display); font-weight: 500; font-size: 1.28rem; letter-spacing: -0.01em; text-transform: none; line-height: 1.3; margin: 0 0 0.25rem; }
+.mh-case-head h1 { font-family: var(--mh-display); font-weight: 500; text-transform: none; letter-spacing: -0.02em; line-height: 1.08; }
+.card h2 { font-family: var(--mh-display); font-weight: 500; text-transform: none; letter-spacing: -0.01em; font-size: 1.35rem; }
+.notes-page-header h1, .colophon-notes h1 { font-family: var(--mh-display); font-weight: 500; text-transform: none; letter-spacing: -0.02em; }
+.colophon-share-toggle { border-radius: 999px; }
+.colophon-share-panel { border-radius: 16px; }
+.mh-marquee { display: none !important; }
+.mh-shape, .mh-nav-num { display: none !important; }
