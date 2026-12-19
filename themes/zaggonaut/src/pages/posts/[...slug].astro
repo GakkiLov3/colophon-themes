@@ -42,6 +42,8 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
     )}
     <Content />
   </article>
-  <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
-  <p><a href="/posts/">← {t("backToPosts")}</a></p>
+  <div class="zg-post-foot">
+    <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
+    <p><a href="/posts/">← {t("backToPosts")}</a></p>
+  </div>
 </Base>
