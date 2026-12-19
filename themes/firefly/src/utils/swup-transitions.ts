@@ -249,6 +249,7 @@ function registerSwupHooks(): void {
 
 		// 同步主题状态 - 解决从首页进入文章页面时代码块渲染问题
 		const storedTheme =
+			localStorage.getItem("colophon.theme") ||
 			localStorage.getItem("theme") ||
 			siteConfig.themeColor.defaultMode ||
 			"light";

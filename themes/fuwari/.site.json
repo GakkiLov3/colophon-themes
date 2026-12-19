@@ -149,6 +149,11 @@
 			"path": "/about/",
 			"label": "关于",
 			"labelEn": "About"
+		},
+		{
+			"path": "/search/",
+			"label": "搜索",
+			"labelEn": "Search"
 		}
 	],
 	"capabilities": {

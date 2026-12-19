@@ -53,7 +53,6 @@ export { fontConfig, fontsList } from "./fontConfig"; // 字体配置
 // 组件配置
 export { mermaidConfig } from "./mermaidConfig"; // Mermaid 图表配置
 export { navBarConfig } from "./navBarConfig"; // 导航栏配置
-export { plantumlConfig } from "./plantumlConfig"; // PlantUML 图表配置
 export { profileConfig } from "./profileConfig"; // 用户资料配置
 // 布局配置
 export { sidebarLayoutConfig } from "./sidebarConfig"; // 侧边栏布局配置

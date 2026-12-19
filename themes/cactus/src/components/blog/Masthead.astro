@@ -80,7 +80,7 @@ const coverSize =
 				<>
 					{/* prettier-ignore */}
 					<span class="contents">
-						<a class="cactus-link inline-block before:content-['#']" data-pagefind-filter={`tag:${tag}`} href={tagHref(tag)}><span class="sr-only">{t("viewTagged")}&nbsp;</span>{tag}
+						<a class="cactus-link inline-block before:content-['#']" href={tagHref(tag)}><span class="sr-only">{t("viewTagged")}&nbsp;</span>{tag}
 						</a>{i < data.tags.length - 1 && ", "}
 					</span>
 				</>

@@ -33,7 +33,7 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 		title,
 	}}
 >
-	<article class="grow break-words" data-pagefind-body lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
+	<article class="grow break-words" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
 		<div id="blog-hero" class="mb-12"><Masthead content={post} readingTime={readingTime} /></div>
 		<div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
 			{!!headings.length && <TOC headings={headings} />}

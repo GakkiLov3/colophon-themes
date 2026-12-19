@@ -102,6 +102,11 @@
 			"path": "/tags/",
 			"label": "标签",
 			"labelEn": "Tags"
+		},
+		{
+			"path": "/search/",
+			"label": "搜索",
+			"labelEn": "Search"
 		}
 	],
 	"capabilities": {

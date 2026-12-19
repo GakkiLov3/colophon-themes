@@ -7,8 +7,7 @@
  *   - other languages   -> dist/<code>/  (/en/posts/x/)
  *
  * Language list comes from .site.json#languages (synced into student repos),
- * default language from src/data/site.json#lang. Pagefind is indexed per
- * language when the package is installed; themes without pagefind skip it.
+ * default language from src/data/site.json#lang, with shared search generated at build time.
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";

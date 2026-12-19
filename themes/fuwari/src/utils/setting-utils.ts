@@ -59,13 +59,13 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE) {
 }
 
 export function setTheme(theme: LIGHT_DARK_MODE): void {
-	try { localStorage.setItem("theme", theme); } catch {}
+	try { localStorage.setItem("colophon.theme", theme); } catch {}
 	applyThemeToDocument(theme);
 }
 
 export function getStoredTheme(): LIGHT_DARK_MODE {
 	try {
-		return (localStorage.getItem("theme") as LIGHT_DARK_MODE) || DEFAULT_THEME;
+		return ((localStorage.getItem("colophon.theme") ?? localStorage.getItem("theme")) as LIGHT_DARK_MODE) || DEFAULT_THEME;
 	} catch {
 		return DEFAULT_THEME;
 	}

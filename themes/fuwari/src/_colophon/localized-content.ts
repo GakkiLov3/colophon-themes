@@ -29,7 +29,7 @@ export function isTranslationEntry(entry: AnyEntry | null | undefined): boolean 
 }
 
 export function primarySlugOf(entry: AnyEntry): string {
-  return String(entry.data?.translationOf || entry.id || entry.slug || "").trim();
+  return String(entry.data?.translationOf || entry.slug || entry.id || "").trim();
 }
 
 function localizedWrapper<T extends AnyEntry>(primary: T, translation: T, baseSlug: string): T {

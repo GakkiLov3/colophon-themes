@@ -164,7 +164,7 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 	applyThemeToDocument(theme);
 
 	// 保存到localStorage
-	localStorage.setItem("theme", theme);
+	localStorage.setItem("colophon.theme", theme);
 
 	// 如果切换到 system 模式，需要监听系统主题变化
 	if (theme === SYSTEM_MODE) {
@@ -254,7 +254,7 @@ export function getStoredTheme(): LIGHT_DARK_MODE {
 		return getDefaultTheme();
 	}
 	return (
-		(localStorage.getItem("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
+		((localStorage.getItem("colophon.theme") ?? localStorage.getItem("theme")) as LIGHT_DARK_MODE) || getDefaultTheme()
 	);
 }
 

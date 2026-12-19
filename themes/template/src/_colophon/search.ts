@@ -127,7 +127,7 @@ export function buildSearchRecords(
     if (records.length >= 200) break;
     const data = (entry?.data ?? {}) as SearchEntryData;
     if (kind === "post" && data.draft === true) continue;
-    const slug = String(entry.id ?? entry.slug ?? "").trim();
+    const slug = String(entry.slug ?? entry.id ?? "").trim();
     if (!slug) continue;
     const title = String(data.title ?? "").trim();
     if (!title) continue;

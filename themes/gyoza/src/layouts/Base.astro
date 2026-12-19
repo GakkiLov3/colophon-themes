@@ -95,7 +95,7 @@ const themeLabels = isZhUi
     <script is:inline>
       (function () {
         var mode = "system";
-        try { mode = localStorage.getItem("gyoza.theme") || localStorage.getItem("colophon.theme") || "system"; } catch (e) {}
+        try { mode = localStorage.getItem("colophon.theme") || localStorage.getItem("gyoza.theme") || "system"; } catch (e) {}
         if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
         var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -270,7 +270,7 @@ const themeLabels = isZhUi
           button.addEventListener("click", function () {
             var mode = button.getAttribute("data-gy-theme") || "system";
             applyMode(mode);
-            try { localStorage.setItem("gyoza.theme", mode); } catch (e) {}
+            try { localStorage.setItem("colophon.theme", mode); } catch (e) {}
           });
         });
         media.addEventListener("change", function () { if (currentMode() === "system") applyMode("system"); });

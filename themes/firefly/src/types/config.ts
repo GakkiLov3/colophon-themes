@@ -18,7 +18,6 @@ export type {
 	NavBarConfig,
 	NavBarLink,
 } from "./navBarConfig";
-export type { PlantUMLConfig } from "./plantumlConfig";
 export type { ProfileConfig } from "./profileConfig";
 export type {
 	AdConfig,

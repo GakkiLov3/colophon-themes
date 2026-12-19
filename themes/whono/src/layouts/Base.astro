@@ -126,7 +126,7 @@ const themeModeNames: Record<string, string> = isZh
         var root = document.documentElement;
         var mode = "system";
         try {
-          var stored = localStorage.getItem("whono.theme-mode");
+          var stored = localStorage.getItem("colophon.theme") || localStorage.getItem("whono.theme-mode");
           if (stored === "light" || stored === "dark" || stored === "system") mode = stored;
         } catch (e) {}
         var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -321,7 +321,7 @@ const themeModeNames: Record<string, string> = isZh
           var order = ["system", "light", "dark"];
           var next = order[(order.indexOf(currentMode()) + 1) % order.length];
           applyMode(next);
-          try { localStorage.setItem("whono.theme-mode", next); } catch (e) {}
+          try { localStorage.setItem("colophon.theme", next); } catch (e) {}
         });
         media.addEventListener("change", function () { if (currentMode() === "system") applyMode("system"); });
 

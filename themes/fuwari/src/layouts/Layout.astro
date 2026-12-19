@@ -128,7 +128,7 @@ const bannerOffset =
 			))}
 			<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
-			let theme = DEFAULT_THEME; try { theme = localStorage.getItem('theme') || DEFAULT_THEME; } catch {}
+			let theme = DEFAULT_THEME; try { theme = localStorage.getItem('colophon.theme') || localStorage.getItem('theme') || DEFAULT_THEME; } catch {}
 			switch (theme) {
 				case LIGHT_MODE:
 					document.documentElement.classList.remove('dark');

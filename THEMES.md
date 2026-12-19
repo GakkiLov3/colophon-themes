@@ -1,4 +1,4 @@
-# Colophon 主题契约（0.6.9 地板）
+# Colophon 主题契约（0.6.11 地板）
 
 本文是主题作者的速查：必须满足什么、怎么自检。贡献流程与命令见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，英文见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -67,7 +67,7 @@
 - `.site.json`：`capabilities.provides` 含 `notes`、`content.notes` 必填（`"src/content/notes"`）、`routes` 含 `/notes/`、默认导航（含移动抽屉）含本地化小笺入口并高亮当前页；内容卡片 `data-content-card` 含 `data-count="notes"` 与带 base / 语言前缀的链接：文章 → 首页、作品 → `/projects/`、小笺 → `/notes/`（不再指向归档筛选锚点）。
 - `/notes/` 在每种声明语言、根路径与子路径下都输出 SSG 页面：`h1=1`、完整 `<head>`、本地化空状态（无小笺或目录不存在也能构建，**不注入** starter 小笺）、GitHub / flomo 风格最近 365 天活动热力图（窗口末端 UTC 今天 +1 天）、月→日聚合时间线。
 - 标记契约：容器 `data-notes-heatmap`；53 列 × 7 行、窗口内每天 `data-notes-heatmap-cell="YYYY-MM-DD"`；月份标签 `data-notes-heatmap-month="YYYY-MM"`；0–4 级图例；有内容的日期格是链接，带 `data-notes-day`、`data-note-count`、`data-note-level="1..4"`（0/1/2/3–4/≥5 条映射 0–4 级）、`href="#note-YYYY-MM-DD"`；时间线 `data-note-month-group="YYYY-MM"`、`data-note-day="YYYY-MM-DD"`、`data-note-slug`，当天分组 `id="note-YYYY-MM-DD"`，排序 date 倒序、同日 slug 倒序；小笺正文一级标题降为 `<h2>`。
-- 配色套用主题主色 / accent（Sphere 保持单色）；无标签 UI、无 `/notes/tag/`；小笺**不进** `/archive/`、`/rss.xml`、`/tags/`、站内搜索（Pagefind 容器需 `data-pagefind-ignore` 且不得带 `data-pagefind-body`）。
+- 配色套用主题主色 / accent（Sphere 保持单色）；无标签 UI、无 `/notes/tag/`；小笺**不进** `/archive/`、`/rss.xml`、`/tags/`、站内搜索（`/notes/` 不得输出搜索索引或主搜索结果，但必须提供可见搜索入口链接）。
 - 矩阵 / 强度 / 排序 / 分组 / URL 唯一实现在 `_shared/notes.ts`，基础样式 `_shared/notes.css`；禁止主题各自复制一份逻辑。
 
 ## 站内搜索、分享与 GitHub 卡片：0.6.1 新地板
@@ -76,7 +76,7 @@
 
 - 所有主题统一使用 `_shared/search.ts` + `search-client.ts` + `Search.astro`（同步到 `src/_colophon/`），不再依赖 Pagefind；主题可以决定搜索入口位置（导航内联、图标链接到 `/search/` 等），但每种声明语言的每个页面都必须有可见、可访问的搜索入口，并指向或渲染 `[data-colophon-search]`。
 - 搜索索引由 `buildSearchRecords()` 生成并内嵌在 `script[data-colophon-search-index]`：**仅文章与作品**，按 `localizeEntries()` 选择当前语言译文并回退主语言；每条记录含 `kind/title/description/tags/body/url`，`url` 带 `BASE_URL` 与语言前缀；`stripMarkdown()` 去除 Markdown 语法但保留正文文字；单条正文最多 6000 字符；`safeSearchJson()` 转义 `<`、U+2028、U+2029。
-- 必须排除：小笺、草稿、译文独立记录（`<slug>.<locale>`）、以免归档/列表/搜索出现重复条目；`/notes/` 页面不得输出搜索索引或 main 搜索结果，且当主题保留 Pagefind 依赖时必须标记 `data-pagefind-ignore`。
+- 必须排除：小笺、草稿、译文独立记录（`<slug>.<locale>`）、以免归档/列表/搜索出现重复条目；`/notes/` 页面不得输出搜索索引或 main 搜索结果，但必须有可见、可访问的搜索入口。
 - 交互：输入即时筛选（标题 / 摘要 / 标签 / 正文，大小写不敏感），最多显示 12 条；清空按钮、Escape、点击外部关闭、`aria-expanded` 与结果状态 `aria-live`；无结果/加载/清除文案按构建语言本地化（zh_CN、en、zh_TW、ko、ja）。
 
 ### 分享 / 二维码 / 复制链接（共享实现）
@@ -93,7 +93,7 @@
 - 渲染：有构建期数据时输出静态 `.colophon-github-card`（`data-github-source="build"`，无 `cg-loading`，不发起运行时 API 请求）；无数据时输出 `data-github-source="runtime"` + `cg-loading`，保留浏览器端 `https://api.github.com/repos/<repo>` 补全与本地化 loading/failure/no-description 文案作为渐进增强。
 - checker 用固定 `COLOPHON_GITHUB_CARDS` 数据验证静态分支（描述存在、无运行时请求、无 loading 文案）和未缓存仓库的运行时降级分支（`cg-loading` + 本地化文案 + 运行时 API 脚本）；不要求构建环境真实联网。
 
-## 主题能力目录（0.6.9）
+## 主题能力目录（0.6.11）
 
 - **单一来源**：仓库根目录 [`capabilities.json`](./capabilities.json) 定义全部能力 key、中文 / 英文 `label`、中文 / 英文 `description` 与 `tier`（`floor` 地板 / `extra` 额外）。已排除项（评论、留言板、友链、动态、独立相册页、赞助、番剧影视追踪）不进入目录。
 - **地板能力（11 项，所有主题与模板必须提供）**：`archive`、`tags`、`search`、`share`、`github.cards`、`notes`、`projects.detail`、`katex`、`pagination`、`jsonld`、`shareImage`。
@@ -109,7 +109,7 @@
 - `options[]`：`key`、`label`、`labelEn?`、`type`（`number` / `boolean` / `string` / `select` / `image`）、`default`、可选 `min/max/step/choices/group/hint/requires`。`type: "image"` 渲染为路径 + 上传 + 清除；`select` 用 `choices: [{value,label,labelEn?}]`；工作台只显示 `group` 为 `look/content/features` 且所需能力已提供的项（未声明不显示，不是置灰）。
 - 内置选项：`themeColorHue`（0–360）、`postsPerPage`、`features.rss`、`features.katex`、`banner.src` / `banner.position`（Fuwari、Firefly）。站点级设置：`lang`、`shareImage`、`identity.{logo,favicon,footer}`、`menu[{label,href}]`、`features.robots`、`analytics.{id,showOnSite}`、`verification.{google,bing}`。
 - **能力必须对应可见效果**：不能只把变量接到 `accent-color` / `:focus-visible` / `::selection`。`themeColor` 仅当主色明显随 `themeColorHue` 变化时声明；黑白极简主题（Sphere）不得声明 `themeColorHue` / `themeColor`。checker 校验 `themeColor` 主题的构建 CSS 把色相变量用于可见主色；`projects.detail`、逐条多语言（含关于页）、作品卡片交互、纯归档与 Colophon 署名均为地板要求。
-- 天花板能力（可选额外能力，按主题实际可见效果登记）：`archive`、`tags`、`pagination`、`toc`、`readingTime`、`wordCount`、`jsonld`、`shareImage`、`themeColor`、`banner`、`musicPlayer`、`projects.filter`；地板能力为 `notes`、`projects.detail`、`katex`（`features.katex` 默认 `true`、`requires: "katex"`）、`search`、`share`、`github.cards`；`banner` 目前由 Fuwari / Firefly 提供。**明确不做**：评论、留言板、友链、动态 / 说说（并入小笺）、独立相册、赞助、追番 / 影视 / 书单追踪；新主题不得保留这些路由、依赖或外部请求。字数统计是可选额外能力，不进入地板或 checker 强制项。
+- 额外能力与地板能力以 `capabilities.json` 为唯一来源：地板 11 项 + 额外 6 项（`themeColor`、`toc`、`readingTime`、`readingMode`、`wordCount`、`banner`）；旧文档中的 `musicPlayer` / `projects.filter` 等已排除项不再属于能力目录。**明确不做**：评论、留言板、友链、动态 / 说说（并入小笺）、独立相册、赞助、追番 / 影视 / 书单追踪；新主题不得保留这些路由、依赖或外部请求。
 
 ## 头部、安全、多语言与图片
 

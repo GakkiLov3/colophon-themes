@@ -4,7 +4,7 @@
 		const mq = window.matchMedia("(prefers-color-scheme: dark)");
 		function readStored() {
 			try {
-				const value = localStorage.getItem("theme");
+				const value = localStorage.getItem("colophon.theme") ?? localStorage.getItem("theme");
 				return value === "light" || value === "dark" || value === "auto" ? value : null;
 			} catch {
 				return null;
@@ -25,7 +25,7 @@
 		document.addEventListener("theme-change", (event) => {
 			const next = event.detail && event.detail.theme === "dark" ? "dark" : "light";
 			mode = next;
-			try { localStorage.setItem("theme", next); } catch {}
+			try { localStorage.setItem("colophon.theme", next); } catch {}
 			apply(next);
 		});
 		window.addEventListener("pageshow", (event) => {

@@ -699,6 +699,18 @@ function staticChecks(theme, themeDir) {
     warnOrFail(theme, manifest[key] !== undefined, `.site.json 缺少字段 ${key}`);
   }
   warnOrFail(theme, manifest.id === theme, `.site.json#id (${manifest.id}) 与目录名 (${theme}) 不一致`);
+  const upstreamLicenseThemes = new Set(["gyoza", "constructa", "starfolio", "misthaven", "zaggonaut", "multiterm"]);
+  if (upstreamLicenseThemes.has(theme)) {
+    warnOrFail(theme, fs.existsSync(path.join(themeDir, "LICENSE.upstream")), "缺少 LICENSE.upstream（上游 MIT 版权声明）");
+  }
+  const requiredOfl = {
+    starfolio: ["OFL-Outfit.txt", "OFL-GeistMono.txt"],
+    sphere: ["OFL-AtkinsonHyperlegible.txt"],
+  };
+  for (const file of requiredOfl[theme] ?? []) {
+    warnOrFail(theme, fs.existsSync(path.join(themeDir, file)), `缺少字体许可文件 ${file}`);
+  }
+
   warnOrFail(theme, ["npm", "pnpm", "bun"].includes(manifest.build?.packageManager), ".site.json#build.packageManager 无效");
   warnOrFail(theme, !!manifest.build?.command && !!manifest.build?.output, ".site.json#build 缺少 command/output");
   warnOrFail(theme, Array.isArray(manifest.languages) && manifest.languages.includes("zh_CN") && manifest.languages.includes("en"), "languages 必须至少包含 zh_CN 与 en");
