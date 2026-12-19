@@ -76,7 +76,7 @@ const projects = [...localizeEntries(await getCollection("projects"), siteBuildL
           const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
           return (
             <li class="whono-entry" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
-              <h4 class="whono-entry__title"><a href={`/projects/${project.id}/`}>{project.data.title}</a></h4>
+              <h3 class="whono-entry__title"><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3>
               <div class="whono-entry__meta">
                 {period && <span>{period}</span>}
                 {project.data.description && <span>{project.data.description}</span>}

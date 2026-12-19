@@ -41,7 +41,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
             {project.data.description && <p>{project.data.description}</p>}
             <div class="whono-card__meta">
               {period && <span>{period}</span>}
-              {link && <a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")} ↗</a>}
+              {link && <a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a>}
             </div>
           </li>
         );

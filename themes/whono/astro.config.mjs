@@ -2,9 +2,11 @@ import fs from "node:fs";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
 import remarkMath from "remark-math";
 import remarkDirective from "remark-directive";
 import remarkCallout from "./src/plugins/remark-callout.mjs";
+import remarkContentDirectives from "./src/plugins/remark-content-directives.mjs";
 import remarkMark from "./src/plugins/remark-mark.mjs";
 import {
   colophonMarkdownLabels,
@@ -29,8 +31,8 @@ export default defineConfig({
   integrations: [sitemap({ lastmod: new Date() })],
   markdown: {
     smartypants: false,
-    remarkPlugins: [remarkMath, [colophonRemarkPlugin, labels], remarkDirective, remarkCallout, remarkMark],
-    rehypePlugins: [...(katex ? [rehypeKatex] : []), [colophonTaskCheckboxRehype, taskLabels], rehypeImgMeta],
+    remarkPlugins: [remarkMath, remarkDirective, remarkCallout, remarkContentDirectives, [colophonRemarkPlugin, labels], remarkMark],
+    rehypePlugins: [...(katex ? [rehypeKatex] : []), rehypeRaw, [colophonTaskCheckboxRehype, taskLabels], rehypeImgMeta],
   },
   vite: {
     plugins: [colophonKatexWoff2Plugin()],

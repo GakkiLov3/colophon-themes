@@ -46,6 +46,7 @@ interface Props {
   updatedDate?: Date | string;
   tags?: string[];
   noLanguageRedirect?: boolean;
+  hideSidebarSearch?: boolean;
   prevUrl?: string;
   nextUrl?: string;
 }
@@ -60,6 +61,7 @@ const {
   updatedDate,
   tags,
   noLanguageRedirect,
+  hideSidebarSearch = false,
   prevUrl,
   nextUrl,
 } = Astro.props;
@@ -98,6 +100,7 @@ const labels: Record<string, string> = {
   "/about/": t("about"),
 };
 const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const logo = siteIdentity.logo;
 const quote = profileData.tagline || profileData.bio || "";
 const quoteLines = quote.split(/\n+/).filter(Boolean).slice(0, 4);
 const readingModeLabel = isZh ? "阅读模式" : "Reading mode";
@@ -171,7 +174,10 @@ const themeModeNames: Record<string, string> = isZh
     <div class="shell">
       <aside id="site-sidebar" class="sidebar">
         <a class="sidebar__title sidebar__title--site" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
-          <span class="sidebar__title-text">{siteTitle}</span>
+          <span class="sidebar__title-text">
+            {logo && <img class="whono-logo" src={logo} alt="" width="28" height="28" decoding="async" />}
+            {siteTitle}
+          </span>
         </a>
         {quoteLines.length > 0 && (
           <div class="sidebar__quote">
@@ -199,7 +205,7 @@ const themeModeNames: Record<string, string> = isZh
             })}
           </ul>
         </nav>
-        {!isNotesPage && (
+        {!isNotesPage && !hideSidebarSearch && (
           <div class="whono-search">
             <SearchBox records={searchRecords} lang={siteBuildLang} />
           </div>
@@ -267,6 +273,20 @@ const themeModeNames: Record<string, string> = isZh
         </div>
       </main>
     </div>
+    {isImmersive && (
+      <button
+        id="reader-exit"
+        class="icon-button float-action reader-exit"
+        type="button"
+        aria-label={exitReadingLabel}
+        data-tooltip={exitReadingLabel}
+        data-visible="false"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      </button>
+    )}
     <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
     <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
     <script is:inline define:vars={{ themeModeNames }}>
@@ -308,6 +328,7 @@ const themeModeNames: Record<string, string> = isZh
           el.setAttribute("aria-label", label);
           el.setAttribute("data-tooltip", label);
         }
+        var readerExit = document.getElementById("reader-exit");
         function applyReader(on) {
           if (on) body.dataset.reading = "immersive";
           else delete body.dataset.reading;
@@ -315,6 +336,13 @@ const themeModeNames: Record<string, string> = isZh
             readerBtn.setAttribute("aria-pressed", on ? "true" : "false");
             setReaderLabel(readerBtn, on ? readerBtn.getAttribute("data-label-on") : readerBtn.getAttribute("data-label-off"));
           }
+          if (readerExit) {
+            readerExit.setAttribute("data-visible", on ? "true" : "false");
+            readerExit.setAttribute("aria-hidden", on ? "false" : "true");
+            readerExit.tabIndex = on ? 0 : -1;
+          }
+          if (on && readerExit) readerExit.focus();
+          else if (!on && readerBtn && body.classList.contains("immersive-page")) readerBtn.focus();
         }
         if (readerBtn && body.classList.contains("immersive-page")) {
           readerBtn.setAttribute("aria-disabled", "false");
@@ -322,7 +350,19 @@ const themeModeNames: Record<string, string> = isZh
           readerBtn.addEventListener("click", function () {
             applyReader(body.dataset.reading !== "immersive");
           });
+          readerExit?.addEventListener("click", function () { applyReader(false); });
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && body.dataset.reading === "immersive") applyReader(false);
+          });
         }
+        // Spoiler: click / keyboard reveals blurred content.
+        document.querySelectorAll(".spoiler").forEach(function (el) {
+          function reveal() { el.classList.add("is-revealed"); }
+          el.addEventListener("click", reveal);
+          el.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); reveal(); }
+          });
+        });
       })();
     </script>
   </body>

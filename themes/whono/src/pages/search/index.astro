@@ -13,7 +13,7 @@ const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
 const records = [...buildSearchRecords(posts, "post", base), ...buildSearchRecords(projects, "project", base)];
 ---
 
-<Base title={t("search")}>
+<Base title={t("search")} hideSidebarSearch>
   <div class="whono-search-page">
     <header class="page-header">
       <div class="page-heading">

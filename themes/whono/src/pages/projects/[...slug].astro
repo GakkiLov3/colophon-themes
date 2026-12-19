@@ -38,7 +38,7 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
         {period && <span>{period}</span>}
         {project.data.description && <span>{project.data.description}</span>}
       </div>
-      {link && <p class="whono-project-link"><a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")} ↗</a></p>}
+      {link && <p class="whono-project-link"><a href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a></p>}
     </header>
     {coverSafe && (
       <img class="whono-article-cover" src={coverSafe} alt={project.data.title} width={coverSize?.width} height={coverSize?.height} loading="eager" decoding="async" />

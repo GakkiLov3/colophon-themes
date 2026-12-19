@@ -45,9 +45,9 @@ const { page } = Astro.props;
   )}
   {page.lastPage > 1 && (
     <nav class="whono-pagination" aria-label={t("pagination")}>
-      <span>{page.url.prev ? <a href={page.url.prev}>← {t("prevPage")}</a> : null}</span>
+      <span>{page.url.prev ? <a href={page.url.prev}>{t("prevPage")}</a> : null}</span>
       <span class="muted">{page.currentPage} / {page.lastPage}</span>
-      <span>{page.url.next ? <a href={page.url.next}>{t("nextPage")} →</a> : null}</span>
+      <span>{page.url.next ? <a href={page.url.next}>{t("nextPage")}</a> : null}</span>
     </nav>
   )}
 </Base>

@@ -514,6 +514,12 @@ function transformRemarkTree(tree: AnyNode, labels: MarkdownLabels = DEFAULT_LAB
         continue;
       }
       if (node.type === "containerDirective") {
+        if (node.data && (node.data.hName || Array.isArray((node.data.hProperties as AnyNode)?.className))) {
+          node.children = processBlockChildren(node.children ?? []);
+          out.push(node);
+          i += 1;
+          continue;
+        }
         if (directiveType(node)) out.push(asideFromDirective(node));
         else {
           node.children = processBlockChildren(node.children ?? []);
