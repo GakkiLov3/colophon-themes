@@ -168,11 +168,14 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
             <SearchBox records={searchRecords} lang={siteBuildLang} />
           </div>
         )}
-        {(isNotesPage || isSearchPage) && (
-          <a class="con-search-link" href={searchHref} aria-label={t("search")} title={`${t("search")} (Ctrl/⌘ K)`}>
-            <span aria-hidden="true">⌕</span>
-          </a>
-        )}
+        <a
+          class:list={["con-search-link", { "con-search-link--visible": isNotesPage || isSearchPage }]}
+          href={searchHref}
+          aria-label={t("search")}
+          title={`${t("search")} (Ctrl/⌘ K)`}
+        >
+          <span aria-hidden="true">⌕</span>
+        </a>
         <button type="button" id="template-theme-toggle" class="con-theme-toggle" aria-label={t("toggleTheme")} aria-pressed="false">
           <span aria-hidden="true">◐</span>
         </button>
@@ -248,7 +251,12 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
         document.addEventListener("keydown", function (event) {
           if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
             var input = document.querySelector("[data-colophon-search-input]");
-            if (input) { event.preventDefault(); input.focus(); input.select?.(); }
+            if (input) {
+              event.preventDefault(); input.focus(); input.select?.();
+            } else {
+              var searchLink = document.querySelector(".con-search-link");
+              if (searchLink) { event.preventDefault(); window.location.href = searchLink.href; }
+            }
           }
         });
       })();
