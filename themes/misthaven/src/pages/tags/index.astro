@@ -6,7 +6,14 @@ import Base from "../../layouts/Base.astro";
 import { tagSlug, t } from "../../i18n";
 
 const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
-const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
+const tagBySlug = new Map<string, string>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const slug = tagSlug(tag);
+    if (!tagBySlug.has(slug)) tagBySlug.set(slug, tag);
+  }
+}
+const tags = [...tagBySlug.values()].sort((a, b) => a.localeCompare(b));
 ---
 
 <Base title={t("tags")}>

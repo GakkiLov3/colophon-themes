@@ -114,18 +114,21 @@ export function renderBadgeInnerHTML(item: TocItem): string {
  */
 export function renderTocItemHTML(item: TocItem): string {
 	const escaped = escapeHtmlAttr(item.text);
+	const href = escapeHtmlAttr(item.href);
+	const headingId = escapeHtmlAttr(item.headingId);
+	const level = Number.isFinite(item.depthLevel) ? Math.max(1, Math.min(6, Math.floor(item.depthLevel))) : 1;
 	return `
         <a
-          href="${item.href}"
-		  class="toc-item toc-level-${item.depthLevel}"
-          data-heading-id="${item.headingId}"
+          href="${href}"
+		  class="toc-item toc-level-${level}"
+          data-heading-id="${headingId}"
 		  aria-label="${escaped}"
 		  title="${escaped}"
         >
 			  <div class="toc-badge ${item.badgeKind === "index" ? "toc-badge-index" : ""}">
             ${renderBadgeInnerHTML(item)}
           </div>
-			  <div class="toc-label ${item.labelPrimary ? "toc-label-primary" : "toc-label-secondary"}">${item.text}</div>
+			  <div class="toc-label ${item.labelPrimary ? "toc-label-primary" : "toc-label-secondary"}">${escaped}</div>
         </a>
       `;
 }

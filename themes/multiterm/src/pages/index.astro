@@ -30,7 +30,7 @@ const coverFor = (cover: string | undefined) => {
 
 <Base title={siteTitle}>
   <section class="mt-hero" aria-labelledby="mt-hero-title">
-    <p class="mt-kicker"><span>TERMINAL</span> / <span>{isEn ? 'LOGS, PROJECTS & NOTES' : '日志、项目与小笺'}</span> / <span>2026</span></p>
+    <p class="mt-kicker"><span>TERMINAL</span> / <span>{isEn ? 'LOGS, PROJECTS & NOTES' : '日志、项目与小笺'}</span> / <span>{new Date().getUTCFullYear()}</span></p>
     <h1 id="mt-hero-title" class="mt-hero-title">
       <span class="mt-hero-name">{profileData.name || siteTitle}</span>
     </h1>

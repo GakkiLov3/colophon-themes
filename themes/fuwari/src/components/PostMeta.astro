@@ -3,7 +3,7 @@ import { Icon } from "astro-icon/components";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { siteConfig } from "../config";
-const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"), { year: "numeric", month: "2-digit", day: "2-digit" });
+const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace(/_/g, "-"), { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" });
 import { getTagUrl } from "../utils/url-utils";
 
 interface Props {
@@ -52,7 +52,7 @@ const className = Astro.props.class;
         >
             <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
         </div>
-        <div class="flex flex-row flex-nowrap items-center">
+        <div class="flex flex-row flex-wrap items-center">
             {(tags && tags.length > 0) && tags.map((tag, i) => (
                 <div class:list={[{"hidden": i == 0}, "mx-1.5 text-[var(--meta-divider)] text-sm"]}>/</div>
                 <a href={getTagUrl(tag)} aria-label={i18n(I18nKey.viewTagPosts).replace("{tag}", tag.trim())}

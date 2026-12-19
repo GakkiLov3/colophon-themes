@@ -97,9 +97,21 @@
 			"type": "select",
 			"default": "center",
 			"choices": [
-				{ "value": "top", "label": "顶部", "labelEn": "Top" },
-				{ "value": "center", "label": "居中", "labelEn": "Center" },
-				{ "value": "bottom", "label": "底部", "labelEn": "Bottom" }
+				{
+					"value": "top",
+					"label": "顶部",
+					"labelEn": "Top"
+				},
+				{
+					"value": "center",
+					"label": "居中",
+					"labelEn": "Center"
+				},
+				{
+					"value": "bottom",
+					"label": "底部",
+					"labelEn": "Bottom"
+				}
 			],
 			"group": "look",
 			"hint": "头图在顶部区域的对齐位置。",
@@ -141,6 +153,24 @@
 	],
 	"capabilities": {
 		"catalog": 1,
-		"provides": ["archive", "tags", "search", "pagination", "toc", "readingTime", "jsonld", "shareImage", "themeColor", "katex", "banner", "notes", "projects.detail", "share", "github.cards"]
-	}
+		"provides": [
+			"archive",
+			"tags",
+			"search",
+			"pagination",
+			"toc",
+			"readingTime",
+			"jsonld",
+			"shareImage",
+			"themeColor",
+			"katex",
+			"banner",
+			"notes",
+			"projects.detail",
+			"share",
+			"github.cards"
+		]
+	},
+	"description": "侧栏卡片式，适合作品集 + 随笔。",
+	"descriptionEn": "Sidebar-card layout for portfolios and essays."
 }

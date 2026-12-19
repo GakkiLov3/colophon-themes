@@ -15,9 +15,26 @@
 		"profile": "src/data/profile.json",
 		"notes": "src/content/notes"
 	},
-	"postFields": ["title", "published", "description", "tags", "cover"],
-	"projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
-	"languages": ["zh_CN", "en"],
+	"postFields": [
+		"title",
+		"published",
+		"description",
+		"tags",
+		"cover"
+	],
+	"projectFields": [
+		"title",
+		"cover",
+		"link",
+		"description",
+		"order",
+		"start",
+		"end"
+	],
+	"languages": [
+		"zh_CN",
+		"en"
+	],
 	"options": [
 		{
 			"key": "themeColorHue",
@@ -100,6 +117,23 @@
 	],
 	"capabilities": {
 		"catalog": 1,
-		"provides": ["archive", "tags", "search", "pagination", "toc", "readingTime", "jsonld", "shareImage", "themeColor", "katex", "notes", "projects.detail", "share", "github.cards"]
-	}
+		"provides": [
+			"archive",
+			"tags",
+			"search",
+			"pagination",
+			"toc",
+			"readingTime",
+			"jsonld",
+			"shareImage",
+			"themeColor",
+			"katex",
+			"notes",
+			"projects.detail",
+			"share",
+			"github.cards"
+		]
+	},
+	"description": "极简单栏，适合纯文字博客。",
+	"descriptionEn": "Minimal single column for text-first blogs."
 }

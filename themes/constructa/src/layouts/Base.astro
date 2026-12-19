@@ -45,9 +45,11 @@ interface Props {
   noLanguageRedirect?: boolean;
   prevUrl?: string;
   nextUrl?: string;
+  loader?: boolean;
 }
 
-const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl } = Astro.props;
+const { title, description, shareImage, isArticle, publishedDate, updatedDate, tags, noLanguageRedirect, prevUrl, nextUrl, loader } = Astro.props;
+const showLoader = loader === true;
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const localizedPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
 const localizedProjects = localizeEntries(await getCollection("projects"), siteBuildLang);
@@ -121,7 +123,11 @@ const loaderStatus = {
       (function () {
         try {
           var root = document.documentElement;
+          var overlay = document.querySelector("[data-site-loader]");
+          if (!overlay || root.dataset.loaderEnabled !== "1") return;
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("screen").matches) return;
+          if (sessionStorage.getItem("colophon.constructa.loader")) return;
+          sessionStorage.setItem("colophon.constructa.loader", "1");
           root.classList.add("loader-active");
           root.dataset.loaderState = "pending";
           window.setTimeout(function () {
@@ -134,7 +140,7 @@ const loaderStatus = {
             if (overlay) { overlay.hidden = true; overlay.setAttribute("aria-hidden", "true"); }
             document.querySelectorAll("[data-loader-inert]").forEach(function (el) { el.inert = false; el.removeAttribute("data-loader-inert"); });
             if (wasInLoader) { var focusMain = document.getElementById("main"); if (focusMain) focusMain.focus({ preventScroll: true }); }
-          }, 7000);
+          }, 400);
         } catch (e) {}
       })();
     </script>
@@ -174,7 +180,8 @@ const loaderStatus = {
   </head>
   <body class="con-body">
     <a class="skip-link" href="#main">{t("skipToContent")}</a>
-    <div class="site-loader" data-site-loader data-loader-minimum="1500" data-loader-max-wait="5000" role="presentation">
+    {showLoader && (
+    <div class="site-loader" data-site-loader data-loader-minimum="120" data-loader-max-wait="260" role="presentation">
       <div class="site-loader__grid" aria-hidden="true"></div>
       <div class="site-loader__plates" aria-hidden="true">
         {loaderPlates.map((plate, index) => (
@@ -201,6 +208,7 @@ const loaderStatus = {
         <button class="site-loader__skip" type="button" data-loader-skip>{isEn ? "Enter site" : "进入网站"}<span aria-hidden="true">↗</span></button>
       </div>
     </div>
+    )}
     <header class="con-top">
       <a class="con-brand" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
         <span class="con-mark" aria-hidden="true">

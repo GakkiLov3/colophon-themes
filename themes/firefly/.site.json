@@ -1,7 +1,8 @@
 {
   "id": "firefly",
   "name": "Firefly",
-  "description": "功能旗舰：卡片、侧栏、项目筛选与更丰富的阅读设置，适合想要更多可折腾空间的个人网站。",
+  "description": "功能旗舰：侧栏卡片、项目筛选、字数统计与更丰富的阅读设置。",
+  "descriptionEn": "Feature flagship: sidebar cards, project filters, word counts and richer reading settings.",
   "demo": "https://gakkilov3.github.io/colophon-firefly/",
   "build": {
     "packageManager": "pnpm",
@@ -148,6 +149,11 @@
       "path": "/about/",
       "label": "关于",
       "labelEn": "About"
+    },
+    {
+      "path": "/search/",
+      "label": "搜索",
+      "labelEn": "Search"
     }
   ],
   "capabilities": {

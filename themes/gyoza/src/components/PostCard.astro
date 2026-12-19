@@ -27,7 +27,7 @@ const meta = isZh
   : `${formatDate(entry.data.published)} · ${words} words · ${minutes} min read`;
 ---
 
-<a class="gy-post-card group block relative py-8 focus-visible:outline-0" href={`/posts/${entry.id}/`}>
+<a class="gy-post-card group block relative py-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={`/posts/${entry.id}/`}>
   <div class="absolute inset-y-4 -inset-x-4 -z-1 rounded-lg bg-accent/0 transition-all duration-300 group-hover:bg-accent/10 group-focus-visible:bg-accent/10"></div>
   <h2 class="relative text-2xl font-bold">{entry.data.title}</h2>
   <div class="mt-4 overflow-hidden">

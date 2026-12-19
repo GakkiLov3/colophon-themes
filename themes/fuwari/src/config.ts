@@ -100,7 +100,13 @@ export const siteConfig: SiteConfig = {
 	subtitle: profile.tagline || "",
 	lang: (buildLang as SiteConfig["lang"]) ?? "zh_CN",
 	themeColor: {
-		hue: siteOptions.themeColorHue ?? 250,
+		hue:
+		typeof siteOptions.themeColorHue === "number" &&
+		Number.isFinite(siteOptions.themeColorHue) &&
+		siteOptions.themeColorHue >= 0 &&
+		siteOptions.themeColorHue <= 360
+			? siteOptions.themeColorHue
+			: 250,
 		fixed: false,
 	},
 	banner: {

@@ -4,13 +4,13 @@ import Base from "../../layouts/Base.astro";
 import TagList from "../../components/TagList.astro";
 import { siteBuildLang } from "../../site";
 import { localizeEntries } from "../../_colophon/localized-content";
-import { t } from "../../i18n";
+import { tagSlug, t } from "../../i18n";
 
 const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
 const tagCounts = new Map<string, { name: string; count: number }>();
 for (const post of posts) {
   for (const tag of post.data.tags) {
-    const key = tag.trim().toLowerCase();
+    const key = tagSlug(tag);
     const existing = tagCounts.get(key);
     if (existing) existing.count += 1;
     else tagCounts.set(key, { name: tag, count: 1 });

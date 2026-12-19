@@ -89,7 +89,11 @@ const searchRecords = [
 			}
 		</nav>
 	</div>
-	{!isNotesPage && <div class="cactus-search"><SearchBox records={searchRecords} lang={siteBuildLang} /></div>}
+	{isNotesPage ? (
+		<a class="text-accent px-2 py-1 font-semibold underline-offset-2 sm:hover:underline" href={`${base}/search/`}>{t("search")}</a>
+	) : (
+		<div class="cactus-search"><SearchBox records={searchRecords} lang={siteBuildLang} /></div>
+	)}
 	<ThemeToggle />
 	<mobile-button>
 		<button

@@ -34,7 +34,7 @@ export const siteThemeHue =
     ? raw.themeColorHue
     : 160;
 const rawPerPage = Number(raw.postsPerPage);
-export const sitePostsPerPage = Number.isFinite(rawPerPage) && rawPerPage >= 1 ? Math.floor(rawPerPage) : 8;
+export const sitePostsPerPage = Number.isFinite(rawPerPage) ? Math.min(50, Math.max(1, Math.floor(rawPerPage))) : 8;
 export const siteBannerImage =
   typeof raw.banner?.src === "string" && isSafeAssetUrl(raw.banner.src) ? raw.banner.src.trim() : "";
 export const siteBannerPosition = raw.banner?.position === "top" || raw.banner?.position === "center" ? raw.banner.position : "center";

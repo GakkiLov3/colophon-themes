@@ -1,7 +1,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { getCategoryUrl } from "@utils/url-utils";
+import { getCategoryUrl, tagToSlug } from "@utils/url-utils";
 import { localizeEntries } from "../_colophon/localized-content";
 import { siteConfig } from "@/config/siteConfig";
 
@@ -159,20 +159,23 @@ export async function getTagList(): Promise<Tag[]> {
 		siteConfig.lang,
 	);
 
-	const countMap: { [key: string]: number } = {};
+	const buckets = new Map<string, { name: string; count: number }>();
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
-		post.data.tags.forEach((tag: string) => {
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
+		const seen = new Set<string>();
+		(post.data.tags || []).forEach((rawTag: string) => {
+			const tag = String(rawTag ?? "").trim();
+			if (!tag) return;
+			const slug = tagToSlug(tag);
+			const bucket = buckets.get(slug) ?? { name: tag, count: 0 };
+			if (!seen.has(slug)) {
+				seen.add(slug);
+				bucket.count++;
+			}
+			buckets.set(slug, bucket);
 		});
 	});
 
-	// sort tags
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+	return [...buckets.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
 export type Category = {

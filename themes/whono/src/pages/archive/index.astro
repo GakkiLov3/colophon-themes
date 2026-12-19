@@ -11,7 +11,7 @@ const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 const byYear = new Map<number, typeof posts>();
 for (const post of posts) {
-  const year = post.data.published.getFullYear();
+  const year = post.data.published.getUTCFullYear();
   const list = byYear.get(year) ?? [];
   list.push(post);
   byYear.set(year, list);

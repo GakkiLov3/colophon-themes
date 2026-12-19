@@ -28,12 +28,12 @@ const coverFor = (cover: string | undefined) => {
 };
 ---
 
-<Base title={siteTitle}>
+<Base title={siteTitle} loader>
   <section class="con-hero" aria-labelledby="con-hero-title">
     <div class="con-shape con-shape-a" aria-hidden="true"></div>
     <div class="con-shape con-shape-b" aria-hidden="true"></div>
     <div class="con-shape con-shape-c" aria-hidden="true"></div>
-    <p class="con-kicker"><span>PORTFOLIO</span> / <span>{isEn ? "SELECTED WORKS & NOTES" : "作品与手记"}</span> / <span>2026</span></p>
+    <p class="con-kicker"><span>PORTFOLIO</span> / <span>{isEn ? "SELECTED WORKS & NOTES" : "作品与手记"}</span> / <span>{new Date().getUTCFullYear()}</span></p>
     <h1 id="con-hero-title" class="con-hero-title">
       <span class="con-hero-name">{profileData.name || siteTitle}</span>
     </h1>
@@ -53,7 +53,7 @@ const coverFor = (cover: string | undefined) => {
   <div class="con-marquee" aria-hidden="true">
     <div class="con-marquee-track">
       <span>{isEn ? "DESIGN IS A WAY OF THINKING" : "设计是一种思考方式"}</span><span>✳</span>
-      <span>{isEn ? "SELECTED WORKS 2024 — 2026" : "精选作品 2024 — 2026"}</span><span>✳</span>
+      <span>{isEn ? `SELECTED WORKS 2024 — ${new Date().getUTCFullYear()}` : `精选作品 2024 — ${new Date().getUTCFullYear()}`}</span><span>✳</span>
       <span>{isEn ? "FORM FOLLOWS CONTENT" : "形式追随内容"}</span><span>✳</span>
       <span>{isEn ? "DESIGN IS A WAY OF THINKING" : "设计是一种思考方式"}</span><span>✳</span>
     </div>

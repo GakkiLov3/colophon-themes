@@ -53,7 +53,7 @@ export const siteFeatures = {
 
 const rawPostsPerPage = Number((siteOptions as { postsPerPage?: unknown }).postsPerPage);
 export const sitePostsPerPage =
-	Number.isFinite(rawPostsPerPage) && rawPostsPerPage >= 1 ? Math.floor(rawPostsPerPage) : 10;
+	Number.isFinite(rawPostsPerPage) ? Math.min(50, Math.max(1, Math.floor(rawPostsPerPage))) : 10;
 
 const rawHue = (siteOptions as { themeColorHue?: unknown }).themeColorHue;
 export const siteThemeHue =

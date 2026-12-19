@@ -24,7 +24,7 @@ const len = page.data.length;
 const heading =
 	page.currentPage === 1
 		? siteConfig.title
-		: `${i18n(I18nKey.home)} · ${page.currentPage}`;
+		: `${i18n(I18nKey.posts)} · ${page.currentPage}`;
 ---
 
 <MainGridLayout heading={heading} prevUrl={page.url.prev} nextUrl={page.url.next}>

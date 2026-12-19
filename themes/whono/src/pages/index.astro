@@ -1,19 +1,14 @@
 ---
-import path from "node:path";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import { siteBuildLang, siteShareImage, profileData, siteTitle } from "../site";
+import { siteBuildLang, profileData, siteTitle } from "../site";
 import { localizeEntries } from "../_colophon/localized-content";
-import { isSafeAssetUrl } from "../_colophon/social";
-import { readImageSize } from "../_colophon/images";
 import { formatDate, tagSlug, t } from "../i18n";
 
 const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
   .slice(0, 5);
-const hero = siteShareImage && isSafeAssetUrl(siteShareImage) ? siteShareImage : "";
-const heroSize = hero.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), hero) : null;
 ---
 
 <Base title={siteTitle}>
@@ -21,7 +16,6 @@ const heroSize = hero.startsWith("/") ? readImageSize(path.resolve(process.cwd()
     <h1 class="page-title">{profileData.name || siteTitle}</h1>
     {profileData.tagline && <p class="whono-home-tagline">{profileData.tagline}</p>}
   </header>
-  {hero && <img class="whono-hero-image" src={hero} alt={siteTitle} width={heroSize?.width} height={heroSize?.height} loading="eager" decoding="async" />}
   {profileData.bio && <p class="whono-intro">{profileData.bio}</p>}
   <section aria-labelledby="whono-index-title">
     <div class="whono-section-head">

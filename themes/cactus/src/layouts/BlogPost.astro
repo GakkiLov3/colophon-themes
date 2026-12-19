@@ -2,7 +2,6 @@
 import { type CollectionEntry, render } from "astro:content";
 import Masthead from "@/components/blog/Masthead.astro";
 import TOC from "@/components/blog/TOC.astro";
-import WebMentions from "@/components/blog/webmentions/index.astro";
 import { t } from "../i18n";
 import { siteBuildLang, siteDefaultLanguage } from "../site.config";
 import Share from "../_colophon/Share.astro";
@@ -42,7 +41,6 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 				class="prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-muted prose-headings:hover:before:text-accent sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none"
 			>
 				<slot />
-				<WebMentions />
 			</div>
 		</div>
 		<div class="not-prose mt-8">

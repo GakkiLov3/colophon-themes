@@ -205,10 +205,14 @@ const themeModeNames: Record<string, string> = isZh
             })}
           </ul>
         </nav>
-        {!isNotesPage && !hideSidebarSearch && (
-          <div class="whono-search">
-            <SearchBox records={searchRecords} lang={siteBuildLang} />
-          </div>
+        {isNotesPage ? (
+          <a class="whono-search-link" href={noteHref(base, "search/")}>{t("search")}</a>
+        ) : (
+          !hideSidebarSearch && (
+            <div class="whono-search">
+              <SearchBox records={searchRecords} lang={siteBuildLang} />
+            </div>
+          )
         )}
         <div class="sidebar-actions">
           <button

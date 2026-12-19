@@ -33,7 +33,7 @@ const coverFor = (cover: string | undefined) => {
     <div class="zg-shape zg-shape-a" aria-hidden="true"></div>
     <div class="zg-shape zg-shape-b" aria-hidden="true"></div>
     <div class="zg-shape zg-shape-c" aria-hidden="true"></div>
-    <p class="zg-kicker"><span>BLOG</span> / <span>{isEn ? 'BLOGS, PROJECTS & NOTES' : '博客、作品与小笺'}</span> / <span>2026</span></p>
+    <p class="zg-kicker"><span>BLOG</span> / <span>{isEn ? 'BLOGS, PROJECTS & NOTES' : '博客、作品与小笺'}</span> / <span>{new Date().getUTCFullYear()}</span></p>
     <h1 id="zg-hero-title" class="zg-hero-title">
       <span class="zg-hero-name">{profileData.name || siteTitle}</span>
     </h1>

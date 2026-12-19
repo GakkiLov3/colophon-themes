@@ -1,25 +1,14 @@
 import { visit } from 'unist-util-visit';
 
-// 只防剧透：原文仍在 HTML 中，点击由 src/scripts/spoiler.ts 处理。
-const SPOILER_PROPERTIES = Object.freeze({
-  role: 'button',
-  tabIndex: 0,
-  ariaLabel: '隐藏内容，点击显示',
-  title: '点击显示'
-});
-const DETAILS_DEFAULT_SUMMARY = '详情';
+const DETAILS_DEFAULT_SUMMARY = () =>
+  String(process.env.SITE_LANG || 'zh_CN').toLowerCase().startsWith('zh') ? '详情' : 'Details';
 
 // remark-directive 会把 `10:30`、`a:b`、`localhost:4321` 解析成 textDirective，文字被吞掉、段落被拆开。
 // 除 `:spoiler[...]` 外，行内指令一律按源文本原样还原。
 const transformTextDirectives = (tree, source) => {
   visit(tree, 'textDirective', (node, index, parent) => {
-    if (node.name === 'spoiler' && node.children.length > 0) {
-      node.data = {
-        hName: 'span',
-        hProperties: { className: ['spoiler'], ...SPOILER_PROPERTIES }
-      };
-      return;
-    }
+    // :spoiler[...] is handled by the shared Colophon Markdown kit.
+    if (node.name === 'spoiler') return;
 
     const start = node.position?.start?.offset;
     const end = node.position?.end?.offset;
@@ -44,7 +33,7 @@ const transformDetails = (node) => {
   node.children.unshift({
     type: 'paragraph',
     data: { hName: 'summary' },
-    children: [{ type: 'text', value: DETAILS_DEFAULT_SUMMARY }]
+    children: [{ type: 'text', value: DETAILS_DEFAULT_SUMMARY() }]
   });
 };
 
@@ -56,12 +45,6 @@ export default function remarkContentDirectives() {
       if (node.name === 'details') {
         transformDetails(node);
         return;
-      }
-      if (node.name === 'spoiler') {
-        node.data = {
-          hName: 'div',
-          hProperties: { className: ['spoiler', 'spoiler--block'], ...SPOILER_PROPERTIES }
-        };
       }
     });
   };

@@ -21,7 +21,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 		.filter((p) => p.data.pinned)
 		.take(MAX_PINNED_POSTS)
 		.toArray();
-	return paginate(allPostsByDate, {
+	return paginate(allPostsByDate.filter((p) => !p.data.pinned), {
 		pageSize: sitePostsPerPage,
 		props: { uniqueTags, pinnedPosts },
 	});

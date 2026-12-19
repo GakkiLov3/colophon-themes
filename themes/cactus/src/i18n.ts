@@ -55,13 +55,7 @@ const dict = {
 	breadcrumbs: ["面包屑导航", "Breadcrumbs"],
 	mainNav: ["主导航", "Main"],
 	footerNav: ["页脚导航", "Footer"],
-	webmentionsHeading: ["这篇文章的 Webmention", "Webmentions for this post"],
-	webmentionsPowered: ["回应由", "Responses powered by"],
-	webmentionsLikesOne: ["人喜欢这篇文章", "person liked this"],
-	webmentionsLikesMany: ["人喜欢这篇文章", "people liked this"],
-	webmentionsMentionsOne: ["条提及", "Mention"],
-	webmentionsMentionsMany: ["条提及", "Mentions"],
-	webmentionsSource: ["查看这条 Webmention 的来源", "Visit the source of this webmention"],
+	search: ["搜索", "Search"],
 } as const;
 
 export type I18nKey = keyof typeof dict;

@@ -17,9 +17,26 @@
     "profile": "src/data/profile.json",
     "notes": "src/content/notes"
   },
-  "postFields": ["title", "published", "description", "tags", "cover"],
-  "projectFields": ["title", "cover", "link", "description", "order", "start", "end"],
-  "languages": ["zh_CN", "en"],
+  "postFields": [
+    "title",
+    "published",
+    "description",
+    "tags",
+    "cover"
+  ],
+  "projectFields": [
+    "title",
+    "cover",
+    "link",
+    "description",
+    "order",
+    "start",
+    "end"
+  ],
+  "languages": [
+    "zh_CN",
+    "en"
+  ],
   "options": [
     {
       "key": "themeColorHue",
@@ -64,13 +81,46 @@
     }
   ],
   "routes": [
-    { "path": "/", "label": "首页", "labelEn": "Home" },
-    { "path": "/posts/", "label": "文章", "labelEn": "Posts" },
-    { "path": "/projects/", "label": "作品", "labelEn": "Projects" },
-    { "path": "/notes/", "label": "小笺", "labelEn": "Notes" },
-    { "path": "/archive/", "label": "归档", "labelEn": "Archive" },
-    { "path": "/tags/", "label": "标签", "labelEn": "Tags" },
-    { "path": "/about/", "label": "关于", "labelEn": "About" }
+    {
+      "path": "/",
+      "label": "首页",
+      "labelEn": "Home"
+    },
+    {
+      "path": "/posts/",
+      "label": "文章",
+      "labelEn": "Posts"
+    },
+    {
+      "path": "/projects/",
+      "label": "作品",
+      "labelEn": "Projects"
+    },
+    {
+      "path": "/notes/",
+      "label": "小笺",
+      "labelEn": "Notes"
+    },
+    {
+      "path": "/archive/",
+      "label": "归档",
+      "labelEn": "Archive"
+    },
+    {
+      "path": "/tags/",
+      "label": "标签",
+      "labelEn": "Tags"
+    },
+    {
+      "path": "/about/",
+      "label": "关于",
+      "labelEn": "About"
+    },
+    {
+      "path": "/search/",
+      "label": "搜索",
+      "labelEn": "Search"
+    }
   ],
   "capabilities": {
     "catalog": 1,

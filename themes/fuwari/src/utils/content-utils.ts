@@ -2,6 +2,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import { normalizeNotes } from "../_colophon/notes";
 import { localizeEntries } from "../_colophon/localized-content";
 import { siteConfig } from "../config";
+import { tagToSlug } from "./url-utils";
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts() {
@@ -60,22 +61,23 @@ export async function getTagList(): Promise<Tag[]> {
 		siteConfig.lang,
 	);
 
-	const countMap: { [key: string]: number } = {};
+	const buckets = new Map<string, { name: string; count: number }>();
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
-		post.data.tags.forEach((rawTag: string) => {
+		const seen = new Set<string>();
+		(post.data.tags ?? []).forEach((rawTag: string) => {
 			const tag = rawTag.trim();
 			if (!tag) return;
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
+			const slug = tagToSlug(tag);
+			const bucket = buckets.get(slug) ?? { name: tag, count: 0 };
+			if (!seen.has(slug)) {
+				seen.add(slug);
+				bucket.count++;
+			}
+			buckets.set(slug, bucket);
 		});
 	});
 
-	// sort tags
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+	return [...buckets.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
 export async function getContentCounts(): Promise<{ posts: number; projects: number; notes: number }> {

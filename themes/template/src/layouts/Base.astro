@@ -82,7 +82,6 @@ const labels: Record<string, string> = {
   "/about/": t("about"),
 };
 const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
-
 ---
 
 <!doctype html>
@@ -140,7 +139,11 @@ const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
         {siteIdentity.logo && <img src={siteIdentity.logo} alt="" width="28" height="28" />}
         <span>{siteTitle}</span>
       </a>
-      {!isNotesPage && <SearchBox records={searchRecords} lang={siteBuildLang} />}
+      {isNotesPage ? (
+        <a class="search-link" href={`${base}search/`}>{t("search")}</a>
+      ) : (
+        <SearchBox records={searchRecords} lang={siteBuildLang} />
+      )}
       <nav aria-label={t("mainNav")}>
         {menuLinks.map((link) => {
           const href = navHref(link.path);

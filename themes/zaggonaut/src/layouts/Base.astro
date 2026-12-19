@@ -86,7 +86,7 @@ const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
 const isSearchPage = /\/search\/?$/.test(Astro.url.pathname);
 const isEn = siteBuildLang === "en";
 const searchHref = `${base}search/`;
-const editionLabel = isEn ? 'RETRO PERSONAL SITE / 2026' : '复古个人站 / 2026';
+const editionLabel = `${isEn ? 'RETRO PERSONAL SITE' : '复古个人站'} / ${new Date().getUTCFullYear()}`;
 ---
 
 <!doctype html>

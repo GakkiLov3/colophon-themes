@@ -34,7 +34,7 @@ export const siteThemeHue =
     ? raw.themeColorHue
     : 142;
 const rawPerPage = Number(raw.postsPerPage);
-export const sitePostsPerPage = Number.isFinite(rawPerPage) && rawPerPage >= 1 ? Math.floor(rawPerPage) : 8;
+export const sitePostsPerPage = Number.isFinite(rawPerPage) ? Math.min(50, Math.max(1, Math.floor(rawPerPage))) : 8;
 
 export const menuLinks: { path: string; title: string }[] = (() => {
   const fallback = [

@@ -464,6 +464,26 @@ const postUrlPrefix = url("/posts/");
     });
   }
   
+  function createPostLink(post) {
+    const link = document.createElement('a');
+    link.href = `${postUrlPrefix}${encodeURIComponent(String(post.id ?? ''))}/`;
+    link.className = 'flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)';
+    const title = document.createElement('span');
+    title.className = 'truncate';
+    title.textContent = String(post.title ?? '');
+    const date = new Date(post.published);
+    const dateLabel = document.createElement('span');
+    dateLabel.className = 'text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap';
+    dateLabel.textContent = `${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
+    link.append(title, dateLabel);
+    return link;
+  }
+
+  function renderPostLinks(postsList, posts) {
+    if (!postsList) return;
+    postsList.replaceChildren(...posts.map(createPostLink));
+  }
+
   // 显示当月所有文章
   function showMonthlyPosts(currentMonthPosts) {
     const postsWrapper = document.getElementById('calendar-posts');
@@ -473,22 +493,9 @@ const postUrlPrefix = url("/posts/");
     if (postsWrapper) {
       postsWrapper.style.display = currentMonthPosts.length > 0 ? 'block' : 'none';
     }
-    
-    if (postsList) {
-      postsList.innerHTML = currentMonthPosts.map(post => {
-        const date = new Date(post.published);
-        const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-        return `
-        <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)">
-          <span class="truncate">${post.title}</span>
-          <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-        </a>
-      `}).join('');
-      
-      // 显示/隐藏分割线
-      if (divider) {
-        divider.style.display = currentMonthPosts.length > 0 ? 'block' : 'none';
-      }
+    renderPostLinks(postsList, currentMonthPosts);
+    if (divider) {
+      divider.style.display = currentMonthPosts.length > 0 ? 'block' : 'none';
     }
   }
   
@@ -535,16 +542,8 @@ const postUrlPrefix = url("/posts/");
           }
 
           // 渲染文章列表
-          postsList.innerHTML = posts.map(post => {
-            const date = new Date(post.published);
-            const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-            return `
-            <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded-sm hover:bg-(--btn-plain-bg-hover)">
-              <span class="truncate">${post.title}</span>
-              <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-            </a>
-          `}).join('');
-          
+          renderPostLinks(postsList, posts);
+
           // 显示分割线
           if (divider) {
             divider.style.display = 'block';

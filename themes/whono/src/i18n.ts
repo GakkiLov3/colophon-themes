@@ -25,5 +25,5 @@ export function tagSlug(tag: string): string {
 
 export function formatDate(value: Date | string): string {
   const date = value instanceof Date ? value : new Date(value);
-  return new Intl.DateTimeFormat(raw.replace("_", "-"), { year: "numeric", month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(raw.replace(/_/g, "-"), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
 }

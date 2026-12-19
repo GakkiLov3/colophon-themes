@@ -30,16 +30,17 @@ const projects = localizeEntries(await getCollection("projects"), siteConfig.lan
 });
 const byYear = new Map<number, typeof posts>();
 for (const post of posts) {
-	const year = new Date(post.data.published).getFullYear();
+	const year = new Date(post.data.published).getUTCFullYear();
 	const list = byYear.get(year) ?? [];
 	list.push(post);
 	byYear.set(year, list);
 }
 const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace("_", "-"), {
+const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace(/_/g, "-"), {
 	year: "numeric",
 	month: "2-digit",
 	day: "2-digit",
+	timeZone: "UTC",
 });
 ---
 

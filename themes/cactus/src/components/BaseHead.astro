@@ -1,5 +1,4 @@
 ---
-import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
 import {
 	siteBuildLang,
 	siteConfig,
@@ -78,12 +77,6 @@ const isPost = Boolean(isArticle || articleDate);
 			{!siteIdentity.favicon && <link rel="icon" href="/favicon-32x32.png" type="image/png" />}
 			<link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" />
 			<link href="/manifest.webmanifest" rel="manifest" />
-		</>
-	)}
-	{WEBMENTION_URL && (
-		<>
-			<link href={WEBMENTION_URL} rel="webmention" />
-			{WEBMENTION_PINGBACK && <link href={WEBMENTION_PINGBACK} rel="pingback" />}
 		</>
 	)}
 	<meta content={Astro.generator} name="generator" />

@@ -1,0 +1,22 @@
+---
+import { getCollection } from "astro:content";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import SearchBox from "../../_colophon/Search.astro";
+import { localizeEntries } from "../../_colophon/localized-content";
+import { buildSearchRecords } from "../../_colophon/search";
+import { siteConfig, siteDefaultLanguage } from "../../config";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const posts = localizeEntries(await getCollection("posts"), siteConfig.lang).filter((post) => !post.data.draft);
+const projects = localizeEntries(await getCollection("projects"), siteConfig.lang);
+const records = [...buildSearchRecords(posts, "post", base), ...buildSearchRecords(projects, "project", base)];
+---
+
+<MainGridLayout title={i18n(I18nKey.search)} description={i18n(I18nKey.search)}>
+    <div class="card-base px-8 py-6">
+        <h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-4">{i18n(I18nKey.search)}</h1>
+        <SearchBox records={records} lang={String(siteConfig.lang)} />
+    </div>
+</MainGridLayout>

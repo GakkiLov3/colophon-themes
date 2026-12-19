@@ -31,13 +31,8 @@ declare global {
 }
 
 export function getDefaultHue(): number {
-	const fallback = "250";
-	// 检查是否在浏览器环境中
-	if (typeof document === "undefined") {
-		return Number.parseInt(fallback, 10);
-	}
-	const configCarrier = document.getElementById("config-carrier");
-	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
+	const configured = Number(siteConfig.themeColor.hue);
+	return Number.isFinite(configured) ? configured : 160;
 }
 
 export function getDefaultTheme(): LIGHT_DARK_MODE {
