@@ -77,6 +77,6 @@ pnpm check:theme all
 
 新增或修改主题前先读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) 与 [THEMES.md](./THEMES.md)。各套主题均基于对应上游开源项目改造，各自目录保留 MIT `LICENSE`。
 
-## Theme capability catalog
+## 主题能力目录
 
-`capabilities.json` is the single source for shared Floor and optional Extra capabilities, with bilingual names/descriptions; `themes.json` carries each theme's positioning label and capability keys. See [THEMES.md](./THEMES.md#主题能力目录069).
+`capabilities.json` 是共享地板能力与可选额外能力的唯一来源，提供中英双语名称与说明；`themes.json` 登记每套主题的定位标签与能力 key。详见 [THEMES.md](./THEMES.md#主题能力目录069)。

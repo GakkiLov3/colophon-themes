@@ -704,6 +704,27 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, manifest.capabilities && typeof manifest.capabilities === "object", "capabilities 必须是对象");
   warnOrFail(theme, typeof manifest.capabilities?.catalog === "number", "capabilities.catalog 必须是数字");
   warnOrFail(theme, Array.isArray(manifest.capabilities?.provides), "capabilities.provides 必须是数组");
+  const catalogEntries = Array.isArray(CAPABILITY_CATALOG.capabilities) ? CAPABILITY_CATALOG.capabilities : [];
+  warnOrFail(theme, catalogEntries.length > 0, "capabilities.json 必须包含非空 capabilities 数组");
+  const catalogKeys = new Set();
+  let catalogFloors = 0;
+  for (const entry of catalogEntries) {
+    const validObject = typeof entry === "object" && entry !== null && !Array.isArray(entry);
+    warnOrFail(theme, validObject, "capabilities.json 条目必须是对象");
+    if (!validObject) continue;
+    const keyOk = typeof entry.key === "string" && entry.key.trim().length > 0;
+    warnOrFail(theme, keyOk, "capabilities.json 条目的 key 必须是非空字符串");
+    if (keyOk) {
+      warnOrFail(theme, !catalogKeys.has(entry.key), `capabilities.json 存在重复 key：${entry.key}`);
+      catalogKeys.add(entry.key);
+    }
+    for (const field of ["label", "labelEn", "description", "descriptionEn"]) {
+      warnOrFail(theme, typeof entry[field] === "string" && entry[field].trim().length > 0, `capabilities.json 条目 ${entry.key ?? "?"} 的 ${field} 必须是非空字符串`);
+    }
+    warnOrFail(theme, entry.tier === "floor" || entry.tier === "extra", `capabilities.json 条目 ${entry.key ?? "?"} 的 tier 必须是 floor 或 extra`);
+    if (entry.tier === "floor") catalogFloors += 1;
+  }
+  warnOrFail(theme, catalogFloors > 0, "capabilities.json 至少需要一项 tier=floor 的地板能力");
   const provided = new Set(manifest.capabilities.provides);
   warnOrFail(theme, provided.has("katex"), "capabilities.provides 缺少 katex（KaTeX 为基础能力）");
   warnOrFail(theme, provided.has("notes"), "capabilities.provides 缺少 notes（0.4 起小笺是所有主题的地板能力）");
