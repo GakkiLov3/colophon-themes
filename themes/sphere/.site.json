@@ -3,9 +3,9 @@
 	"name": "Astro Sphere",
 	"demo": "https://gakkilov3.github.io/colophon-sphere/",
 	"build": {
-		"packageManager": "npm",
+		"packageManager": "pnpm",
 		"node": "22",
-		"command": "npm run build",
+		"command": "pnpm build",
 		"output": "dist",
 		"rewriteBase": true
 	},
