@@ -1,0 +1,64 @@
+---
+import path from "node:path";
+import { readImageSize } from "../_colophon/images";
+import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
+import { formatProjectPeriod } from "../_colophon/i18n";
+import { siteBuildLang } from "../site";
+
+interface Props {
+  project: any;
+  index?: number;
+  eager?: boolean;
+}
+
+const { project, index = 0, eager = false } = Astro.props;
+const data = project.data;
+const isEn = siteBuildLang === "en";
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const detailHref = `${base}projects/${project.id}/`;
+const cover = (data.cover || "").trim();
+const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
+const coverSize = coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
+const link = data.link && isSafeLink(data.link) ? data.link.trim() : "";
+const period = formatProjectPeriod(data.start, data.end, siteBuildLang);
+const tags: string[] = Array.isArray(data.tags) ? data.tags : [];
+const order = String(data.order ?? 0).padStart(2, "0");
+---
+
+<article class="sf-project-card" data-project-period={period} data-project-order={order}>
+  <div class="sf-project-media">
+    <a class="sf-project-cover" href={detailHref} aria-label={data.title}>
+      {coverSafe ? (
+        <img
+          src={coverSafe}
+          alt={data.title}
+          width={coverSize?.width}
+          height={coverSize?.height}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      ) : (
+        <span class="sf-project-placeholder" aria-hidden="true">{order}</span>
+      )}
+    </a>
+    <div class="sf-project-pills">
+      <a class="sf-pill" href={detailHref}>{isEn ? "Details" : "查看详情"} <span aria-hidden="true">↗</span></a>
+      {link && (
+        <a class="sf-pill" href={link} target="_blank" rel="noopener noreferrer">{isEn ? "Website" : "访问网站"} <span aria-hidden="true">↗</span></a>
+      )}
+    </div>
+  </div>
+  <div class="sf-project-body">
+    <div class="sf-project-title-row">
+      <h3><a href={detailHref}>{data.title}</a></h3>
+      <a class="sf-project-arrow" href={detailHref} aria-label={data.title} aria-hidden="true" tabindex="-1">↗</a>
+    </div>
+    {period && <p class="sf-project-period">{period}</p>}
+    {data.description && <p class="sf-project-desc">{data.description}</p>}
+    {tags.length > 0 && (
+      <div class="sf-tags-row">
+        {tags.map((tag: string) => <span class="sf-chip">{tag}</span>)}
+      </div>
+    )}
+  </div>
+</article>

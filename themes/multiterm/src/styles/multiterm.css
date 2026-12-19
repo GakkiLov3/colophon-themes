@@ -134,8 +134,6 @@ body.mt-body button, body.mt-body input, body.mt-body textarea, body.mt-body sel
 .colophon-notes .notes-heatmap-card, .colophon-notes .notes-entry, .colophon-notes .notes-month-title { border-radius: 0; }
 .notes-page-header h1, .colophon-notes h1 { font-family: var(--mt-mono); font-weight: 700; text-transform: none; letter-spacing: -0.03em; }
 /* Footer */ .mt-footer { width: 100%; max-width: calc(var(--mt-max) + 2 * var(--mt-gutter)); margin: 2rem auto 0; padding: 2rem var(--mt-gutter) 2.5rem; border-top: 2px solid var(--mt-line); background: var(--mt-paper); }
-.mt-footer-poster { font-family: var(--mt-mono); font-weight: 400; font-size: clamp(1.25rem, 3.4vw, 2.2rem); letter-spacing: -0.02em; text-transform: none; line-height: 1.2; color: var(--mt-accent); opacity: 0.7; margin-bottom: 1.4rem; }
-.mt-footer-year { color: var(--mt-muted); }
 .mt-footer-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
 .mt-footer-col { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
 .mt-footer-col strong { font-family: var(--mt-mono); font-weight: 700; text-transform: none; letter-spacing: -0.02em; }
@@ -154,6 +152,7 @@ body.mt-body button, body.mt-body input, body.mt-body textarea, body.mt-body sel
   .mt-nav { order: 3; width: 100%; margin-left: 0; gap: 0.25rem 0.9rem; }
   .mt-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mt-footer-grid > :last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 720px) {
 .mt-top { gap: 0.5rem 0.75rem; padding-top: 0.65rem; padding-bottom: 0.65rem; }
 .mt-main > .mt-hero { margin-top: 1rem; padding: 1.1rem; }
@@ -163,7 +162,6 @@ body.mt-body button, body.mt-body input, body.mt-body textarea, body.mt-body sel
 .mt-journal-item { grid-template-columns: 1fr auto; gap: 0.5rem 0.9rem; }
 .mt-journal-item time { grid-column: 1 / -1; font-family: var(--mt-mono); font-size: 0.68rem; color: var(--mt-muted); text-transform: none; letter-spacing: 0; }
 .mt-hero-name { font-size: clamp(1.8rem, 10vw, 2.8rem); }
-.mt-footer-poster { font-size: clamp(1.8rem, 13vw, 3.2rem); }
 .mt-footer-grid { grid-template-columns: 1fr; }
 .mt-footer-grid > :last-child { grid-column: auto; }
 .notes-page-header { margin-top: 1.6rem; }
@@ -208,6 +206,5 @@ body.mt-body button, body.mt-body input, body.mt-body textarea, body.mt-body sel
 .colophon-notes .notes-heatmap-card, .colophon-notes .notes-entry { border-radius: 8px; }
 .notes-page-header { width: 100%; max-width: 48rem; margin: 2.2rem auto 1rem; }
 .notes-page-header p { color: var(--mt-muted); font-family: var(--mt-mono); font-size: 0.78rem; }
-.mt-footer-poster span:first-child::before { content: "$ echo "; color: var(--mt-muted); }
 .mt-main h1:not(.mt-hero-title):not(.mt-page-head h1) { font-family: var(--mt-mono); font-weight: 700; text-transform: none; letter-spacing: -0.035em; }
 .mt-main > .mt-works-grid--all { grid-template-columns: 1fr; }

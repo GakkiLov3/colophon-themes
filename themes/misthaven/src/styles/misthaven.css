@@ -1,4 +1,4 @@
-/* Misthaven for Colophon — themed visual layer with shared Colophon floors. System font stacks; optional KaTeX woff2 via shared floor. */
+/* Misthaven for Colophon — themed visual layer with shared Colophon floors.
    Paper / ink tokens, hue-driven signal colour, heavy display type and
    rules-as-structure. System font stacks only (no packaged woff/ttf). */
 
@@ -229,8 +229,6 @@ html[data-theme="dark"] .mh-shape-a { mix-blend-mode: screen; opacity: 0.8; }
 
 /* ---------- Footer ---------- */
 .mh-footer { border-top: 3px solid var(--mh-ink); background: var(--mh-panel); margin-top: clamp(2rem, 5vw, 4rem); }
-.mh-footer-poster { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; max-width: var(--mh-max); margin: 0 auto; padding: 1rem var(--mh-gutter) 0; font-family: var(--mh-display); font-size: clamp(3.5rem, 14vw, 11rem); line-height: 0.88; color: var(--mh-accent); text-transform: uppercase; overflow: hidden; }
-.mh-footer-year { font-size: clamp(1rem, 2.5vw, 2rem); font-family: var(--mh-mono); color: var(--mh-ink); }
 .mh-footer-grid { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-start; max-width: var(--mh-max); margin: 0 auto; padding: 1.25rem var(--mh-gutter) 2rem; border-top: 2px solid var(--mh-ink); font-size: 0.9rem; }
 .mh-footer-col { display: flex; flex-direction: column; gap: 0.4rem; max-width: 30rem; }
 .mh-footer-col p { margin: 0; color: var(--mh-muted); }
@@ -403,7 +401,7 @@ body.mh-body {
 .mh-top-search .colophon-search-field { height: 2rem; border-radius: 999px; border: 1px solid var(--mh-line); background: var(--mh-panel); font-size: 0.82rem; }
 .mh-search-link, .mh-theme-toggle { width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--mh-line); background: var(--mh-panel); font-size: 0.95rem; }
 .mh-search-link:hover, .mh-theme-toggle:hover { background: var(--mh-accent-surface); color: var(--mh-accent-ink); border-color: transparent; }
-.mh-main > .mh-hero { max-width: 46rem; margin: 3rem auto 1.5rem; padding: 1rem var(--mh-gutter) 0; text-align: center; }
+.mh-main > .mh-hero { max-width: 46rem; margin: 3rem auto 1.5rem; padding: 1rem var(--mh-gutter) clamp(1.8rem, 4vw, 2.75rem); text-align: center; }
 .mh-shape { display: none; }
 .mh-kicker { justify-content: center; font-family: var(--mh-mono); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mh-muted); }
 .mh-kicker span { color: var(--mh-muted); }
@@ -460,7 +458,6 @@ body.mh-body {
 .prose pre { border-radius: 12px; border: 1px solid var(--mh-line); box-shadow: none; background: #10151b; }
 .prose img { border: 0; border-radius: 12px; }
 .mh-footer { border-top: 1px solid var(--mh-line); background: color-mix(in srgb, var(--mh-panel) 70%, transparent); margin-top: 2rem; }
-.mh-footer-poster { display: none; }
 .mh-footer-grid { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; text-align: center; padding: 2rem var(--mh-gutter) 1.2rem; }
 .mh-footer-col { align-items: center; text-align: center; }
 .mh-footer-col p { color: var(--mh-muted); font-size: 0.85rem; }

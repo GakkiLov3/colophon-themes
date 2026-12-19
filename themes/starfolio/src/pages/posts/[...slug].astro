@@ -20,6 +20,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const published = post.data.published.toISOString().slice(0, 10);
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const isEn = siteBuildLang === "en";
 ---
 
 <Base
@@ -30,18 +31,30 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
   publishedDate={post.data.published}
   tags={post.data.tags}
 >
-  <article class="prose" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
-    <h1>{post.data.title}</h1>
-    <p class="muted"><time datetime={published}>{formatDate(post.data.published)}</time></p>
-    {post.data.tags.length > 0 && (
-      <p>
-        {post.data.tags.map((tag) => (
-          <a href={`/tags/${tagSlug(tag)}/`}>#{tag} </a>
-        ))}
-      </p>
+  <article class="sf-post">
+    <p class="sf-back"><a href="/posts/">← {isEn ? "All posts" : t("posts")}</a></p>
+    <header class="sf-post-head">
+      <h1>{post.data.title}</h1>
+      <div class="sf-post-meta">
+        <time datetime={published}>{formatDate(post.data.published)}</time>
+        {post.data.tags.length > 0 && (
+          <span class="sf-tags-row">
+            {post.data.tags.map((tag) => (
+              <a class="sf-chip sf-chip--link" href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>
+            ))}
+          </span>
+        )}
+      </div>
+    </header>
+    {post.data.cover && (
+      <figure class="sf-post-cover">
+        <img src={post.data.cover} alt={post.data.title} loading="eager" decoding="async" />
+      </figure>
     )}
-    <Content />
+    <div class="prose sf-prose" lang={contentLangAttr(post.data.lang, siteDefaultLanguage)}>
+      <Content />
+    </div>
+    <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
+    <p class="sf-back sf-back--bottom"><a href="/posts/">← {t("backToPosts")}</a></p>
   </article>
-  <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
-  <p><a href="/posts/">← {t("backToPosts")}</a></p>
 </Base>

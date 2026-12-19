@@ -1,65 +1,28 @@
 ---
 import { getCollection } from "astro:content";
-import path from "node:path";
 import { localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
-import { isSafeAssetUrl, isSafeLink } from "../../_colophon/social";
-import { formatProjectPeriod } from "../../_colophon/i18n";
-import { readImageSize } from "../../_colophon/images";
+import ProjectCard from "../../components/ProjectCard.astro";
 import { siteBuildLang } from "../../site";
 import { t } from "../../i18n";
 
+const isEn = siteBuildLang === "en";
 const projects = localizeEntries(await getCollection("projects"), siteBuildLang).sort(
   (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
 ---
 
-<Base title={t("projects")}>
+<Base title={t("projects")} description={isEn ? "Selected work — process notes and details inside." : "精选作品：记录过程、取舍与最终呈现。"}>
   <header class="sf-page-head">
-    <p class="sf-kicker">02 / INDEX</p>
-    <h1>{t("projects")}</h1>
-    <p class="sf-page-lead">{siteBuildLang === "en" ? 'Selected work — notes, process and details inside.' : '精选作品：记录过程、取舍与最终呈现。'}</p>
+    <p class="sf-eyebrow">02 / {isEn ? "Projects" : "作品"}</p>
+    <h1 class="sf-page-title">{t("projects")}</h1>
+    <p class="sf-page-lead">{isEn ? "Selected work — notes, process and details inside." : "精选作品：记录过程、取舍与最终呈现。"}</p>
   </header>
   {projects.length === 0 ? (
     <p class="sf-muted">{t("noProjects")}</p>
   ) : (
-    <div class="sf-works-grid sf-works-grid--all">
-      {projects.map((project, index) => {
-        const link = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
-        const cover = (project.data.cover || "").trim();
-        const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
-        const coverSize = coverSafe.startsWith("/")
-          ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe)
-          : null;
-        const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
-        return (
-          <article class="sf-work" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
-            <a class="sf-work-cover" href={`/projects/${project.id}/`} aria-label={project.data.title}>
-              {coverSafe ? (
-                <img
-                  src={coverSafe}
-                  alt={project.data.title}
-                  width={coverSize?.width}
-                  height={coverSize?.height}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              ) : (
-                <span class="sf-work-placeholder" aria-hidden="true">{String(project.data.order ?? index + 1).padStart(2, "0")}</span>
-              )}
-            </a>
-            <div class="sf-work-body">
-              <p class="sf-work-index">{String(index + 1).padStart(2, "0")} / {period || project.data.start || "—"}</p>
-              <h2><a href={`/projects/${project.id}/`}>{project.data.title}</a></h2>
-              {project.data.description && <p>{project.data.description}</p>}
-              <p class="sf-work-links">
-                <a class="sf-text-link" href={`/projects/${project.id}/`}>{t("viewProject")}</a>
-                {link && <a class="sf-text-link" href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a>}
-              </p>
-            </div>
-          </article>
-        );
-      })}
+    <div class="sf-projects-grid sf-projects-grid--all">
+      {projects.map((project, index) => <ProjectCard project={project} index={index} eager={index < 2} />)}
     </div>
   )}
 </Base>

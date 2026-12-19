@@ -1,7 +1,7 @@
 {
   "id": "starfolio",
   "name": "Starfolio",
-  "description": "现代开发者作品集：简历式首屏、精选项目与清爽的文章列表。",
+  "description": "极简开发者作品集：居中单栏、点阵首屏、双列项目卡片与悬浮 Dock。",
   "demo": "https://gakkilov3.github.io/colophon-starfolio/",
   "build": {
     "packageManager": "pnpm",
@@ -138,5 +138,5 @@
       "themeColor"
     ]
   },
-  "descriptionEn": "Modern developer portfolio: résumé-style hero, selected projects and clean journal."
+  "descriptionEn": "Minimal developer portfolio: centered column, dotted hero grid, two-column project cards and a floating dock."
 }

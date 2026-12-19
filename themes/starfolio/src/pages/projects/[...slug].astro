@@ -23,58 +23,39 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const cover = (project.data.cover || "").trim();
 const coverSafe = cover && isSafeAssetUrl(cover) ? cover : "";
-const coverSize =
-  coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
+const coverSize = coverSafe.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), coverSafe) : null;
 const link = project.data.link && isSafeLink(project.data.link) ? project.data.link.trim() : "";
 const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const isEn = siteBuildLang === "en";
 const orderLabel = String(project.data.order ?? 0).padStart(2, "0");
+const tags: string[] = Array.isArray(project.data.tags) ? project.data.tags : [];
 ---
 
-<Base
-  title={project.data.title}
-  description={project.data.description}
-  shareImage={coverSafe || undefined}
-  isArticle={false}
->
+<Base title={project.data.title} description={project.data.description} shareImage={coverSafe || undefined} isArticle={false}>
   <article class="sf-case">
     <p class="sf-back"><a href="/projects/">← {t("backToProjects")}</a></p>
     <header class="sf-case-head">
-      <p class="sf-kicker">{siteBuildLang === "en" ? 'Project' : '项目'} / {orderLabel} / {period || "—"}</p>
+      <p class="sf-eyebrow">{isEn ? "Project" : "项目"} / {orderLabel}{period ? ` / ${period}` : ""}</p>
       <h1>{project.data.title}</h1>
       {project.data.description && <p class="sf-page-lead">{project.data.description}</p>}
-      {link && (
-        <p class="sf-case-link">
-          <a class="sf-btn sf-btn--solid" href={link} target="_blank" rel="noopener noreferrer">{t("viewProject")}</a>
-        </p>
-      )}
+      <div class="sf-case-meta-row">
+        {period && <span class="sf-chip" data-project-period={period}>{period}</span>}
+        {tags.map((tag: string) => <span class="sf-chip">{tag}</span>)}
+        {link && (
+          <a class="sf-btn sf-btn--primary" href={link} target="_blank" rel="noopener noreferrer">{isEn ? "Visit website" : "访问网站"} <span aria-hidden="true">↗</span></a>
+        )}
+      </div>
     </header>
     {coverSafe && (
       <figure class="sf-case-cover">
-        <img
-          src={coverSafe}
-          alt={project.data.title}
-          width={coverSize?.width}
-          height={coverSize?.height}
-          loading="eager"
-          decoding="async"
-        />
+        <img src={coverSafe} alt={project.data.title} width={coverSize?.width} height={coverSize?.height} loading="eager" decoding="async" />
       </figure>
     )}
-    <div class="sf-case-grid">
-      <aside class="sf-case-meta" aria-label={isEn ? "Project details" : "作品信息"}>
-        <dl>
-          {period && (<><dt>{isEn ? "Period" : "时间"}</dt><dd>{period}</dd></>)}
-          <dt>{isEn ? "Order" : "编号"}</dt><dd>{orderLabel}</dd>
-          {link && (<><dt>{isEn ? "Link" : "链接"}</dt><dd><a href={link} target="_blank" rel="noopener noreferrer">{isEn ? "Visit" : "访问"} ↗</a></dd></>)}
-        </dl>
-        <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
-      </aside>
-      <div class="prose sf-case-body" lang={contentLangAttr(project.data.lang, siteDefaultLanguage)}>
-        <Content />
-      </div>
+    <div class="prose sf-prose sf-case-body" lang={contentLangAttr(project.data.lang, siteDefaultLanguage)}>
+      <Content />
     </div>
+    <div class="article-share"><Share url={shareUrl} lang={siteBuildLang} /></div>
     <p class="sf-back sf-back--bottom"><a href="/projects/">← {t("backToProjects")}</a></p>
   </article>
 </Base>

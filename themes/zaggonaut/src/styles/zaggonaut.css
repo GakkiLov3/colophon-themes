@@ -282,8 +282,6 @@ body.zg-body button, body.zg-body input, body.zg-body textarea, body.zg-body sel
   margin: 2rem auto 0; padding: 2rem var(--zg-gutter) 2.5rem;
   border-top: 2px solid var(--zg-line); background: var(--zg-paper);
 }
-.zg-footer-poster { font-family: var(--zg-display); font-weight: 700; font-size: clamp(2rem, 9vw, 6.2rem); letter-spacing: 0.01em; text-transform: uppercase; line-height: 1; color: var(--zg-ink); opacity: 0.16; margin-bottom: 1.4rem; }
-.zg-footer-year { color: var(--zg-accent); }
 .zg-footer-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
 .zg-footer-col { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
 .zg-footer-col strong { font-family: var(--zg-sans); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -317,7 +315,6 @@ body.zg-body button, body.zg-body input, body.zg-body textarea, body.zg-body sel
   .zg-journal-item { grid-template-columns: 1fr auto; gap: 0.5rem 0.9rem; }
   .zg-journal-item time { grid-column: 1 / -1; }
   .zg-hero-name { font-size: clamp(1.9rem, 11vw, 3rem); }
-  .zg-footer-poster { font-size: clamp(1.8rem, 13vw, 3.2rem); }
   .zg-footer-grid { grid-template-columns: 1fr; }
   .zg-footer-grid > :last-child { grid-column: auto; }
   .notes-page-header { margin-top: 1.6rem; }

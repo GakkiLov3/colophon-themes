@@ -4,7 +4,10 @@ import { t } from "../i18n";
 ---
 
 <Base title={`404 · ${t("notFoundTitle")}`} description={t("notFoundDesc")} noLanguageRedirect>
-  <h1>404 · {t("notFoundTitle")}</h1>
-  <p>{t("notFoundBody")}</p>
-  <p><a href="/">← {t("backToHome")}</a></p>
+  <div class="sf-empty">
+    <p class="sf-eyebrow">404</p>
+    <h1 class="sf-page-title">{t("notFoundTitle")}</h1>
+    <p class="sf-page-lead">{t("notFoundBody")}</p>
+    <p><a class="sf-btn sf-btn--primary" href="/">← {t("backToHome")}</a></p>
+  </div>
 </Base>

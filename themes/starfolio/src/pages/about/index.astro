@@ -1,21 +1,39 @@
 ---
 import { getCollection, render } from "astro:content";
 import { contentLangAttr, findLocalizedEntry } from "../../_colophon/localized-content";
-import { siteBuildLang, siteDefaultLanguage } from "../../site";
+import { siteBuildLang, siteDefaultLanguage, profileData, siteTitle } from "../../site";
 import Base from "../../layouts/Base.astro";
 import SocialLinks from "../../_colophon/SocialLinks.astro";
-import { profileData } from "../../site";
+import { isSafeAssetUrl } from "../../_colophon/social";
 import { t } from "../../i18n";
 
+const isEn = siteBuildLang === "en";
 const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
 const rendered = aboutEntry ? await render(aboutEntry) : null;
 const Content = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? rendered?.Content : undefined;
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+const initials = (profileData.name || siteTitle || "S").trim().split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase();
 ---
 
 <Base title={t("about")} description={profileData.bio || profileData.tagline}>
-  <h1>{t("about")}</h1>
-  <div class="prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
-    {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
+  <header class="sf-page-head sf-page-head--center">
+    <p class="sf-eyebrow">{isEn ? "About" : "关于"}</p>
+    <h1 class="sf-page-title">{t("about")}</h1>
+    {profileData.tagline && <p class="sf-page-lead">{profileData.tagline}</p>}
+  </header>
+  <div class="sf-about-block">
+    <div class="sf-about-identity">
+      <div class="sf-avatar sf-avatar--sm" aria-hidden={avatar ? undefined : "true"}>
+        {avatar ? <img src={avatar} alt={profileData.name || siteTitle} width="88" height="88" loading="eager" decoding="async" /> : <span>{initials}</span>}
+      </div>
+      <div>
+        <strong>{profileData.name || siteTitle}</strong>
+        {profileData.bio && <p>{profileData.bio}</p>}
+      </div>
+    </div>
+    <div class="prose sf-prose" lang={contentLangAttr(aboutEntry?.data.lang, siteDefaultLanguage)}>
+      {Content ? <Content /> : <p>{profileData.bio || profileData.tagline || profileData.name}</p>}
+    </div>
+    <SocialLinks profile={profileData} class="sf-about-social colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
   </div>
-  <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
 </Base>

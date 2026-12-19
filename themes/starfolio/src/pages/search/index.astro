@@ -15,13 +15,13 @@ const isEn = siteBuildLang === "en";
 ---
 
 <Base title={t("search")}>
-  <header class="sf-page-head">
-    <p class="sf-kicker">INDEX / SEARCH</p>
-    <h1>{t("search")}</h1>
-    <p class="sf-page-lead">{isEn ? "Search every post and project with ⌘/Ctrl + K. Notes and drafts stay private." : "在这里搜索全部文章与作品（⌘/Ctrl + K 可随时唤起）；小笺与草稿不会出现在索引中。"}</p>
+  <header class="sf-page-head sf-page-head--center">
+    <p class="sf-eyebrow">{isEn ? "Search" : "搜索"}</p>
+    <h1 class="sf-page-title">{t("search")}</h1>
+    <p class="sf-page-lead">{isEn ? "Search every post and project with ⌘/Ctrl + K. Notes and drafts stay private." : "搜索全部文章与作品（⌘/Ctrl + K 可随时唤起）；小笺与草稿不会出现在索引中。"}</p>
   </header>
   <div class="sf-search-panel">
     <SearchBox records={records} lang={siteBuildLang} />
   </div>
-  <p class="sf-back"><a href="/">← {t("backToHome")}</a></p>
+  <p class="sf-back sf-back--bottom"><a href="/">← {t("backToHome")}</a></p>
 </Base>

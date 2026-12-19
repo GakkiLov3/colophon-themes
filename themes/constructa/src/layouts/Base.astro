@@ -87,6 +87,20 @@ const isSearchPage = /\/search\/?$/.test(Astro.url.pathname);
 const isEn = siteBuildLang === "en";
 const searchHref = `${base}search/`;
 const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集 / 第 01 卷";
+const loaderPlates = [
+  { x: 33, y: 43, angle: -12, width: 39, height: 39, color: "var(--con-accent)" },
+  { x: 61, y: 38, angle: 9, width: 36, height: 38, color: "var(--con-ink)" },
+  { x: 42, y: 64, angle: -6, width: 44, height: 29, color: "var(--con-paper-2)" },
+  { x: 67, y: 61, angle: 13, width: 30, height: 33, color: "color-mix(in srgb, var(--con-accent) 55%, var(--con-paper))" },
+  { x: 49, y: 51, angle: -3, width: 40, height: 36, color: "color-mix(in srgb, var(--con-ink) 72%, var(--con-paper))" },
+  { x: 53, y: 57, angle: 7, width: 34, height: 37, color: "color-mix(in srgb, var(--con-accent) 28%, var(--con-paper-2))" },
+];
+const loaderStatus = {
+  loading: isEn ? "Assembling the page" : "正在装配页面",
+  fonts: isEn ? "Setting the type" : "正在排印文字",
+  ready: isEn ? "Composition ready" : "版面就绪",
+  enter: isEn ? "Enter site" : "进入网站",
+};
 ---
 
 <!doctype html>
@@ -101,6 +115,24 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
         } catch (e) {
           document.documentElement.dataset.theme = "light";
         }
+      })();
+    </script>
+    <script is:inline>
+      (function () {
+        try {
+          var root = document.documentElement;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("screen").matches) return;
+          root.classList.add("loader-active");
+          root.dataset.loaderState = "pending";
+          window.setTimeout(function () {
+            if (!root.classList.contains("loader-active")) return;
+            root.classList.remove("loader-active");
+            root.dataset.loaderState = "complete";
+            var overlay = document.querySelector("[data-site-loader]");
+            if (overlay) { overlay.hidden = true; overlay.setAttribute("aria-hidden", "true"); }
+            document.querySelectorAll("[data-loader-inert]").forEach(function (el) { el.inert = false; el.removeAttribute("data-loader-inert"); });
+          }, 7000);
+        } catch (e) {}
       })();
     </script>
     {siteKatex && <link rel="stylesheet" href={katexHref} />}
@@ -139,6 +171,33 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
   </head>
   <body class="con-body">
     <a class="skip-link" href="#main">{t("skipToContent")}</a>
+    <div class="site-loader" data-site-loader data-loader-minimum="1500" data-loader-max-wait="5000" role="presentation">
+      <div class="site-loader__grid" aria-hidden="true"></div>
+      <div class="site-loader__plates" aria-hidden="true">
+        {loaderPlates.map((plate, index) => (
+          <div
+            class="site-loader__plate"
+            data-loader-plate
+            data-loader-angle={plate.angle}
+            style={`--plate-color: ${plate.color}; --plate-x: ${plate.x}%; --plate-y: ${plate.y}%; --plate-width: ${plate.width}vw; --plate-height: ${plate.height}svh; --plate-angle: ${plate.angle}deg; --plate-order: ${index}`}
+          >
+            <span class="site-loader__plate-number">{String(index + 1).padStart(2, "0")}</span>
+          </div>
+        ))}
+      </div>
+      <div class="site-loader__masthead">
+        <span class="site-loader__brand">{siteTitle}</span>
+        <span class="site-loader__register" aria-hidden="true">01 / 06</span>
+      </div>
+      <div class="site-loader__wordmark" aria-hidden="true"><span class="site-loader__signature">✳</span><span>{siteTitle}</span></div>
+      <div class="site-loader__footer">
+        <p class="site-loader__status" role="status" aria-live="polite" data-loader-status>{isEn ? "Assembling the page" : "正在装配页面"}</p>
+        <span class="site-loader__marks" aria-hidden="true">
+          {loaderPlates.map((plate, index) => <span style={`--mark-color: ${plate.color}; --mark-index: ${index}`}></span>)}
+        </span>
+        <button class="site-loader__skip" type="button" data-loader-skip>{isEn ? "Enter site" : "进入网站"}<span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
     <header class="con-top">
       <a class="con-brand" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
         <span class="con-mark" aria-hidden="true">
@@ -185,10 +244,6 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
       <slot />
     </main>
     <footer class="con-footer">
-      <div class="con-footer-poster" aria-hidden="true">
-        <span>{isEn ? "CONSTRUCT" : "构成"}</span>
-        <span class="con-footer-year">{new Date().getFullYear()}</span>
-      </div>
       <div class="con-footer-grid">
         <div class="con-footer-col">
           <strong>{siteTitle}</strong>
@@ -259,6 +314,101 @@ const editionLabel = isEn ? "INDEPENDENT PORTFOLIO / VOL. 01" : "独立作品集
             }
           }
         });
+      })();
+    </script>
+    <script is:inline define:vars={{ loaderStatus }}>
+      (function () {
+        var root = document.documentElement;
+        var loader = document.querySelector("[data-site-loader]");
+        function release(result) {
+          if (loader && loader.dataset.loaderDone === "1") return;
+          if (loader) { loader.dataset.loaderDone = "1"; loader.hidden = true; loader.setAttribute("aria-hidden", "true"); }
+          root.classList.remove("loader-active");
+          root.dataset.loaderState = "complete";
+          root.dataset.loaderResult = result || "done";
+          document.querySelectorAll("[data-loader-inert]").forEach(function (el) { el.inert = false; el.removeAttribute("data-loader-inert"); });
+          var focusWasInLoader = loader && loader.contains(document.activeElement);
+          if (focusWasInLoader) { var main = document.getElementById("main"); if (main) main.focus({ preventScroll: true }); }
+        }
+        if (!loader || !root.classList.contains("loader-active") || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("screen").matches) {
+          release("bypassed");
+          return;
+        }
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var plates = Array.prototype.slice.call(loader.querySelectorAll("[data-loader-plate]"));
+        var status = loader.querySelector("[data-loader-status]");
+        var skip = loader.querySelector("[data-loader-skip]");
+        var wordmark = loader.querySelector(".site-loader__wordmark");
+        var started = performance.now();
+        var minimum = Number(loader.dataset.loaderMinimum) || 0;
+        var maxWait = Number(loader.dataset.loaderMaxWait) || 5000;
+        var completed = false, revealing = false, resourcesReady = false;
+        var timers = [];
+        function clearTimers() { timers.forEach(function (t) { clearTimeout(t); }); timers = []; }
+        function finish(result) { if (completed) return; completed = true; clearTimers(); release(result); }
+        root.dataset.loaderState = "assembling";
+        document.querySelectorAll(".con-top, #main, .con-footer, .skip-link").forEach(function (el) {
+          if (!el.inert) { el.inert = true; el.setAttribute("data-loader-inert", ""); }
+        });
+        var entranceDone = false;
+        plates.forEach(function (plate, index) {
+          var angle = Number(plate.dataset.loaderAngle) || 0;
+          var anim = plate.animate([
+            { opacity: 0, transform: "translate(-50%, -50%) translate(" + (index % 2 ? 45 : -45) + "px, " + (index % 2 ? -90 : 90) + "px) rotate(" + (angle + (index % 2 ? 9 : -9)) + "deg) scale(0.72)" },
+            { opacity: 1, transform: "translate(-50%, -50%) rotate(" + angle + "deg) scale(1)" }
+          ], { duration: 550, delay: index * 90, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" });
+          if (index === plates.length - 1) anim.onfinish = function () { entranceDone = true; maybeReveal(); };
+        });
+        if (status) status.textContent = loaderStatus.fonts;
+        var readyDone = false;
+        function markReady() {
+          if (readyDone) return; readyDone = true; resourcesReady = true;
+          if (status) status.textContent = loaderStatus.ready;
+          maybeReveal();
+        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(markReady, markReady);
+        else markReady();
+        timers.push(setTimeout(function () { readyDone = true; resourcesReady = false; maybeReveal(); }, maxWait));
+        function maybeReveal() {
+          if (completed || revealing) return;
+          if (!entranceDone || !readyDone) return;
+          revealing = true;
+          root.dataset.loaderState = "merging";
+          if (status) status.textContent = resourcesReady ? loaderStatus.ready : loaderStatus.enter;
+          var remaining = Math.max(0, minimum - (performance.now() - started));
+          timers.push(setTimeout(runExit, remaining));
+        }
+        function runExit() {
+          if (completed) return;
+          var exitDone = 0;
+          plates.forEach(function (plate, index) {
+            var cs = getComputedStyle(plate);
+            var anim = plate.animate([
+              { left: cs.left, top: cs.top, width: cs.width, height: cs.height, transform: cs.transform },
+              { left: "50%", top: "50%", width: "110vw", height: "110dvh", transform: "translate(-50%, -50%) rotate(0deg) scale(1)" }
+            ], { duration: 480, delay: index * 35, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" });
+            anim.onfinish = function () {
+              exitDone += 1;
+              if (exitDone === plates.length) finish("complete");
+            };
+          });
+          if (wordmark) wordmark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 300, fill: "both" });
+          timers.push(setTimeout(function () {
+            root.dataset.loaderState = "revealing";
+            loader.animate([
+              { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" },
+              { clipPath: "polygon(110% 0%, 100% 0%, 100% 100%, 110% 100%)" }
+            ], { duration: 650, delay: 580, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" });
+          }, 0));
+          timers.push(setTimeout(function () { finish("ready"); }, 1350));
+        }
+        if (skip) skip.addEventListener("click", function () { finish("skipped"); });
+        var mainSkip = document.querySelector(".skip-link");
+        if (mainSkip) mainSkip.addEventListener("click", function () { finish("skipped"); }, { once: true });
+        if (reduced.addEventListener) reduced.addEventListener("change", function (e) { if (e.matches) finish("reduced-motion"); });
+        window.addEventListener("beforeprint", function () { finish("print"); }, { once: true });
+        window.addEventListener("pageshow", function (e) { if (e.persisted) finish("restored"); });
+        timers.push(setTimeout(function () { finish("failed-open"); }, maxWait + 1800));
       })();
     </script>
   </body>

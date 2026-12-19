@@ -5,19 +5,26 @@ import { localizeEntries } from "../../_colophon/localized-content";
 import Base from "../../layouts/Base.astro";
 import { tagSlug, t } from "../../i18n";
 
+const isEn = siteBuildLang === "en";
 const posts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft);
-const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
+const counts = new Map<string, number>();
+for (const post of posts) for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
 <Base title={t("tags")}>
-  <h1>{t("tags")}</h1>
+  <header class="sf-page-head">
+    <p class="sf-eyebrow">{isEn ? "Tags" : "标签"}</p>
+    <h1 class="sf-page-title">{t("tags")}</h1>
+    <p class="sf-page-lead">{isEn ? "All topics across the journal." : "文章里出现过的全部话题。"}</p>
+  </header>
   {tags.length === 0 ? (
-    <p class="muted">{t("noTags")}</p>
+    <p class="sf-muted">{t("noTags")}</p>
   ) : (
-    <ul class="post-list">
-      {tags.map((tag) => (
-        <li><a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a></li>
+    <div class="sf-topics sf-topics--page">
+      {tags.map(([tag, count]) => (
+        <a class="sf-chip sf-chip--link" href={`/tags/${tagSlug(tag)}/`}>#{tag} <span class="sf-chip-count">{count}</span></a>
       ))}
-    </ul>
+    </div>
   )}
 </Base>

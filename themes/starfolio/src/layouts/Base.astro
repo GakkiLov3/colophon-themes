@@ -8,13 +8,11 @@ import CodeCopy from "../_colophon/CodeCopy.astro";
 import Analytics from "../_colophon/analytics.astro";
 import LanguageSwitcher from "../_colophon/LanguageSwitcher.astro";
 import ColophonCredit from "../_colophon/ColophonCredit.astro";
-import SocialLinks from "../_colophon/SocialLinks.astro";
 import { toHtmlLang } from "../_colophon/head";
 import { siteRootBase } from "../_colophon/multilingual";
 import katexHref from "katex/dist/katex.css?url";
 import { normalizeNotes, noteHref, isNoteNavActive } from "../_colophon/notes";
-import SearchBox from "../_colophon/Search.astro";
-import { buildSearchRecords } from "../_colophon/search";
+import { normalizeSocial, socialIcon } from "../_colophon/social";
 import { t } from "../i18n";
 import {
   menuLinks,
@@ -56,10 +54,6 @@ const contentCounts = {
   projects: localizedProjects.length,
   notes: normalizeNotes(await getCollection("notes")).length,
 };
-const searchRecords = [
-  ...buildSearchRecords(localizedPosts, "post", base),
-  ...buildSearchRecords(localizedProjects, "project", base),
-];
 const currentPath = Astro.url.pathname;
 const navHref = (path: string) => {
   const clean = path.trim();
@@ -82,15 +76,29 @@ const labels: Record<string, string> = {
   "/tags/": t("tags"),
   "/about/": t("about"),
 };
-const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
-const isSearchPage = /\/search\/?$/.test(Astro.url.pathname);
-const isEn = siteBuildLang === "en";
 const searchHref = `${base}search/`;
-const editionLabel = isEn ? 'INDEPENDENT PORTFOLIO / VOL. 01' : '独立作品集 / 第 01 卷';
+const isEn = siteBuildLang === "en";
+
+const dockIcons: Record<string, string> = {
+  "/": '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  "/posts/": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>',
+  "/projects/": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  "/notes/": '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  "/archive/": '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  "/tags/": '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+  "/about/": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+};
+const dockSocials = normalizeSocial(profileData).filter((item) => item.linkable).slice(0, 5);
+const dockExtras = new Set(["/archive/", "/tags/", "/about/"]);
 ---
 
 <!doctype html>
-<html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+<html
+  lang={toHtmlLang(siteBuildLang)}
+  data-colophon-build-lang={siteBuildLang}
+  data-theme="light"
+  style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}
+>
   <head>
     <script is:inline>
       (function () {
@@ -124,8 +132,8 @@ const editionLabel = isEn ? 'INDEPENDENT PORTFOLIO / VOL. 01' : '独立作品集
       robots={siteRobots}
       rss={siteRss}
       verification={siteVerification}
-      themeColorLight="#fbfbfd"
-      themeColorDark="#0b0d12"
+      themeColorLight="#ffffff"
+      themeColorDark="#111111"
       languages={siteLanguages}
       defaultLanguage={siteDefaultLanguage}
       noLanguageRedirect={noLanguageRedirect}
@@ -137,71 +145,29 @@ const editionLabel = isEn ? 'INDEPENDENT PORTFOLIO / VOL. 01' : '独立作品集
       )}
     </Head>
   </head>
-  <body class="sf-body">
+  <body class="sf-body" data-search-href={searchHref}>
     <a class="skip-link" href="#main">{t("skipToContent")}</a>
-    <header class="sf-top">
-      <a class="sf-brand" href={base} aria-label={`${siteTitle} · ${t("home")}`}>
-        <span class="sf-mark" aria-hidden="true">
-          {siteIdentity.logo ? <img src={siteIdentity.logo} alt="" width="34" height="34" decoding="async" /> : <span>S</span>}
-        </span>
-        <span class="sf-brand-text">
-          <strong>{siteTitle}</strong>
-          <small>{editionLabel}</small>
-        </span>
-      </a>
-      <nav class="sf-nav" aria-label={t("mainNav")}>
-        {menuLinks.map((link, index) => {
-          const href = navHref(link.path);
-          const active = isNoteNavActive(href, currentPath, base);
-          const text = link.title || labels[link.path] || link.path;
-          return (
-            <a href={href} aria-current={active ? "page" : undefined}>
-              <span class="sf-nav-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <span>{text}</span>
-            </a>
-          );
-        })}
-      </nav>
-      <div class="sf-tools">
-        {!isNotesPage && !isSearchPage && (
-          <div class="sf-top-search">
-            <SearchBox records={searchRecords} lang={siteBuildLang} />
-          </div>
-        )}
-        <a
-          class:list={["sf-search-link", { "sf-search-link--visible": isNotesPage || isSearchPage }]}
-          href={searchHref}
-          aria-label={t("search")}
-          title={`${t("search")} (Ctrl/⌘ K)`}
-        >
-          <span aria-hidden="true">⌕</span>
-        </a>
-        <button type="button" id="template-theme-toggle" class="sf-theme-toggle" aria-label={t("toggleTheme")} aria-pressed="false">
-          <span aria-hidden="true">◐</span>
-        </button>
-      </div>
-    </header>
-    <main id="main" class="sf-main">
-      <slot />
-    </main>
-    <footer class="sf-footer">
-      <div class="sf-footer-poster" aria-hidden="true">
-        <span>{isEn ? 'STARFOLIO' : '星轨'}</span>
-        <span class="sf-footer-year">{new Date().getFullYear()}</span>
-      </div>
-      <div class="sf-footer-grid">
-        <div class="sf-footer-col">
-          <strong>{siteTitle}</strong>
-          <p>{siteIdentity.footer || `© ${new Date().getFullYear()} ${siteTitle}`}</p>
-          <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
-        </div>
-        <nav data-content-card aria-label={t("content")} class="content-card sf-content-card">
-          <span class="content-card-title">{t("content")}</span>
+    <div class="sf-grid-bg" aria-hidden="true"></div>
+    <div class="sf-shell">
+      <main id="main" class="sf-main" tabindex="-1">
+        <slot />
+      </main>
+
+      <footer class="sf-footer">
+        <nav class="sf-footer-nav" aria-label={t("footerNav")}>
+          {menuLinks.map((link) => {
+            const href = navHref(link.path);
+            const active = isNoteNavActive(href, currentPath, base);
+            return <a href={href} aria-current={active ? "page" : undefined}>{link.title || labels[link.path] || link.path}</a>;
+          })}
+        </nav>
+        <nav data-content-card aria-label={t("content")} class="sf-content-card">
+          <span class="sf-content-title">{t("content")}</span>
           <a data-content-link="posts" href={base}>{t("posts")} <span data-count="posts">{contentCounts.posts}</span></a>
           <a data-content-link="projects" href={`${base}projects/`}>{t("projects")} <span data-count="projects">{contentCounts.projects}</span></a>
           <a data-content-link="notes" href={noteHref(base, "notes/")}>{t("notes")} <span data-count="notes">{contentCounts.notes}</span></a>
         </nav>
-        <div class="sf-footer-col sf-footer-meta">
+        <div class="sf-footer-meta">
           <LanguageSwitcher
             languages={siteLanguages}
             current={siteBuildLang}
@@ -213,20 +179,77 @@ const editionLabel = isEn ? 'INDEPENDENT PORTFOLIO / VOL. 01' : '独立作品集
           <a href={sitemapHref}>{t("sitemap")}</a>
           <ColophonCredit />
         </div>
-      </div>
-    </footer>
+        <p class="sf-copyright">{siteIdentity.footer || `© ${new Date().getFullYear()} ${siteTitle}`}</p>
+      </footer>
+    </div>
+
+    <div class="sf-dock-wrap">
+      <nav class="sf-dock" aria-label={isEn ? "Quick navigation" : "快捷导航"}>
+        {menuLinks.map((link) => {
+          const href = navHref(link.path);
+          const active = isNoteNavActive(href, currentPath, base);
+          const label = link.title || labels[link.path] || link.path;
+          return (
+            <a
+              class:list={["sf-dock-item", { "sf-dock-extra": dockExtras.has(link.path) }]}
+              href={href}
+              aria-label={label}
+              title={label}
+              data-tip={label}
+              aria-current={active ? "page" : undefined}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={dockIcons[link.path] ?? dockIcons["/"]} />
+              <span class="sr-only">{label}</span>
+            </a>
+          );
+        })}
+        <a class="sf-dock-item" href={searchHref} aria-label={t("search")} title={t("search")} data-tip={t("search")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">{t("search")}</span>
+        </a>
+        {dockSocials.length > 0 && (
+          <>
+            <span class="sf-dock-sep" aria-hidden="true"></span>
+            {dockSocials.map((item) => {
+              const external = !/^mailto:/i.test(item.href);
+              return (
+                <a
+                  class="sf-dock-item"
+                  href={item.href}
+                  aria-label={item.name}
+                  title={item.name}
+                  data-tip={item.name}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                >
+                  <Fragment set:html={socialIcon(item.kind)} />
+                </a>
+              );
+            })}
+          </>
+        )}
+        <span class="sf-dock-sep" aria-hidden="true"></span>
+        <button type="button" id="template-theme-toggle" class="sf-dock-item sf-theme-toggle" aria-label={t("toggleTheme")} aria-pressed="false" title={t("toggleTheme")} data-tip={t("toggleTheme")}>
+          <svg class="sf-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></svg>
+          <svg class="sf-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </nav>
+    </div>
+
     <Analytics id={siteAnalytics.id} showOnSite={siteAnalytics.showOnSite} variant="both" path={Astro.url.pathname} suffix={siteBuildLang.startsWith("zh") ? " 次阅读" : " views"} />
     <CodeCopy copyLabel={t("copyCode")} copiedLabel={t("copied")} />
     <script is:inline>
       (function () {
+        var root = document.documentElement;
+        var searchHref = document.body.dataset.searchHref || "/search/";
         var button = document.getElementById("template-theme-toggle");
         function applyTheme(dark) {
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          root.dataset.theme = dark ? "dark" : "light";
           if (button) button.setAttribute("aria-pressed", String(dark));
         }
-        applyTheme(document.documentElement.dataset.theme === "dark");
+        applyTheme(root.dataset.theme === "dark");
         button?.addEventListener("click", function () {
-          var dark = document.documentElement.dataset.theme !== "dark";
+          var dark = root.dataset.theme !== "dark";
           applyTheme(dark);
           try { localStorage.setItem("colophon.theme", dark ? "dark" : "light"); } catch (e) {}
         });
@@ -234,29 +257,11 @@ const editionLabel = isEn ? 'INDEPENDENT PORTFOLIO / VOL. 01' : '独立作品集
           try { if (localStorage.getItem("colophon.theme")) return; } catch (e) {}
           applyTheme(event.matches);
         });
-        // Section reveals (CSS transitions only; disabled under reduced motion).
-        try {
-          if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
-            var io = new IntersectionObserver(function (entries) {
-              entries.forEach(function (entry) {
-                if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
-              });
-            }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-            document.querySelectorAll(".sf-work, .sf-journal-item, .sf-section-head").forEach(function (el) {
-              el.classList.add("sf-reveal"); io.observe(el);
-            });
-          }
-        } catch (e) {}
-        // Cmd/Ctrl+K focuses the shared search input (top bar or /search/ page).
         document.addEventListener("keydown", function (event) {
           if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
-            var input = document.querySelector("[data-colophon-search-input]");
-            if (input) {
-              event.preventDefault(); input.focus(); input.select?.();
-            } else {
-              var searchLink = document.querySelector(".sf-search-link");
-              if (searchLink) { event.preventDefault(); window.location.href = searchLink.href; }
-            }
+            var input = document.getElementById("colophon-search-input");
+            if (input) { event.preventDefault(); input.focus(); input.select?.(); }
+            else { event.preventDefault(); window.location.href = searchHref; }
           }
         });
       })();

@@ -15,6 +15,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const totalPosts = localizeEntries(await getCollection("posts"), siteBuildLang).filter((post) => !post.data.draft).length;
+const isEn = siteBuildLang === "en";
 
 interface Props {
   page: Page<CollectionEntry<"posts">>;
@@ -24,12 +25,15 @@ const { page } = Astro.props;
 ---
 
 <Base title={t("posts")} prevUrl={page.url.prev} nextUrl={page.url.next}>
-  <h1>{t("posts")}</h1>
-  <p class="muted">{formatPostCount(totalPosts)}</p>
+  <header class="sf-page-head">
+    <p class="sf-eyebrow">01 / {isEn ? "Writing" : "文章"}</p>
+    <h1 class="sf-page-title">{t("posts")}</h1>
+    <p class="sf-page-lead">{formatPostCount(totalPosts)} {isEn ? "— long-form notes on design, making and teaching." : "——关于设计、动手与教学的长期记录。"}</p>
+  </header>
   {page.data.length === 0 ? (
-    <p class="muted">{t("noPosts")}</p>
+    <p class="sf-muted">{t("noPosts")}</p>
   ) : (
-    <ul class="post-list">
+    <ul class="post-list sf-post-list">
       {page.data.map((post) => (
         <li>
           <a href={`/posts/${post.id}/`}>{post.data.title}</a>

@@ -681,3 +681,79 @@ html {
 .pagination-info {
   @apply text-sm text-(--text-secondary) text-center mb-2;
 }
+
+
+/* Colophon prose theming: Tailwind Typography defaults are light-only; map to Firefly tokens in both themes. */
+.prose {
+    --tw-prose-body: oklch(0.34 0.02 var(--hue));
+    --tw-prose-headings: oklch(0.2 0.02 var(--hue));
+    --tw-prose-lead: oklch(0.4 0.02 var(--hue));
+    --tw-prose-links: oklch(0.48 0.14 var(--hue));
+    --tw-prose-bold: oklch(0.2 0.02 var(--hue));
+    --tw-prose-counters: oklch(0.48 0.03 var(--hue));
+    --tw-prose-bullets: oklch(0.62 0.05 var(--hue));
+    --tw-prose-hr: var(--line-color);
+    --tw-prose-quotes: oklch(0.28 0.02 var(--hue));
+    --tw-prose-quote-borders: var(--primary);
+    --tw-prose-captions: oklch(0.5 0.02 var(--hue));
+    --tw-prose-code: oklch(0.28 0.03 var(--hue));
+    --tw-prose-pre-code: oklch(0.92 0.015 var(--hue));
+    --tw-prose-pre-bg: var(--codeblock-bg);
+    --tw-prose-th-borders: var(--line-color);
+    --tw-prose-td-borders: var(--line-divider);
+    color: var(--tw-prose-body);
+}
+:root.dark .prose,
+.dark .prose {
+    --tw-prose-body: oklch(0.86 0.015 var(--hue));
+    --tw-prose-headings: oklch(0.97 0.005 var(--hue));
+    --tw-prose-lead: oklch(0.82 0.015 var(--hue));
+    --tw-prose-links: oklch(0.8 0.13 var(--hue));
+    --tw-prose-bold: oklch(0.97 0.005 var(--hue));
+    --tw-prose-counters: oklch(0.8 0.02 var(--hue));
+    --tw-prose-bullets: oklch(0.7 0.04 var(--hue));
+    --tw-prose-hr: var(--line-color);
+    --tw-prose-quotes: oklch(0.9 0.015 var(--hue));
+    --tw-prose-quote-borders: var(--primary);
+    --tw-prose-captions: oklch(0.78 0.015 var(--hue));
+    --tw-prose-code: oklch(0.9 0.02 var(--hue));
+    --tw-prose-pre-code: oklch(0.92 0.015 var(--hue));
+    --tw-prose-pre-bg: var(--codeblock-bg);
+    --tw-prose-th-borders: var(--line-color);
+    --tw-prose-td-borders: var(--line-divider);
+    color: var(--tw-prose-body);
+}
+.prose :where(code):not(:where(pre code)) {
+    color: var(--tw-prose-code);
+    background: var(--inline-code-bg);
+    border-radius: 0.35rem;
+    padding: 0.12em 0.35em;
+    font-weight: 500;
+}
+.prose :where(code):not(:where(pre code))::before,
+.prose :where(code):not(:where(pre code))::after { content: none; }
+.prose :where(blockquote p):first-of-type::before,
+.prose :where(blockquote p):last-of-type::after { content: none; }
+
+/* Footer content counts: readable spacing between items (was "文章 17作品 5小笺 35"). */
+.colophon-content-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0.85rem;
+}
+.colophon-content-card .content-card-title { font-weight: 600; }
+.colophon-content-card a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    text-decoration: none;
+}
+.colophon-content-card a:hover { color: var(--primary); }
+.colophon-content-card a + a::before {
+    content: "·";
+    margin-right: 0.55rem;
+    opacity: 0.45;
+}
+.colophon-content-card [data-count] { font-variant-numeric: tabular-nums; opacity: 0.7; }

@@ -1,117 +1,148 @@
 ---
-import { getCollection } from "astro:content";
-import path from "node:path";
+import { getCollection, render } from "astro:content";
 import Base from "../layouts/Base.astro";
-import SocialLinks from "../_colophon/SocialLinks.astro";
-import { localizeEntries } from "../_colophon/localized-content";
-import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
-import { readImageSize } from "../_colophon/images";
-import { formatProjectPeriod } from "../_colophon/i18n";
+import ProjectCard from "../components/ProjectCard.astro";
+import { findLocalizedEntry, localizeEntries } from "../_colophon/localized-content";
+import { isSafeAssetUrl, normalizeSocial, socialIcon } from "../_colophon/social";
 import { profileData, siteBuildLang, siteTitle } from "../site";
-import { formatDate, t } from "../i18n";
+import { formatDate, tagSlug, t } from "../i18n";
 
 const isEn = siteBuildLang === "en";
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
 const posts = localizeEntries(await getCollection("posts"), siteBuildLang)
   .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
-  .slice(0, 4);
+  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 const projects = localizeEntries(await getCollection("projects"), siteBuildLang)
-  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
-  .slice(0, 3);
-const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const worksHref = `${base}projects/`;
-const coverFor = (cover: string | undefined) => {
-  const value = (cover || "").trim();
-  if (!value || !isSafeAssetUrl(value)) return { src: "", width: undefined, height: undefined };
-  const size = value.startsWith("/") ? readImageSize(path.resolve(process.cwd(), "public"), value) : null;
-  return { src: value, width: size?.width, height: size?.height };
-};
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+
+const recentPosts = posts.slice(0, 4);
+const featuredProjects = projects.slice(0, 4);
+const aboutEntry = findLocalizedEntry(await getCollection("spec"), "about", siteBuildLang);
+const renderedAbout = aboutEntry ? await render(aboutEntry) : null;
+const AboutContent = aboutEntry && aboutEntry.body && aboutEntry.body.trim() ? renderedAbout?.Content : undefined;
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const topTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 10);
+
+const avatar = typeof profileData.avatar === "string" && isSafeAssetUrl(profileData.avatar) ? profileData.avatar.trim() : "";
+const initials = (profileData.name || siteTitle || "S")
+  .trim()
+  .split(/\s+/)
+  .map((part: string) => part[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+const contactItems = normalizeSocial(profileData).slice(0, 6);
+const description = profileData.bio || profileData.tagline || "";
+const tagline = profileData.tagline && profileData.tagline !== profileData.bio ? profileData.tagline : "";
 ---
 
 <Base title={siteTitle}>
   <section class="sf-hero" aria-labelledby="sf-hero-title">
-    <p class="sf-kicker"><span>PORTFOLIO</span> / <span>{isEn ? 'SELECTED WORKS & NOTES' : '作品与手记'}</span> / <span>2026</span></p>
-    <h1 id="sf-hero-title" class="sf-hero-title">
-      <span class="sf-hero-name">{profileData.name || siteTitle}</span>
-    </h1>
-    <div class="sf-hero-foot">
-      <div class="sf-hero-copy">
-        {profileData.tagline && <p class="sf-hero-tagline">{profileData.tagline}</p>}
-        {profileData.bio && <p class="sf-hero-bio">{profileData.bio}</p>}
-        <SocialLinks profile={profileData} class="colophon-social" itemClass="colophon-social-item" linkClass="colophon-social-link" />
-      </div>
-      <nav class="sf-hero-actions" aria-label={isEn ? "Explore" : "开始浏览"}>
-        <a class="sf-btn sf-btn--solid" href={worksHref}>{isEn ? 'SELECTED WORKS' : '精选作品'} <span aria-hidden="true">→</span></a>
-        <a class="sf-btn" href="/about/">{isEn ? "ABOUT" : "关于"} <span aria-hidden="true">↗</span></a>
-      </nav>
+    <div class="sf-hero-copy">
+      <h1 id="sf-hero-title" class="sf-hero-title">{isEn ? "Hi, I'm " : "你好，我是"}{profileData.name || siteTitle}</h1>
+      {description && <p class="sf-hero-desc">{description}</p>}
+      {tagline && <p class="sf-hero-tagline">{tagline}</p>}
+    </div>
+    <div class="sf-avatar" aria-hidden={avatar ? undefined : "true"}>
+      {avatar ? (
+        <img src={avatar} alt={profileData.name || siteTitle} width="128" height="128" loading="eager" decoding="async" />
+      ) : (
+        <span>{initials}</span>
+      )}
     </div>
   </section>
 
-  <div class="sf-marquee" aria-hidden="true">
-    <div class="sf-marquee-track">
-      <span>{isEn ? 'DESIGN × CODE × TEACHING' : 'DESIGN × CODE × TEACHING'}</span><span>✳</span>
-      <span>{isEn ? 'SELECTED WORKS 2024 — 2026' : 'SELECTED WORKS 2024 — 2026'}</span><span>✳</span>
-      <span>{isEn ? 'OPEN TO COLLABORATION' : 'OPEN TO COLLABORATION'}</span><span>✳</span>
-      <span>{isEn ? 'DESIGN × CODE × TEACHING' : 'DESIGN × CODE × TEACHING'}</span><span>✳</span>
+  <section id="about" class="sf-section" aria-labelledby="sf-about-title">
+    <h2 id="sf-about-title" class="sf-h2">{isEn ? "About" : "关于"}</h2>
+    <div class="prose sf-prose">
+      {AboutContent ? <AboutContent /> : <p>{description}</p>}
     </div>
-  </div>
+    <p class="sf-section-link"><a class="sf-text-link" href={`${base}about/`}>{isEn ? "More about me" : "更多关于我"} <span aria-hidden="true">→</span></a></p>
+  </section>
 
-  <section class="sf-section" aria-labelledby="sf-works-title">
-    <header class="sf-section-head">
-      <p class="sf-section-num">01</p>
-      <h2 id="sf-works-title">{isEn ? "Selected works" : "精选作品"}</h2>
-      <a class="sf-section-more" href={worksHref}>{t("viewAll")} <span aria-hidden="true">→</span></a>
-    </header>
-    {projects.length === 0 ? (
+  <section id="projects" class="sf-section sf-section--showcase" aria-labelledby="sf-projects-title">
+    <div class="sf-showcase-head">
+      <span class="sf-badge">{isEn ? "My Projects" : "精选作品"}</span>
+      <h2 id="sf-projects-title">{isEn ? "Check out my latest work" : "看看我最近在做的东西"}</h2>
+      <p>{isEn ? "A few things I have designed, repaired and made — each one comes with its process and notes." : "一些正在做、修过和想明白的小东西——每一件都记录了过程与取舍。"}</p>
+    </div>
+    {featuredProjects.length === 0 ? (
       <p class="sf-muted">{t("noProjects")}</p>
     ) : (
-      <div class="sf-works-grid">
-        {projects.map((project, index) => {
-          const cover = coverFor(project.data.cover);
-          const period = formatProjectPeriod(project.data.start, project.data.end, siteBuildLang);
-          return (
-            <article class="sf-work">
-              <a class="sf-work-cover" href={`/projects/${project.id}/`} aria-label={project.data.title}>
-                {cover.src ? (
-                  <img src={cover.src} alt={project.data.title} width={cover.width} height={cover.height} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-                ) : (
-                  <span class="sf-work-placeholder" aria-hidden="true">{String(project.data.order ?? index + 1).padStart(2, "0")}</span>
-                )}
-              </a>
-              <div class="sf-work-body">
-                <p class="sf-work-index">{String(index + 1).padStart(2, "0")} <span class="sr-only">/</span> {period}</p>
-                <h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3>
-                {project.data.description && <p>{project.data.description}</p>}
-                <a class="sf-text-link" href={`/projects/${project.id}/`}>{t("viewProject")}</a>
-              </div>
-            </article>
-          );
-        })}
+      <div class="sf-projects-grid">
+        {featuredProjects.map((project, index) => <ProjectCard project={project} index={index} eager={index < 2} />)}
       </div>
+    )}
+    {projects.length > featuredProjects.length && (
+      <p class="sf-center-link"><a class="sf-btn sf-btn--outline" href={`${base}projects/`}>{t("viewAll")} <span aria-hidden="true">→</span></a></p>
     )}
   </section>
 
-  <section class="sf-section sf-journal" aria-labelledby="sf-journal-title">
-    <header class="sf-section-head">
-      <p class="sf-section-num">02</p>
-      <h2 id="sf-journal-title">{isEn ? "From the journal" : "最近在写"}</h2>
-      <a class="sf-section-more" href="/posts/">{t("viewAll")} <span aria-hidden="true">→</span></a>
+  <section id="writing" class="sf-section" aria-labelledby="sf-writing-title">
+    <header class="sf-section-head-row">
+      <h2 id="sf-writing-title" class="sf-h2">{isEn ? "Latest writing" : "最近在写"}</h2>
+      <a class="sf-text-link" href={`${base}posts/`}>{t("viewAll")} <span aria-hidden="true">→</span></a>
     </header>
-    {posts.length === 0 ? (
+    {recentPosts.length === 0 ? (
       <p class="sf-muted">{t("noPosts")}</p>
     ) : (
-      <ul class="sf-journal-list">
-        {posts.map((post) => (
-          <li class="sf-journal-item">
-            <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
-            <div>
-              <h3><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
-              {post.data.description && <p>{post.data.description}</p>}
-            </div>
-            <a class="sf-arrow" href={`/posts/${post.id}/`} aria-label={post.data.title}><span aria-hidden="true">↗</span></a>
+      <ul class="sf-writing-list">
+        {recentPosts.map((post) => (
+          <li>
+            <a class="sf-writing-item" href={`${base}posts/${post.id}/`}>
+              <span class="sf-writing-main">
+                <strong>{post.data.title}</strong>
+                {post.data.description && <span class="sf-writing-desc">{post.data.description}</span>}
+              </span>
+              <time datetime={post.data.published.toISOString().slice(0, 10)}>{formatDate(post.data.published)}</time>
+              <span class="sf-writing-arrow" aria-hidden="true">↗</span>
+            </a>
           </li>
         ))}
       </ul>
     )}
+  </section>
+
+  {topTags.length > 0 && (
+    <section id="topics" class="sf-section" aria-labelledby="sf-topics-title">
+      <h2 id="sf-topics-title" class="sf-h2">{isEn ? "Topics I write about" : "常写的话题"}</h2>
+      <div class="sf-topics">
+        {topTags.map(([tag, count]) => (
+          <a class="sf-chip sf-chip--link" href={`${base}tags/${tagSlug(tag)}/`}>
+            {tag}
+            <span class="sf-chip-count">{count}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section id="contact" class="sf-section sf-contact-section" aria-labelledby="sf-contact-title">
+    <div class="sf-contact-card">
+      <span class="sf-badge">{isEn ? "Contact" : "联系"}</span>
+      <h2 id="sf-contact-title">{isEn ? "Get in Touch" : "保持联系"}</h2>
+      <p>{tagline || (isEn ? "Want to talk about design, code or teaching? Drop me a line — I usually reply within a few days." : "想聊设计、代码或课堂？欢迎写信给我，通常几天内会回复。")}</p>
+      {contactItems.length > 0 && (
+        <div class="sf-contact-links">
+          {contactItems.map((item) => {
+            const external = item.linkable && !/^mailto:/i.test(item.href);
+            if (!item.linkable) return <span class="sf-contact-btn"><Fragment set:html={socialIcon(item.kind)} /><span>{item.name} · {item.text}</span></span>;
+            return (
+              <a class="sf-contact-btn" href={item.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                <Fragment set:html={socialIcon(item.kind)} />
+                <span>{item.name}</span>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
   </section>
 </Base>
