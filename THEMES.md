@@ -1,4 +1,4 @@
-# Colophon 主题契约（0.6.1 地板）
+# Colophon 主题契约（0.6.9 地板）
 
 本文是主题作者的速查：必须满足什么、怎么自检。贡献流程与命令见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，英文见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -92,6 +92,14 @@
 - **失败不阻断构建，等待有总时限**：抓取超时、限流、离线或解析失败时保留旧缓存，或用原卡片降级；最坏额外构建等待不超过整体预算（默认 4 秒）；构建结果通过环境变量 `COLOPHON_GITHUB_CARDS` 传入 `markdown.ts`（若外部已设置则尊重注入值，checker/确定性构建使用）。不得记录 token。
 - 渲染：有构建期数据时输出静态 `.colophon-github-card`（`data-github-source="build"`，无 `cg-loading`，不发起运行时 API 请求）；无数据时输出 `data-github-source="runtime"` + `cg-loading`，保留浏览器端 `https://api.github.com/repos/<repo>` 补全与本地化 loading/failure/no-description 文案作为渐进增强。
 - checker 用固定 `COLOPHON_GITHUB_CARDS` 数据验证静态分支（描述存在、无运行时请求、无 loading 文案）和未缓存仓库的运行时降级分支（`cg-loading` + 本地化文案 + 运行时 API 脚本）；不要求构建环境真实联网。
+
+## 主题能力目录（0.6.9）
+
+- **单一来源**：仓库根目录 [`capabilities.json`](./capabilities.json) 定义全部能力 key、中文 / 英文 `label`、中文 / 英文 `description` 与 `tier`（`floor` 地板 / `extra` 额外）。已排除项（评论、留言板、友链、动态、独立相册页、赞助、番剧影视追踪）不进入目录。
+- **地板能力（11 项，所有主题与模板必须提供）**：`archive`、`tags`、`search`、`share`、`github.cards`、`notes`、`projects.detail`、`katex`、`pagination`、`jsonld`、`shareImage`。
+- **额外能力（按定位可选）**：`themeColor`、`toc`、`readingTime`、`readingMode`、`wordCount`、`banner`。额外能力不做地板、不强制 checker，不按数量排序。
+- **主题注册元数据**：`themes.json` 每个条目包含 `role` / `roleEn`（定位标签，如轻量经典 / 功能旗舰 / 极简 / 作品集）与 `capabilities`（与主题 `.site.json#capabilities.provides` 完全一致的 key 数组）。`scripts/check-theme.mjs` 校验 `provides` 只能引用目录中已登记的 key、所有 `floor` 能力必须齐全、`themes.json` 的 `role`/`roleEn`/`capabilities` 与 `.site.json` 同步。
+- 新主题接入时：在 `.site.json` 声明 `capabilities.provides`；在 `themes.json` 补齐定位与能力；不得将额外能力声称为地板，也不得在主题功能清单中展示已排除模块。
 
 ## `.site.json` 与设置
 

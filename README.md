@@ -77,3 +77,7 @@ pnpm check:theme all
 ## Contributing & license
 
 Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [THEMES.md](./THEMES.md) before adding or changing a theme. Every theme is adapted from its upstream project and keeps its own MIT `LICENSE`.
+
+## Theme capability catalog
+
+`capabilities.json` is the single source for shared Floor and optional Extra capabilities, with bilingual names/descriptions; `themes.json` carries each theme's positioning label and capability keys. See [THEMES.md](./THEMES.md#主题能力目录069).

@@ -7,7 +7,26 @@
       "demo": "https://gakkilov3.github.io/colophon-fuwari/",
       "dir": "themes/fuwari",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/fuwari.png",
-      "descriptionEn": "Sidebar-card layout for portfolios and essays."
+      "descriptionEn": "Sidebar-card layout for portfolios and essays.",
+      "role": "轻量经典",
+      "roleEn": "Lightweight classic",
+      "capabilities": [
+        "archive",
+        "tags",
+        "search",
+        "pagination",
+        "toc",
+        "readingTime",
+        "jsonld",
+        "shareImage",
+        "themeColor",
+        "katex",
+        "banner",
+        "notes",
+        "projects.detail",
+        "share",
+        "github.cards"
+      ]
     },
     {
       "id": "sphere",
@@ -16,7 +35,23 @@
       "demo": "https://gakkilov3.github.io/colophon-sphere/",
       "dir": "themes/sphere",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/sphere.png",
-      "descriptionEn": "Large headline home page with a strong editorial narrative."
+      "descriptionEn": "Large headline home page with a strong editorial narrative.",
+      "role": "极简黑白",
+      "roleEn": "Minimal monochrome",
+      "capabilities": [
+        "archive",
+        "tags",
+        "search",
+        "pagination",
+        "readingTime",
+        "projects.detail",
+        "jsonld",
+        "shareImage",
+        "katex",
+        "notes",
+        "share",
+        "github.cards"
+      ]
     },
     {
       "id": "cactus",
@@ -25,7 +60,25 @@
       "demo": "https://gakkilov3.github.io/colophon-cactus/",
       "dir": "themes/cactus",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/cactus.png",
-      "descriptionEn": "Minimal single column for text-first blogs."
+      "descriptionEn": "Minimal single column for text-first blogs.",
+      "role": "极简博客",
+      "roleEn": "Minimal blog",
+      "capabilities": [
+        "archive",
+        "tags",
+        "search",
+        "pagination",
+        "toc",
+        "readingTime",
+        "jsonld",
+        "shareImage",
+        "themeColor",
+        "katex",
+        "notes",
+        "projects.detail",
+        "share",
+        "github.cards"
+      ]
     },
     {
       "id": "firefly",
@@ -34,7 +87,27 @@
       "demo": "https://gakkilov3.github.io/colophon-firefly/",
       "dir": "themes/firefly",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/firefly.png",
-      "descriptionEn": "Feature flagship: sidebar cards, project filters, word counts and richer reading settings."
+      "descriptionEn": "Feature flagship: sidebar cards, project filters, word counts and richer reading settings.",
+      "role": "功能旗舰",
+      "roleEn": "Feature flagship",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "readingTime",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor",
+        "toc",
+        "wordCount",
+        "banner"
+      ]
     },
     {
       "id": "gyoza",
@@ -43,7 +116,24 @@
       "demo": "https://gakkilov3.github.io/colophon-gyoza/",
       "dir": "themes/gyoza",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/gyoza.png",
-      "descriptionEn": "Light, cute hand-crafted blog: round-avatar hero, gradient highlights, post cards and year archive."
+      "descriptionEn": "Light, cute hand-crafted blog: round-avatar hero, gradient highlights, post cards and year archive.",
+      "role": "轻盈手作风",
+      "roleEn": "Light hand-crafted",
+      "capabilities": [
+        "archive",
+        "tags",
+        "pagination",
+        "jsonld",
+        "shareImage",
+        "themeColor",
+        "katex",
+        "notes",
+        "projects.detail",
+        "search",
+        "share",
+        "github.cards",
+        "readingTime"
+      ]
     },
     {
       "id": "whono",
@@ -52,7 +142,25 @@
       "demo": "https://gakkilov3.github.io/colophon-whono/",
       "dir": "themes/whono",
       "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/whono.png",
-      "descriptionEn": "Minimal two-column Chinese writing: serif typography, dot sidebar navigation, reading mode and handwritten notes."
+      "descriptionEn": "Minimal two-column Chinese writing: serif typography, dot sidebar navigation, reading mode and handwritten notes.",
+      "role": "中文极简双栏写作",
+      "roleEn": "Minimal Chinese writing",
+      "capabilities": [
+        "archive",
+        "tags",
+        "pagination",
+        "jsonld",
+        "shareImage",
+        "themeColor",
+        "katex",
+        "notes",
+        "projects.detail",
+        "search",
+        "share",
+        "github.cards",
+        "readingTime",
+        "readingMode"
+      ]
     },
     {
       "id": "constructa",
@@ -61,7 +169,23 @@
       "descriptionEn": "Constructivist portfolio: bold posters, six palettes and a printable work dossier.",
       "demo": "https://gakkilov3.github.io/colophon-constructa/",
       "dir": "themes/constructa",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/constructa.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/constructa.png",
+      "role": "构成主义作品集",
+      "roleEn": "Constructivist portfolio",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor"
+      ]
     },
     {
       "id": "starfolio",
@@ -70,7 +194,23 @@
       "descriptionEn": "Modern developer portfolio: résumé-style hero, selected projects and clean journal.",
       "demo": "https://gakkilov3.github.io/colophon-starfolio/",
       "dir": "themes/starfolio",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/starfolio.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/starfolio.png",
+      "role": "现代开发者作品集",
+      "roleEn": "Developer portfolio",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor"
+      ]
     },
     {
       "id": "misthaven",
@@ -79,7 +219,23 @@
       "descriptionEn": "Quiet minimal blog: misty whitespace, comfortable reading and restrained motion.",
       "demo": "https://gakkilov3.github.io/colophon-misthaven/",
       "dir": "themes/misthaven",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/misthaven.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/misthaven.png",
+      "role": "安静极简博客",
+      "roleEn": "Quiet minimal blog",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor"
+      ]
     },
     {
       "id": "zaggonaut",
@@ -88,7 +244,23 @@
       "descriptionEn": "Retro high-contrast personal site: bold outlines, pixel-flavored chips and a crisp grid.",
       "demo": "https://gakkilov3.github.io/colophon-zaggonaut/",
       "dir": "themes/zaggonaut",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/zaggonaut.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/zaggonaut.png",
+      "role": "复古高对比个人站",
+      "roleEn": "Retro high-contrast personal",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor"
+      ]
     },
     {
       "id": "multiterm",
@@ -97,7 +269,23 @@
       "descriptionEn": "Terminal programmer blog: monospace type, command prompts and multiple color hues.",
       "demo": "https://gakkilov3.github.io/colophon-multiterm/",
       "dir": "themes/multiterm",
-      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/multiterm.png"
+      "thumb": "https://raw.githubusercontent.com/GakkiLov3/colophon-themes/main/previews/multiterm.png",
+      "role": "终端等宽风格",
+      "roleEn": "Terminal monospace",
+      "capabilities": [
+        "archive",
+        "github.cards",
+        "jsonld",
+        "katex",
+        "notes",
+        "pagination",
+        "projects.detail",
+        "search",
+        "share",
+        "shareImage",
+        "tags",
+        "themeColor"
+      ]
     }
   ]
 }

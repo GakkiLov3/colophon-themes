@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "key": "archive",
+      "label": "双时间线归档",
+      "labelEn": "Dual-timeline archive",
+      "description": "文章与作品各一条时间线，纯归档、不提供筛选器。",
+      "descriptionEn": "Separate post and project timelines in a pure archive with no filters.",
+      "tier": "floor"
+    },
+    {
+      "key": "tags",
+      "label": "文章标签",
+      "labelEn": "Post tags",
+      "description": "文章标签索引与单个标签聚合页。",
+      "descriptionEn": "Tag index and per-tag post listing pages.",
+      "tier": "floor"
+    },
+    {
+      "key": "search",
+      "label": "站内搜索",
+      "labelEn": "Site search",
+      "description": "共享搜索框与 /search/ 页面，只索引文章与作品，按语言取译文，排除小笺与草稿。",
+      "descriptionEn": "Shared search box and /search/ page indexing posts and projects only, localized, excluding notes and drafts.",
+      "tier": "floor"
+    },
+    {
+      "key": "share",
+      "label": "分享与二维码",
+      "labelEn": "Share & QR",
+      "description": "文章与作品详情可复制当前语言 canonical 链接、本地生成 SVG 二维码与可选系统分享；小笺不提供。",
+      "descriptionEn": "Copy canonical link, locally generated SVG QR and optional native share on post and project details; not on notes.",
+      "tier": "floor"
+    },
+    {
+      "key": "github.cards",
+      "label": "GitHub 卡片增强",
+      "labelEn": "GitHub card enrichment",
+      "description": "构建期 best-effort 获取仓库描述 / 语言 / 星星数（有并发与总时限），失败或超时自动降级浏览器获取，不阻断构建。",
+      "descriptionEn": "Best-effort build-time repository metadata with bounded concurrency and total timeout; failures degrade to browser fetching without blocking builds.",
+      "tier": "floor"
+    },
+    {
+      "key": "notes",
+      "label": "小笺热力图",
+      "labelEn": "Notes heatmap",
+      "description": "小笺 /notes/ 按日期倒序，365 天热力图与月→日时间线；不进归档、标签、RSS 与搜索。",
+      "descriptionEn": "Notes /notes/ with a 365-day heatmap and month-to-day timeline; excluded from archive, tags, RSS and search.",
+      "tier": "floor"
+    },
+    {
+      "key": "projects.detail",
+      "label": "作品详情",
+      "labelEn": "Project details",
+      "description": "作品是完整 Markdown 文章：列表、详情页、本地化起止时段与安全外链。",
+      "descriptionEn": "Projects are full Markdown pages with listing, detail page, localized start/end periods and safe links.",
+      "tier": "floor"
+    },
+    {
+      "key": "katex",
+      "label": "KaTeX 公式",
+      "labelEn": "KaTeX math",
+      "description": "数学公式排版；受 features.katex 开关控制。",
+      "descriptionEn": "Math typesetting controlled by features.katex.",
+      "tier": "floor"
+    },
+    {
+      "key": "pagination",
+      "label": "分页导航",
+      "labelEn": "Pagination",
+      "description": "文章与作品列表分页及 rel=prev/next 链接。",
+      "descriptionEn": "Paginated post and project listings with rel=prev/next links.",
+      "tier": "floor"
+    },
+    {
+      "key": "jsonld",
+      "label": "结构化数据",
+      "labelEn": "Structured data",
+      "description": "每页单条 JSON-LD（文章 BlogPosting，其余 WebSite）。",
+      "descriptionEn": "One JSON-LD block per page (BlogPosting for posts, WebSite otherwise).",
+      "tier": "floor"
+    },
+    {
+      "key": "shareImage",
+      "label": "社交分享图",
+      "labelEn": "Social share image",
+      "description": "文章封面 → 站点 shareImage → 默认分享图，输出 OG / Twitter 卡片。",
+      "descriptionEn": "Article cover, then site shareImage, then default image for OG and Twitter cards.",
+      "tier": "floor"
+    },
+    {
+      "key": "themeColor",
+      "label": "主题色相",
+      "labelEn": "Accent hue",
+      "description": "可调 themeColorHue 驱动主色；黑白极简主题可不提供。",
+      "descriptionEn": "Adjustable themeColorHue drives the accent; monochrome minimal themes may omit it.",
+      "tier": "extra"
+    },
+    {
+      "key": "toc",
+      "label": "文章目录",
+      "labelEn": "Table of contents",
+      "description": "文章页目录导航。",
+      "descriptionEn": "Table of contents on post pages.",
+      "tier": "extra"
+    },
+    {
+      "key": "readingTime",
+      "label": "阅读时间",
+      "labelEn": "Reading time",
+      "description": "构建期估算阅读时间并在卡片或详情显示。",
+      "descriptionEn": "Build-time reading-time estimate shown on cards or details.",
+      "tier": "extra"
+    },
+    {
+      "key": "readingMode",
+      "label": "沉浸阅读",
+      "labelEn": "Immersive reading",
+      "description": "文章详情可隐藏侧栏等干扰，专注正文阅读。",
+      "descriptionEn": "A focused reading mode that hides sidebars and distractions.",
+      "tier": "extra"
+    },
+    {
+      "key": "wordCount",
+      "label": "字数统计",
+      "labelEn": "Word count",
+      "description": "文章详情显示字数。",
+      "descriptionEn": "Word count on post details.",
+      "tier": "extra"
+    },
+    {
+      "key": "banner",
+      "label": "首页横幅",
+      "labelEn": "Home banner",
+      "description": "首页横幅 / 壁纸及顶部对齐位置设置。",
+      "descriptionEn": "Home banner or wallpaper with top-position option.",
+      "tier": "extra"
+    }
+  ]
+}

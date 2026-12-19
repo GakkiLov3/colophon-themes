@@ -20,6 +20,12 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHARED = path.join(ROOT, "_shared");
 const THEMES = path.join(ROOT, "themes");
+/** 0.6.9 单一主题能力目录：每个主题的 .site.json#capabilities.provides 只能引用这里登记过的 key。 */
+const CAPABILITY_CATALOG_PATH = path.join(ROOT, "capabilities.json");
+const CAPABILITY_CATALOG = JSON.parse(fs.readFileSync(CAPABILITY_CATALOG_PATH, "utf8"));
+const CAPABILITY_MAP = new Map((CAPABILITY_CATALOG.capabilities ?? []).map((entry) => [entry.key, entry]));
+const THEME_REGISTRY_PATH = path.join(ROOT, "themes.json");
+const THEME_REGISTRY = JSON.parse(fs.readFileSync(THEME_REGISTRY_PATH, "utf8"));
 const fixtureName = "zz-colophon-check-fixture";
 const fixtureNameB = "zz-colophon-check-fixture-b";
 const fixtureProjectName = "zz-colophon-check-project";
@@ -704,6 +710,28 @@ function staticChecks(theme, themeDir) {
   warnOrFail(theme, provided.has("projects.detail"), "capabilities.provides 缺少 projects.detail（作品详情页与 Markdown 正文是所有主题的地板能力）");
   for (const cap of ["search", "share", "github.cards"]) {
     warnOrFail(theme, provided.has(cap), `capabilities.provides 缺少 ${cap}（0.6.1 共享主题地板能力）`);
+  }
+  for (const key of provided) {
+    warnOrFail(theme, CAPABILITY_MAP.has(key), `capabilities.provides 包含未在 capabilities.json 登记的能力：${key}`);
+  }
+  for (const entry of CAPABILITY_CATALOG.capabilities ?? []) {
+    if (entry.tier === "floor") {
+      warnOrFail(theme, provided.has(entry.key), `capabilities.provides 缺少地板能力 ${entry.key}（capabilities.json tier=floor）`);
+    }
+  }
+  if (theme !== "template") {
+    const registryTheme = (THEME_REGISTRY.themes ?? []).find((entry) => entry.id === manifest.id);
+    warnOrFail(theme, !!registryTheme, `themes.json 缺少主题 ${manifest.id} 的注册条目`);
+    if (registryTheme) {
+      warnOrFail(theme, registryTheme.dir === `themes/${theme}`, `themes.json 中 ${manifest.id} 的 dir 应为 themes/${theme}`);
+      warnOrFail(theme, typeof registryTheme.role === "string" && registryTheme.role.length > 0, `themes.json 中 ${manifest.id} 缺中文定位标签 role`);
+      warnOrFail(theme, typeof registryTheme.roleEn === "string" && registryTheme.roleEn.length > 0, `themes.json 中 ${manifest.id} 缺英文定位标签 roleEn`);
+      const registryCaps = Array.isArray(registryTheme.capabilities) ? [...registryTheme.capabilities].sort() : [];
+      const manifestCaps = [...provided].sort();
+      warnOrFail(theme, JSON.stringify(registryCaps) === JSON.stringify(manifestCaps), `themes.json 中 ${manifest.id} 的 capabilities 与 .site.json#capabilities.provides 不一致`);
+    }
+  } else {
+    warnOrFail(theme, !(THEME_REGISTRY.themes ?? []).some((entry) => entry.id === "template"), "themes.json 不得包含 template");
   }
   const notesSourceFiles = relList(path.join(themeDir, "src/pages"));
   warnOrFail(
