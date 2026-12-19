@@ -25,7 +25,7 @@
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.11）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.12）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
 
 ## 目录
 

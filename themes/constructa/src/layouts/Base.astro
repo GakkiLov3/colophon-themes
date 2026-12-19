@@ -106,7 +106,7 @@ const loaderStatus = {
 ---
 
 <!doctype html>
-<html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
+<html lang={toHtmlLang(siteBuildLang)} data-colophon-build-lang={siteBuildLang} data-loader-enabled={showLoader ? "1" : undefined} style={siteThemeHue !== null ? `--theme-hue: ${siteThemeHue};` : undefined}>
   <head>
     <script is:inline>
       (function () {

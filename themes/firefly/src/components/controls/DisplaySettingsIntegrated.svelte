@@ -663,7 +663,7 @@ $effect(() => {
 </script>
 
 {#if hasAnyContent}
-<div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-3 pt-0 pb-3 max-h-[80vh] overflow-y-auto custom-scrollbar" data-floating-panel data-floating-panel-trigger="display-settings-switch" inert aria-hidden="true">
+<div id="display-setting" class="float-panel float-panel-closed absolute transition w-80 right-4 px-3 pt-0 pb-3 max-h-[80vh] overflow-y-auto custom-scrollbar" data-floating-panel data-floating-panel-trigger="display-settings-switch" inert aria-hidden="true">
 	<!-- Tab Bar -->
 	{#if showTabBar}
 	<div class="flex gap-1 border-b border-black/5 dark:border-white/10 pt-3 pb-1 mb-3">
@@ -724,7 +724,7 @@ $effect(() => {
 			<div class="flex gap-2">
 				<button
 					aria-label={i18n(I18nKey.postListLayoutList)}
-					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={currentLayout !== 'list'}
 					class:bg-(--btn-regular-bg-hover)={currentLayout === 'list'}
 					disabled={isSwitching}
@@ -738,7 +738,7 @@ $effect(() => {
 				</button>
 				<button
 					aria-label={i18n(I18nKey.postListLayoutGrid)}
-					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={currentLayout !== 'grid'}
 					class:bg-(--btn-regular-bg-hover)={currentLayout === 'grid'}
 					disabled={isSwitching}
@@ -770,16 +770,16 @@ $effect(() => {
 			<div class="space-y-1">
 				{#if isCardBorderSwitchable}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={cardBorderEnabled}
 					onclick={toggleCardBorderEnabled}
 				>
 					<Icon icon="material-symbols:border-outer-rounded" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.cardBorder)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={cardBorderEnabled}
 						 class:bg-(--btn-regular-bg-active)={!cardBorderEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!cardBorderEnabled}
 							 class:left-5={cardBorderEnabled}></div>
 					</div>
@@ -787,16 +787,16 @@ $effect(() => {
 				{/if}
 				{#if isCardFollowThemeSwitchable}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={cardFollowThemeEnabled}
 					onclick={toggleCardFollowThemeEnabled}
 				>
 					<Icon icon="material-symbols:palette" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.cardFollowTheme)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={cardFollowThemeEnabled}
 						 class:bg-(--btn-regular-bg-active)={!cardFollowThemeEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!cardFollowThemeEnabled}
 							 class:left-5={cardFollowThemeEnabled}></div>
 					</div>
@@ -824,7 +824,7 @@ $effect(() => {
 			</div>
 			<div class="grid grid-cols-2 gap-2">
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={wallpaperMode !== WALLPAPER_BANNER}
 					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_BANNER}
 					onclick={() => switchWallpaperMode(WALLPAPER_BANNER)}
@@ -833,7 +833,7 @@ $effect(() => {
 					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperBannerMode)}</span>
 				</button>
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={wallpaperMode !== WALLPAPER_FULLSCREEN}
 					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_FULLSCREEN}
 					onclick={() => switchWallpaperMode(WALLPAPER_FULLSCREEN)}
@@ -842,7 +842,7 @@ $effect(() => {
 					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperFullscreenMode)}</span>
 				</button>
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={wallpaperMode !== WALLPAPER_OVERLAY}
 					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_OVERLAY}
 					onclick={() => switchWallpaperMode(WALLPAPER_OVERLAY)}
@@ -851,7 +851,7 @@ $effect(() => {
 					<span class="text-xs font-medium">{i18n(I18nKey.wallpaperOverlayMode)}</span>
 				</button>
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={wallpaperMode !== WALLPAPER_NONE}
 					class:bg-(--btn-regular-bg-hover)={wallpaperMode === WALLPAPER_NONE}
 					onclick={() => switchWallpaperMode(WALLPAPER_NONE)}
@@ -878,7 +878,7 @@ $effect(() => {
 			</div>
 			<div class="grid grid-cols-2 gap-2">
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={fullscreenLayout !== "classic"}
 					class:bg-(--btn-regular-bg-hover)={fullscreenLayout === "classic"}
 					onclick={() => switchFullscreenLayout("classic")}
@@ -887,7 +887,7 @@ $effect(() => {
 					<span class="text-xs font-medium">{i18n(I18nKey.fullscreenClassicLayout)}</span>
 				</button>
 				<button
-					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class="btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition relative overflow-hidden"
 					class:opacity-60={fullscreenLayout !== "hero"}
 					class:bg-(--btn-regular-bg-hover)={fullscreenLayout === "hero"}
 					onclick={() => switchFullscreenLayout("hero")}
@@ -954,16 +954,16 @@ $effect(() => {
 				<!-- Banner Title Switch -->
 				{#if isBannerTitleSwitchable}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={bannerTitleEnabled}
 					onclick={toggleBannerTitleEnabled}
 				>
 					<Icon icon="material-symbols:titlecase-rounded" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.wallpaperTitle)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={bannerTitleEnabled}
 						 class:bg-(--btn-regular-bg-active)={!bannerTitleEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!bannerTitleEnabled}
 							 class:left-5={bannerTitleEnabled}></div>
 					</div>
@@ -972,16 +972,16 @@ $effect(() => {
 				<!-- Banner Carousel Switch -->
 				{#if isBannerCarouselSwitchable}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={bannerCarouselEnabled}
 					onclick={toggleBannerCarouselEnabled}
 				>
 					<Icon icon="material-symbols:view-carousel-outline" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.wallpaperCarousel)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={bannerCarouselEnabled}
 						 class:bg-(--btn-regular-bg-active)={!bannerCarouselEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!bannerCarouselEnabled}
 							 class:left-5={bannerCarouselEnabled}></div>
 					</div>
@@ -990,16 +990,16 @@ $effect(() => {
 				<!-- Waves Animation Switch（横幅模式和 classic 全屏模式） -->
 				{#if isWavesSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={wavesEnabled}
 					onclick={toggleWavesEnabled}
 				>
 					<Icon icon="material-symbols:airwave-rounded" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.wavesAnimation)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={wavesEnabled}
 						 class:bg-(--btn-regular-bg-active)={!wavesEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!wavesEnabled}
 							 class:left-5={wavesEnabled}></div>
 					</div>
@@ -1008,16 +1008,16 @@ $effect(() => {
 				<!-- Gradient Transition Switch（横幅模式和 classic 全屏模式） -->
 				{#if isGradientSwitchable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
 				<button
-					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 					class:bg-(--btn-regular-bg-hover)={gradientEnabled}
 					onclick={toggleGradientEnabled}
 				>
 					<Icon icon="material-symbols:gradient" class="text-[1.25rem] shrink-0"></Icon>
 					<span class="text-sm flex-1">{i18n(I18nKey.gradientTransition)}</span>
-					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+					<div class="w-10 h-5 rounded-full transition duration-200 relative"
 						 class:bg-(--primary)={gradientEnabled}
 						 class:bg-(--btn-regular-bg-active)={!gradientEnabled}>
-						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 							 class:left-0.5={!gradientEnabled}
 							 class:left-5={gradientEnabled}></div>
 					</div>
@@ -1044,16 +1044,16 @@ $effect(() => {
 				</button>
 			</div>
 			<button
-				class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+				class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition relative overflow-hidden"
 				class:bg-(--btn-regular-bg-hover)={sakuraEnabled}
 				onclick={toggleSakuraEnabled}
 			>
 				<Icon icon="mdi:flower-poppy" class="text-[1.25rem] shrink-0"></Icon>
 				<span class="text-sm flex-1">{i18n(I18nKey.sakuraEffect)}</span>
-				<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+				<div class="w-10 h-5 rounded-full transition duration-200 relative"
 					 class:bg-(--primary)={sakuraEnabled}
 					 class:bg-(--btn-regular-bg-active)={!sakuraEnabled}>
-					<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+					<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition duration-200"
 						 class:left-0.5={!sakuraEnabled}
 						 class:left-5={sakuraEnabled}></div>
 				</div>

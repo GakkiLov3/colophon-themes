@@ -84,7 +84,6 @@ const dict = {
   toggleTheme: ["切换明暗主题", "Toggle light and dark theme"],
   toggleDrawer: ["打开或关闭导航菜单", "Toggle navigation menu"],
   backToTop: ["回到顶部", "Back to top"],
-  systemsNormal: ["一切正常", "All systems normal"],
   terms: ["条款", "Terms"],
   privacy: ["隐私", "Privacy"],
   allRightsReserved: ["保留所有权利", "All rights reserved"],

@@ -67,7 +67,7 @@ const projects = defineCollection({
     .transform((data) => {
       const startDate = /^\d{4}-\d{2}$/.test(data.start)
         ? new Date(`${data.start}-01T00:00:00Z`)
-        : new Date(0);
+        : undefined;
       const href = data.link;
       return {
         ...data,
