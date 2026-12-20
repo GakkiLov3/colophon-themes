@@ -7,7 +7,7 @@
 - 每套主题位于 `themes/<id>/`，并在 `themes.json` 登记一行。
 - `themes/template` 是最小合规起点与 CI 样例，**不要**加进面向用户的 `themes.json`。
 - 共享实现只在 `_shared/`。不要手改各主题的 `src/_colophon/`；改 `_shared/` 后运行 `pnpm sync:kit`。
-- 保留各主题上游 `LICENSE`（均为 MIT）；主题是各自上游项目的 fork。
+- 每套非模板主题保留两份 MIT 文件：`LICENSE`（`Copyright (c) 2026 Colophon contributors`，Colophon 适配主题许可）与 `LICENSE.upstream`（首行 `Upstream theme: https://github.com/<owner>/<repo>`，其后是上游版权声明与完整 MIT 许可全文）。`pnpm check:theme` 会校验两份文件；改造主题时不得删掉上游声明。
 
 ## 新增或修改主题
 
@@ -62,4 +62,4 @@ cd themes/cactus && pnpm biome check
 
 ## 许可
 
-提交即表示你的改动按仓库 MIT 许可发布；各主题保留各自上游 `LICENSE`。见 [LICENSE](./LICENSE)。
+提交即表示你的改动按仓库 MIT 许可发布。每套非模板主题保留 Colophon 适配 `LICENSE` 与上游 `LICENSE.upstream`；Colophon 生成的用户站点会在根目录 `THIRD_PARTY_NOTICES.md` 携带当前主题的许可与上游声明。见 [LICENSE](./LICENSE)。

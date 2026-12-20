@@ -1,4 +1,4 @@
-# Colophon 主题契约（0.6.12 地板）
+# Colophon 主题契约（0.7.1 地板）
 
 本文是主题作者的速查：必须满足什么、怎么自检。贡献流程与命令见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，英文见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -141,6 +141,14 @@
 | `share.ts` + `share-client.ts` + `Share.astro` + `qrcode.js` + `qrcode.d.ts` | 文章 / 作品详情分享：复制链接、原生分享、本地二维码（vendored qrcode-generator） |
 | `github-cards.mjs` + `markdown.ts` GitHub 卡片分支 | 构建期 best-effort 数据增强（缓存、超时、失败降级）+ 运行时回退 |
 
+## 许可与上游声明（MIT）
+
+- 每套非模板主题的根目录必须同时包含：
+  - `LICENSE`：Colophon 适配主题的 MIT 许可（`Copyright (c) 2026 Colophon contributors` + 完整 MIT 文本）；`themes/template` 同样需要。
+  - `LICENSE.upstream`：首行 `Upstream theme: https://github.com/<owner>/<repo>`，其后原样保留上游版权声明与完整 MIT 许可全文。
+- 主题会被复制进每个用户站点仓库，因此不能只把上游声明留在主题源仓库的根目录。Colophon 建站与换主题 / 更新主题文件时会生成并随仓库维护根 `THIRD_PARTY_NOTICES.md`（包含 Colophon 适配主题许可 + 当前主题的上游声明），切换主题时替换为新主题声明；不覆盖用户根 `README` / `LICENSE`。
+- `check:theme` 校验每套非模板主题的 `LICENSE` / `LICENSE.upstream` 存在、版权行与 MIT 全文完整；新增或改造主题不得删除上游声明。
+
 ## 检查器与接入新主题
 
 ```bash
@@ -150,11 +158,11 @@ pnpm sync:kit:check
 pnpm check:theme all        # 或 fuwari / cactus / sphere / template
 ```
 
-`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致（含 `projects.detail`、`search`、`share`、`github.cards`）；必需页面文件（含 `src/pages/projects/[...slug].astro`）；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入主语言 / 译文文章与作品 fixture、`about.en.md`、标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、作品列表到详情链接 / 详情正文渲染 / 正文图片无重复 base 且懒加载 / 外链与返回列表、每页 `Powered by Colophon` 署名与链接属性、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、每语言搜索入口 / 索引内容与回退 / 无译文重复或小笺泄漏 / 本地化标签、文章与作品详情 `data-colophon-share` / canonical URL / 复制与二维码标记和样式、GitHub 卡片静态构建分支与运行时降级分支、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
+`check:theme` 在临时副本中分别以根路径 `/` 与子路径 `/demo/` 构建每套主题的所有声明语言，覆盖：`.site.json` 与能力 / 选项一致（含 `projects.detail`、`search`、`share`、`github.cards`）；主题 `LICENSE` 与非模板主题 `LICENSE.upstream`（上游 URL、版权行与完整 MIT 文本）；必需页面文件（含 `src/pages/projects/[...slug].astro`）；`src/_colophon` 字节一致；`zh_CN` / `en` i18n；about 回退；注入主语言 / 译文文章与作品 fixture、`about.en.md`、标签 / 图片 / 小笺后检查 head、单 `<h1>`、`</html>` 收尾、归档双时间线与排序、分页 `rel=prev/next`、分享图、banner、通用 Markdown / KaTeX / 代码复制、社交、作品列表到详情链接 / 详情正文渲染 / 正文图片无重复 base 且懒加载 / 外链与返回列表、每页 `Powered by Colophon` 署名与链接属性、小笺 365 格热力图与点击跳转 / 时间线排序 / 空状态 / 无标签 / 搜索隔离、每语言搜索入口 / 索引内容与回退 / 无译文重复或小笺泄漏 / 本地化标签、文章与作品详情 `data-colophon-share` / canonical URL / 复制与二维码标记和样式、GitHub 卡片静态构建分支与运行时降级分支、sitemap / RSS 排除小笺、移动端初始滚动与共享资源无重复 / 无 woff/ttf；`finally` 恢复现场。最小合规模板是 `themes/template`（独立模板仓 `colophon-theme-template`，**不要**登记进用户可选 `themes.json`）。
 
 新增主题步骤：
 
-1. 复制 `themes/template` 为 `themes/<id>/`（或在 GitHub 用 `colophon-theme-template` 仓库），修改 `.site.json#id/name/demo` 与视觉，保留内容契约与 `src/_colophon/`。
+1. 复制 `themes/template` 为 `themes/<id>/`（或在 GitHub 用 `colophon-theme-template` 仓库），修改 `.site.json#id/name/demo` 与视觉，保留内容契约与 `src/_colophon/`；新增 `LICENSE.upstream`（上游 URL、版权声明与 MIT 全文），并保留 `LICENSE`。
 2. 补齐 starter 内容：`posts/hello-world.md`、`projects/sample-project.md`、`notes/*.md`、`spec/about.md`、`data/profile.json`、`data/site.json`；运行 `pnpm sync:kit && pnpm check:theme <id>` 与 `astro check`。
 3. 在 `themes.json` 加一行（`id/name/description/descriptionEn/demo/dir/thumb`）并推送 `main`。
 4. 在 `https://colophonapp.pages.dev/app/` 用该主题新建测试站并发布一次，逐条 `curl` 验收 `/`、`/posts/hello-world/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/projects/sample-project/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`、`og:image` 与页脚 `Powered by Colophon` 署名。

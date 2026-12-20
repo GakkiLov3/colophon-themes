@@ -26,7 +26,7 @@ Each theme lives in its own directory under `themes/` and is registered with one
 | `sphere` | **Astro Sphere** | Bold hero, single-page narrative | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | Minimal single-column reading | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` is the minimal contract-compliant template for theme authors; it is **not** a user-selectable theme in `themes.json`. `colophon-demo`, `colophon-fuwari`, `colophon-firefly`, `colophon-gyoza`, `colophon-whono`, `colophon-constructa`, `colophon-starfolio`, `colophon-misthaven`, `colophon-zaggonaut`, `colophon-multiterm`, `colophon-cactus` and `colophon-sphere` are the live demos (same persona and content across all twelve, different themes; current Colophon release: 0.6.12). Fuwari stays as the lightweight classic while Firefly is the feature flagship, Gyoza the light hand-crafted option, Whono the minimal Chinese writing theme, Constructa the constructivist portfolio, Starfolio the developer portfolio, Misthaven the quiet minimal blog and Zaggonaut the retro high-contrast personal site.
+`themes/template` is the minimal contract-compliant template for theme authors; it is **not** a user-selectable theme in `themes.json`. `colophon-demo`, `colophon-fuwari`, `colophon-firefly`, `colophon-gyoza`, `colophon-whono`, `colophon-constructa`, `colophon-starfolio`, `colophon-misthaven`, `colophon-zaggonaut`, `colophon-multiterm`, `colophon-cactus` and `colophon-sphere` are the live demos (same persona and content across all twelve, different themes; current Colophon release: 0.7.1). Fuwari stays as the lightweight classic while Firefly is the feature flagship, Gyoza the light hand-crafted option, Whono the minimal Chinese writing theme, Constructa the constructivist portfolio, Starfolio the developer portfolio, Misthaven the quiet minimal blog and Zaggonaut the retro high-contrast personal site.
 
 ## Layout
 
@@ -76,7 +76,7 @@ pnpm check:theme all
 
 ## Contributing & license
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [THEMES.md](./THEMES.md) before adding or changing a theme. Every theme is adapted from its upstream project and keeps its own MIT `LICENSE`.
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [THEMES.md](./THEMES.md) before adding or changing a theme. Every non-template theme keeps two MIT files: `LICENSE` for the Colophon adaptation (`Copyright (c) 2026 Colophon contributors`) and `LICENSE.upstream` with `Upstream theme: <URL>`, the upstream copyright notice and the full MIT license text. Colophon copies the current theme's notices into each generated site's `THIRD_PARTY_NOTICES.md` and replaces them on theme switch / update; never drop upstream notices when adapting a theme.
 
 ## Theme capability catalog
 

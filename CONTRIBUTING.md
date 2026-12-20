@@ -7,7 +7,7 @@ Thank you for improving Colophon themes. The full theme contract is in [THEMES.m
 - A theme lives in `themes/<id>/` and is registered with one entry in `themes.json`.
 - `themes/template` is the minimal contract-compliant starting point and CI fixture. **Never add it to `themes.json`** — it is not a user-selectable theme.
 - Shared implementation lives only in `_shared/`. Never edit a theme's `src/_colophon/` by hand; change `_shared/` and run `pnpm sync:kit`.
-- Keep each theme's upstream `LICENSE` notice. Themes are MIT-licensed forks.
+- Every non-template theme keeps its own `LICENSE` (`Copyright (c) 2026 Colophon contributors`, MIT) and `LICENSE.upstream` (first line `Upstream theme: https://github.com/<owner>/<repo>`, then the upstream copyright notice and full MIT license text). `pnpm check:theme` enforces both; never remove upstream notices when adapting a theme.
 
 ## Add or update a theme
 
@@ -62,4 +62,4 @@ Run `pnpm sync:kit:check`, `pnpm check:theme all`, and `node scripts/sync-kit.mj
 
 ## License
 
-By contributing you agree your changes are released under the repository's MIT license; each theme keeps its upstream license file. See [LICENSE](./LICENSE).
+By contributing you agree your changes are released under the repository's MIT license. Each non-template theme keeps its Colophon adaptation `LICENSE` and upstream `LICENSE.upstream`; Colophon-generated sites carry the current theme's notices in `THIRD_PARTY_NOTICES.md`. See [LICENSE](./LICENSE).

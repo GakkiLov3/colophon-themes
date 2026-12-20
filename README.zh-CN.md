@@ -25,7 +25,7 @@
 | `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 4 · npm · Node 20 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
 | `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.6.12）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.7.1）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
 
 ## 目录
 
@@ -75,7 +75,7 @@ pnpm check:theme all
 
 ## 贡献与许可
 
-新增或修改主题前先读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) 与 [THEMES.md](./THEMES.md)。各套主题均基于对应上游开源项目改造，各自目录保留 MIT `LICENSE`。
+新增或修改主题前先读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) 与 [THEMES.md](./THEMES.md)。每套非模板主题保留两份 MIT 文件：`LICENSE` 是 Colophon 适配主题的许可（`Copyright (c) 2026 Colophon contributors`），`LICENSE.upstream` 含 `Upstream theme: <上游仓库 URL>`、上游版权声明与完整 MIT 许可全文。Colophon 生成用户站点时会把当前主题的声明写入仓库根 `THIRD_PARTY_NOTICES.md`，换主题 / 更新主题文件时同步替换；改造主题时不得删掉上游声明。
 
 ## 主题能力目录
 

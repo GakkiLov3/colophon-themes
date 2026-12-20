@@ -26,6 +26,24 @@ const CAPABILITY_CATALOG = JSON.parse(fs.readFileSync(CAPABILITY_CATALOG_PATH, "
 const CAPABILITY_MAP = new Map((CAPABILITY_CATALOG.capabilities ?? []).map((entry) => [entry.key, entry]));
 const THEME_REGISTRY_PATH = path.join(ROOT, "themes.json");
 const THEME_REGISTRY = JSON.parse(fs.readFileSync(THEME_REGISTRY_PATH, "utf8"));
+const MIT_LICENSE_BODY = `Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+const normalizeLicenseText = (text) => text.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trim();
 const fixtureName = "zz-colophon-check-fixture";
 const fixtureNameB = "zz-colophon-check-fixture-b";
 const fixtureProjectName = "zz-colophon-check-project";
@@ -699,9 +717,44 @@ function staticChecks(theme, themeDir) {
     warnOrFail(theme, manifest[key] !== undefined, `.site.json 缺少字段 ${key}`);
   }
   warnOrFail(theme, manifest.id === theme, `.site.json#id (${manifest.id}) 与目录名 (${theme}) 不一致`);
-  const upstreamLicenseThemes = new Set(["gyoza", "constructa", "starfolio", "misthaven", "zaggonaut", "multiterm"]);
-  if (upstreamLicenseThemes.has(theme)) {
-    warnOrFail(theme, fs.existsSync(path.join(themeDir, "LICENSE.upstream")), "缺少 LICENSE.upstream（上游 MIT 版权声明）");
+  const themeLicensePath = path.join(themeDir, "LICENSE");
+  warnOrFail(theme, fs.existsSync(themeLicensePath), "缺少主题 LICENSE");
+  const themeLicense = normalizeLicenseText(fs.readFileSync(themeLicensePath, "utf8"));
+  warnOrFail(
+    theme,
+    themeLicense === `MIT License\n\nCopyright (c) 2026 Colophon contributors\n\n${MIT_LICENSE_BODY}`,
+    "主题 LICENSE 必须是带 Copyright (c) 2026 Colophon contributors 版权行的完整 MIT 许可",
+  );
+  if (theme !== "template") {
+    const upstreamLicensePath = path.join(themeDir, "LICENSE.upstream");
+    warnOrFail(theme, fs.existsSync(upstreamLicensePath), "缺少 LICENSE.upstream（上游 MIT 版权与许可全文）");
+    const upstreamLicense = normalizeLicenseText(fs.readFileSync(upstreamLicensePath, "utf8"));
+    const firstBreak = upstreamLicense.indexOf("\n");
+    const firstLine = firstBreak >= 0 ? upstreamLicense.slice(0, firstBreak) : upstreamLicense;
+    const remainder = firstBreak >= 0 ? upstreamLicense.slice(firstBreak + 1) : "";
+    const marker = `\n\n${MIT_LICENSE_BODY}`;
+    let upstreamHeaderOk = false;
+    if (remainder.endsWith(marker)) {
+      const headerLines = remainder.slice(0, -marker.length).split("\n");
+      upstreamHeaderOk =
+        headerLines[0] === "" &&
+        headerLines[1] === "MIT License" &&
+        headerLines[2] === "" &&
+        headerLines.length >= 4 &&
+        headerLines
+          .slice(3)
+          .every((line) => /^Copyright \(c\) \d{4} .+$/.test(line) && !/^Copyright \(c\) \d{4} Colophon contributors$/.test(line));
+    }
+    warnOrFail(
+      theme,
+      /^Upstream theme: https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(firstLine),
+      "LICENSE.upstream 首行必须写明 Upstream theme: https://github.com/<owner>/<repo>",
+    );
+    warnOrFail(
+      theme,
+      upstreamHeaderOk,
+      "LICENSE.upstream 必须保留上游版权声明与完整 MIT 许可全文（MIT License + 版权行 + 标准 MIT 正文）",
+    );
   }
   const requiredOfl = {
     starfolio: ["OFL-Outfit.txt", "OFL-GeistMono.txt"],
