@@ -99,7 +99,7 @@ const labels: Record<string, string> = {
   "/projects/": t("projects"),
   "/about/": t("about"),
 };
-const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const isNotesPage = isNoteNavActive(noteHref(base, "notes/"), currentPath, base);
 const logo = siteIdentity.logo;
 const quote = profileData.tagline || profileData.bio || "";
 const quoteLines = quote.split(/\n+/).filter(Boolean).slice(0, 4);

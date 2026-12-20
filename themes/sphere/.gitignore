@@ -19,3 +19,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# environment / local artifacts
+.env.*
+*.log
+.build/
+.colophon-build.lock

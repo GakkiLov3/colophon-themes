@@ -66,6 +66,11 @@ for (const id of themeIds) {
       drift += 1;
       continue;
     }
+    if (fs.lstatSync(dest).isSymbolicLink()) {
+      console.error(`[drift] ${id}: src/_colophon/${rel} is a symlink`);
+      drift += 1;
+      continue;
+    }
     if (!fs.readFileSync(src).equals(fs.readFileSync(dest))) {
       console.error(`[drift] ${id}: src/_colophon/${rel} differs from _shared/${rel}`);
       drift += 1;

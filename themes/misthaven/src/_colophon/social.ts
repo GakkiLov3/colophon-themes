@@ -154,7 +154,6 @@ export function isWechatName(name: string): boolean {
 export function detectSocialKind(name: string, href = ""): SocialKind {
   const raw = String(name || "").trim().toLowerCase();
   const url = String(href || "").trim().toLowerCase();
-  const hay = raw + " " + url;
   if (isWechatName(raw)) return "wechat";
   if (raw === "x" || raw.includes("twitter") || raw === "x.com" || /\b(x\.com|twitter\.com)\//.test(url)) return "x";
   if (raw.includes("github") || url.includes("github.com")) return "github";
@@ -167,7 +166,7 @@ export function detectSocialKind(name: string, href = ""): SocialKind {
   if (raw.includes("telegram") || raw === "tg" || url.includes("t.me")) return "telegram";
   if (raw.includes("mastodon") || url.includes("mastodon")) return "mastodon";
   if (raw.includes("mail") || raw.includes("email") || raw.includes("邮箱") || url.startsWith("mailto:")) return "email";
-  return hay ? "link" : "link";
+  return "link";
 }
 
 export function socialIcon(kind: SocialKind): string {

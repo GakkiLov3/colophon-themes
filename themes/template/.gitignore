@@ -2,3 +2,10 @@ dist/
 .astro/
 node_modules/
 .build/
+
+# environment / local artifacts
+.env
+.env.*
+.DS_Store
+*.log
+.colophon-build.lock

@@ -81,7 +81,7 @@ const labels: Record<string, string> = {
   "/projects/": t("projects"),
   "/about/": t("about"),
 };
-const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const isNotesPage = isNoteNavActive(noteHref(base, "notes/"), currentPath, base);
 ---
 
 <!doctype html>

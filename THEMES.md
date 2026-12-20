@@ -1,4 +1,4 @@
-# Colophon 主题契约（0.7.1 地板）
+# Colophon 主题契约（0.7.4 地板）
 
 本文是主题作者的速查：必须满足什么、怎么自检。贡献流程与命令见 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)，英文见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -93,7 +93,7 @@
 - 渲染：有构建期数据时输出静态 `.colophon-github-card`（`data-github-source="build"`，无 `cg-loading`，不发起运行时 API 请求）；无数据时输出 `data-github-source="runtime"` + `cg-loading`，保留浏览器端 `https://api.github.com/repos/<repo>` 补全与本地化 loading/failure/no-description 文案作为渐进增强。
 - checker 用固定 `COLOPHON_GITHUB_CARDS` 数据验证静态分支（描述存在、无运行时请求、无 loading 文案）和未缓存仓库的运行时降级分支（`cg-loading` + 本地化文案 + 运行时 API 脚本）；不要求构建环境真实联网。
 
-## 主题能力目录（0.6.12）
+## 主题能力目录（0.7.4）
 
 - **单一来源**：仓库根目录 [`capabilities.json`](./capabilities.json) 定义全部能力 key、中文 / 英文 `label`、中文 / 英文 `description` 与 `tier`（`floor` 地板 / `extra` 额外）。已排除项（评论、留言板、友链、动态、独立相册页、赞助、番剧影视追踪）不进入目录。
 - **地板能力（11 项，所有主题与模板必须提供）**：`archive`、`tags`、`search`、`share`、`github.cards`、`notes`、`projects.detail`、`katex`、`pagination`、`jsonld`、`shareImage`。

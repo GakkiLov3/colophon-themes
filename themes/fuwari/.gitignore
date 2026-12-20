@@ -31,3 +31,8 @@ yarn.lock
 # ide
 .idea
 *.iml
+
+# environment / local artifacts
+.env.*
+*.log
+.colophon-build.lock

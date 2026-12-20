@@ -4,3 +4,10 @@ node_modules/
 .build/
 
 dist-test/
+
+# environment / local artifacts
+.env
+.env.*
+.DS_Store
+*.log
+.colophon-build.lock

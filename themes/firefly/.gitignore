@@ -51,3 +51,9 @@ package/
 .claude
 .mimocode
 .workbuddy
+
+# environment / local artifacts
+.env.*
+*.log
+.build/
+.colophon-build.lock

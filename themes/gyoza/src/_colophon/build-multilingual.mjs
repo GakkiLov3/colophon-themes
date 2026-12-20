@@ -99,7 +99,7 @@ function releaseBuildLock() {
     const info = JSON.parse(fs.readFileSync(lockPath, "utf8"));
     if (info.pid === process.pid) fs.rmSync(lockPath, { force: true });
   } catch {
-    fs.rmSync(lockPath, { force: true });
+    // 锁文件可能正被并发构建写入，或已被其他进程回收；无法确认归属时不要删除。
   }
 }
 

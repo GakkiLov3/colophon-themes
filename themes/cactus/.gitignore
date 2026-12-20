@@ -23,3 +23,9 @@ pnpm-debug.log*
 *.pem
 .cache
 .astro
+
+# environment / local artifacts
+.env.*
+*.log
+.build/
+.colophon-build.lock

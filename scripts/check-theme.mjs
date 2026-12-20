@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const LOCK_NAMESPACE = createHash("sha256").update(ROOT).digest("hex").slice(0, 8);
 const SHARED = path.join(ROOT, "_shared");
 const THEMES = path.join(ROOT, "themes");
 /** 0.6.9 单一主题能力目录：每个主题的 .site.json#capabilities.provides 只能引用这里登记过的 key。 */
@@ -325,7 +326,7 @@ function pidIsAlive(pid) {
 }
 
 function acquireThemeLock(theme) {
-  const lockFile = path.join(os.tmpdir(), `colophon-check-${theme}.lock`);
+  const lockFile = path.join(os.tmpdir(), `colophon-check-${LOCK_NAMESPACE}-${theme}.lock`);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       fs.writeFileSync(lockFile, `${process.pid}\n`, { flag: "wx" });
@@ -334,11 +335,13 @@ function acquireThemeLock(theme) {
     } catch {
       let owner = 0;
       try {
-        owner = Number(fs.readFileSync(lockFile, "utf8").trim());
+        const parsed = Number(fs.readFileSync(lockFile, "utf8").trim());
+        owner = Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
       } catch {
         owner = 0;
       }
-      if (owner > 0 && owner !== process.pid && !pidIsAlive(owner)) {
+      // 空锁、损坏锁或死进程锁都可回收；只有存活的其他进程才视为占用。
+      if (owner === 0 || (owner !== process.pid && !pidIsAlive(owner))) {
         try {
           fs.rmSync(lockFile, { force: true });
         } catch {
@@ -408,9 +411,12 @@ function assertSync(theme, themeDir) {
   const destDir = path.join(themeDir, "src", "_colophon");
   const destFiles = relList(destDir);
   for (const rel of sharedFiles) {
+    const src = path.join(SHARED, rel);
     const dest = path.join(destDir, rel);
+    if (fs.lstatSync(src).isSymbolicLink()) fail(theme, `_shared/${rel} 不能是符号链接`);
     if (!fs.existsSync(dest)) fail(theme, `src/_colophon/${rel} 缺失，请运行 pnpm sync:kit`);
-    if (!fs.readFileSync(path.join(SHARED, rel)).equals(fs.readFileSync(dest))) {
+    if (fs.lstatSync(dest).isSymbolicLink()) fail(theme, `src/_colophon/${rel} 不能是符号链接`);
+    if (!fs.readFileSync(src).equals(fs.readFileSync(dest))) {
       fail(theme, `src/_colophon/${rel} 与 _shared/${rel} 不一致，请运行 pnpm sync:kit`);
     }
   }
@@ -725,6 +731,13 @@ function staticChecks(theme, themeDir) {
     themeLicense === `MIT License\n\nCopyright (c) 2026 Colophon contributors\n\n${MIT_LICENSE_BODY}`,
     "主题 LICENSE 必须是带 Copyright (c) 2026 Colophon contributors 版权行的完整 MIT 许可",
   );
+  const gitignorePath = path.join(themeDir, ".gitignore");
+  const gitignoreLines = fs.existsSync(gitignorePath)
+    ? fs.readFileSync(gitignorePath, "utf8").split(/\r?\n/).map((line) => line.trim())
+    : [];
+  for (const pattern of [".env", ".env.*", ".DS_Store", "*.log", ".build/", ".colophon-build.lock"]) {
+    warnOrFail(theme, gitignoreLines.includes(pattern), `.gitignore 缺少 ${pattern}（覆盖骨架后会丢失密钥或本地产物保护）`);
+  }
   if (theme !== "template") {
     const upstreamLicensePath = path.join(themeDir, "LICENSE.upstream");
     warnOrFail(theme, fs.existsSync(upstreamLicensePath), "缺少 LICENSE.upstream（上游 MIT 版权与许可全文）");
@@ -745,10 +758,17 @@ function staticChecks(theme, themeDir) {
           .slice(3)
           .every((line) => /^Copyright \(c\) \d{4} .+$/.test(line) && !/^Copyright \(c\) \d{4} Colophon contributors$/.test(line));
     }
+    const registryEntry = (THEME_REGISTRY.themes ?? []).find((entry) => entry.id === theme);
+    const expectedUpstream = typeof registryEntry?.upstream === "string" ? registryEntry.upstream.trim() : "";
     warnOrFail(
       theme,
-      /^Upstream theme: https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(firstLine),
-      "LICENSE.upstream 首行必须写明 Upstream theme: https://github.com/<owner>/<repo>",
+      /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(expectedUpstream),
+      `themes.json 缺少 ${theme} 的 upstream 仓库映射`,
+    );
+    warnOrFail(
+      theme,
+      /.+/.test(expectedUpstream) && firstLine === `Upstream theme: ${expectedUpstream}`,
+      `LICENSE.upstream 首行必须与 themes.json#upstream 一致（Upstream theme: ${expectedUpstream || "https://github.com/<owner>/<repo>"}）`,
     );
     warnOrFail(
       theme,
@@ -759,6 +779,7 @@ function staticChecks(theme, themeDir) {
   const requiredOfl = {
     starfolio: ["OFL-Outfit.txt", "OFL-GeistMono.txt"],
     sphere: ["OFL-AtkinsonHyperlegible.txt"],
+    whono: ["OFL-LXGW-WenKai-Lite.txt", "OFL-NotoSerifSC.txt"],
   };
   for (const file of requiredOfl[theme] ?? []) {
     warnOrFail(theme, fs.existsSync(path.join(themeDir, file)), `缺少字体许可文件 ${file}`);
@@ -1516,7 +1537,6 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
           records.every((r) => !r?.url?.includes(fixtureDraftName) && !JSON.stringify(r).includes(fixtureDraftPhrase)),
           `[${lang}] 搜索索引不得收录草稿（${fixtureDraftName}）`,
         );
-        void expectedUrlBase;
       }
     }
     const postDetailHtmlForShare = fs.readFileSync(path.join(outDir, `${prefix}posts/${fixtureName}/index.html`), "utf8");
@@ -1552,7 +1572,13 @@ function checkBuilt(theme, themeDir, manifest, { basePath, expectRoot, bannerAss
     ];
     if (!prefix) requiredOutputs.push(["sitemap-index.xml", "sitemapindex"]);
     for (const [rel, needle] of requiredOutputs) {
-      warnOrFail(theme, fs.existsSync(path.join(outDir, prefix + rel)), `[${lang}] 缺少 ${prefix}${rel}`);
+      const outputPath = path.join(outDir, prefix + rel);
+      warnOrFail(theme, fs.existsSync(outputPath), `[${lang}] 缺少 ${prefix}${rel}`);
+      warnOrFail(
+        theme,
+        fs.readFileSync(outputPath, "utf8").includes(needle),
+        `[${lang}] ${prefix}${rel} 内容缺少 ${needle}`,
+      );
     }
     const robots = fs.readFileSync(path.join(outDir, prefix + "robots.txt"), "utf8");
     const expectedBase = basePath === "/" ? "/" : basePath.replace(/\/+$/, "") + "/";

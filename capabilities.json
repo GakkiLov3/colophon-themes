@@ -69,8 +69,8 @@
       "key": "pagination",
       "label": "分页导航",
       "labelEn": "Pagination",
-      "description": "文章与作品列表分页及 rel=prev/next 链接。",
-      "descriptionEn": "Paginated post and project listings with rel=prev/next links.",
+      "description": "文章列表分页及 rel=prev/next 链接。",
+      "descriptionEn": "Paginated post listings with rel=prev/next links.",
       "tier": "floor"
     },
     {
