@@ -710,6 +710,23 @@ function assertI18n(theme, themeDir) {
   }
 }
 
+function findLegacyNotesRegex(dir, base = dir) {
+  if (!fs.existsSync(dir)) return null;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if ([".astro", ".build", "dist", "node_modules"].includes(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const found = findLegacyNotesRegex(full, base);
+      if (found) return found;
+    } else if (/\.(?:astro|ts|tsx|js|mjs)$/.test(entry.name)) {
+      const source = fs.readFileSync(full, "utf8");
+      // 旧写法会把 /tags/notes/、/posts/notes/ 误判成小笺页。
+      if (/isNotesPage\s*=\s*\//.test(source)) return path.relative(base, full).split(path.sep).join("/");
+    }
+  }
+  return null;
+}
+
 function staticChecks(theme, themeDir) {
   const manifestPath = path.join(themeDir, ".site.json");
   warnOrFail(theme, fs.existsSync(manifestPath), "缺少 .site.json");
@@ -738,6 +755,12 @@ function staticChecks(theme, themeDir) {
   for (const pattern of [".env", ".env.*", ".DS_Store", "*.log", ".build/", ".colophon-build.lock"]) {
     warnOrFail(theme, gitignoreLines.includes(pattern), `.gitignore 缺少 ${pattern}（覆盖骨架后会丢失密钥或本地产物保护）`);
   }
+  const legacyNotesFile = findLegacyNotesRegex(path.join(themeDir, "src"));
+  warnOrFail(
+    theme,
+    legacyNotesFile === null,
+    `${legacyNotesFile} 仍使用旧 isNotesPage 正则；请改用 isNoteNavActive(noteHref(...))，避免误判 /tags/notes/ 或 /posts/notes/`,
+  );
   if (theme !== "template") {
     const upstreamLicensePath = path.join(themeDir, "LICENSE.upstream");
     warnOrFail(theme, fs.existsSync(upstreamLicensePath), "缺少 LICENSE.upstream（上游 MIT 版权与许可全文）");
