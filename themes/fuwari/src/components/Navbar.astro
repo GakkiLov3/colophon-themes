@@ -7,7 +7,7 @@ import { navBarConfig, siteConfig, siteIdentity } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
-import { isNoteNavActive } from "../_colophon/notes";
+import { isNoteNavActive, noteHref } from "../_colophon/notes";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import SearchBox from "../_colophon/Search.astro";
 import { localizeEntries } from "../_colophon/localized-content";
@@ -17,7 +17,7 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
 const searchBase = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const isNotesPage = /\/notes\/?$/.test(Astro.url.pathname);
+const isNotesPage = isNoteNavActive(noteHref(searchBase, "notes/"), Astro.url.pathname, searchBase);
 const searchPosts = localizeEntries(await getCollection("posts"), siteConfig.lang).filter((post) => !post.data.draft);
 const searchProjects = localizeEntries(await getCollection("projects"), siteConfig.lang);
 const searchRecords = [
