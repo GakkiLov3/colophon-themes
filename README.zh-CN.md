@@ -14,18 +14,19 @@
 
 | ID | 名称 | 风格 | 运行环境 | 语言外壳 | 演示站 | 上游（MIT） |
 |---|---|---|---|---|---|---|
-| `fuwari` | **Fuwari** | 侧栏卡片，作品集 + 随笔 | Astro 5 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-fuwari/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
+| `fuwari` | **Fuwari** | 侧栏卡片，作品集 + 随笔 | Astro 7 · pnpm · Node 22 | `zh_CN` `zh_TW` `en` `ko` | [Demo](https://gakkilov3.github.io/colophon-fuwari/) | [saicaca/fuwari](https://github.com/saicaca/fuwari) |
 | `firefly` | **Firefly** | 功能旗舰：卡片侧栏、项目筛选、字数统计与更丰富的阅读设置 | Astro 7 · pnpm · Node 22 (≥22.23.4) | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-firefly/) | [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly) |
-| `gyoza` | **Gyoza** | 可爱轻盈的手作风：圆形头像首屏、渐变高亮、文章卡片与年份归档 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-gyoza/) | [lxchapu/astro-gyoza](https://github.com/lxchapu/astro-gyoza) |
-| `whono` | **Whono** | 中文极简双栏写作：衬线排印、圆点侧栏导航、阅读模式与手写感注释 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-whono/) | [cxro/astro-whono](https://github.com/cxro/astro-whono) |
-| `starfolio` | **Starfolio** | 现代开发者作品集：简历式首屏、精选项目与清爽的文章列表 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-starfolio/) | [webrating/starfolio](https://github.com/webrating/starfolio) |
-| `misthaven` | **Misthaven** | 安静极简博客：雾面留白、舒适阅读与克制的动效 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-misthaven/) | [CnBarrier404/astro-theme-misthaven](https://github.com/CnBarrier404/astro-theme-misthaven) |
-| `zaggonaut` | **Zaggonaut** | 复古高对比个人站：粗描边、偏移硬阴影、像素感等宽标题与滚动 marquee | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-zaggonaut/) | [RATIU5/zaggonaut](https://github.com/RATIU5/zaggonaut) |
-| `multiterm` | **Multiterm** | 终端等宽风格个人站：窗口标题栏 hero、提示符细节、浅色纸面与深色荧光终端主题 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-multiterm/) | [Multiterm](https://github.com/stelcodes/multiterm-astro) |
-| `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 5 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
-| `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 24 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
+| `gyoza` | **Gyoza** | 可爱轻盈的手作风：圆形头像首屏、渐变高亮、文章卡片与年份归档 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-gyoza/) | [lxchapu/astro-gyoza](https://github.com/lxchapu/astro-gyoza) |
+| `whono` | **Whono** | 中文极简双栏写作：衬线排印、圆点侧栏导航、阅读模式与手写感注释 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-whono/) | [cxro/astro-whono](https://github.com/cxro/astro-whono) |
+| `constructa` | **Constructa** | 构成主义作品集：大胆海报、六套配色与可打印的作品档案 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-constructa/) | [MiraHikari/astro-constructivist](https://github.com/MiraHikari/astro-constructivist) |
+| `starfolio` | **Starfolio** | 现代开发者作品集：简历式首屏、精选项目与清爽的文章列表 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-starfolio/) | [webrating/starfolio](https://github.com/webrating/starfolio) |
+| `misthaven` | **Misthaven** | 安静极简博客：雾面留白、舒适阅读与克制的动效 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-misthaven/) | [CnBarrier404/astro-theme-misthaven](https://github.com/CnBarrier404/astro-theme-misthaven) |
+| `zaggonaut` | **Zaggonaut** | 复古高对比个人站：粗描边、偏移硬阴影、像素感等宽标题与滚动 marquee | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-zaggonaut/) | [RATIU5/zaggonaut](https://github.com/RATIU5/zaggonaut) |
+| `multiterm` | **Multiterm** | 终端等宽风格个人站：窗口标题栏 hero、提示符细节、浅色纸面与深色荧光终端主题 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-multiterm/) | [Multiterm](https://github.com/stelcodes/multiterm-astro) |
+| `sphere` | **Astro Sphere** | 大标题首页，单页叙事 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-sphere/) | [markhorn-dev/astro-sphere](https://github.com/markhorn-dev/astro-sphere) |
+| `cactus` | **Astro Cactus** | 极简单栏，阅读优先 | Astro 7 · pnpm · Node 22 | `zh_CN` `en` | [Demo](https://gakkilov3.github.io/colophon-cactus/) | [chrismwilliams/astro-theme-cactus](https://github.com/chrismwilliams/astro-theme-cactus) |
 
-`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：0.7.4）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集主题。
+`themes/template` 是给主题作者用的最小合规模板，**不在**面向用户的 `themes.json` 中。`colophon-demo`、`colophon-fuwari`、`colophon-firefly`、`colophon-gyoza`、`colophon-whono`、`colophon-constructa`、`colophon-starfolio`、`colophon-misthaven`、`colophon-zaggonaut`、`colophon-multiterm`、`colophon-cactus`、`colophon-sphere` 是官方演示站（十二站同一人物、同一份内容，仅主题不同；当前 Colophon 版本：1.0.0）。Fuwari 保留为轻量经典款，Firefly 是功能旗舰，Gyoza 是轻盈可爱的手作风，Whono 是中文极简双栏写作主题，Constructa 是构成主义作品集，Starfolio 是开发者作品集，Misthaven 是安静极简博客，Zaggonaut 是复古高对比个人站。
 
 ## 目录
 
