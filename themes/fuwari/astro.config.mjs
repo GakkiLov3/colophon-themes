@@ -150,6 +150,7 @@ export default defineConfig({
 	vite: {
 		plugins: [colophonKatexWoff2Plugin()],
 		build: {
+			cssMinify: false,
 			rollupOptions: {
 				onwarn(warning, warn) {
 					// temporarily suppress this warning

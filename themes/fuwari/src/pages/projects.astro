@@ -30,14 +30,14 @@ const pageTitle = i18n(I18nKey.projects);
             return (
             <article class="card-base overflow-hidden" data-project-period={period} data-project-order={String(project.data.order ?? 0)}>
                 {project.data.cover && (
-                    <a href={getProjectUrlBySlug(project.slug)} aria-label={project.data.title} class="group block relative overflow-hidden">
+                    <a href={getProjectUrlBySlug(project.id)} aria-label={project.data.title} class="group block relative overflow-hidden">
                         <div class="absolute inset-0 z-10 transition group-hover:bg-black/20"></div>
                         <ImageWrapper src={project.data.cover} alt={project.data.title} class="w-full aspect-[16/9] transition group-hover:scale-[1.02]" />
                     </a>
                 )}
                 <div class="p-5">
                     <h2 class="text-lg font-bold mb-1 text-black/90 dark:text-white/90">
-                        <a href={getProjectUrlBySlug(project.slug)} class="transition group relative inline-flex items-start gap-1 hover:text-[var(--primary)] dark:hover:text-[var(--primary)] active:text-[var(--title-active)] dark:active:text-[var(--title-active)]">
+                        <a href={getProjectUrlBySlug(project.id)} class="transition group relative inline-flex items-start gap-1 hover:text-[var(--primary)] dark:hover:text-[var(--primary)] active:text-[var(--title-active)] dark:active:text-[var(--title-active)]">
                             <span>{project.data.title}</span>
                             <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5" name="material-symbols:chevron-right-rounded"></Icon>
                             <Icon class="text-[var(--primary)] text-[2rem] transition hidden md:inline translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>

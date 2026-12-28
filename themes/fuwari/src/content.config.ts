@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
-import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
+import { glob } from "astro/loaders";
+import { isSafeAssetUrl, isSafeLink } from "./_colophon/social";
 
 /**
  * 内容约定（Colophon 全系统唯一不可变契约）：
@@ -9,6 +10,7 @@ import { isSafeAssetUrl, isSafeLink } from "../_colophon/social";
  */
 
 const postsCollection = defineCollection({
+	loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
 		published: z.coerce.date(),
@@ -40,6 +42,7 @@ const projectMonth = z
 	.transform((value) => value.trim());
 
 const projectsCollection = defineCollection({
+	loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
 		cover: z.string().optional().default("").transform((value) => (isSafeAssetUrl(value) ? value.trim() : "")),
@@ -59,6 +62,7 @@ const projectsCollection = defineCollection({
 });
 
 const specCollection = defineCollection({
+	loader: glob({ base: "./src/content/spec", pattern: "**/*.md" }),
 	schema: z.object({
 		lang: z.string().optional().default(""),
 		translationOf: z.string().optional().default(""),
@@ -67,6 +71,7 @@ const specCollection = defineCollection({
 
 /** 小笺：只允许扁平 *.md，frontmatter 只有 date（YYYY-MM-DD，支持字符串或 YAML Date），没有 tags */
 const notesCollection = defineCollection({
+	loader: glob({ base: "./src/content/notes", pattern: "*.md" }),
 	schema: z.object({
 		date: z
 			.union([z.string(), z.date()])
@@ -74,7 +79,7 @@ const notesCollection = defineCollection({
 	}),
 });
 
-export const collections = {
+export const collections: Record<string, any> = {
 	posts: postsCollection,
 	projects: projectsCollection,
 	spec: specCollection,

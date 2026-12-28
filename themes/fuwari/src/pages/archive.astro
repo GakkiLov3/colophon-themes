@@ -79,7 +79,7 @@ const dateFmt = new Intl.DateTimeFormat(String(siteConfig.lang).replace(/_/g, "-
 					return (
 						<li data-project-period={period} data-project-order={String(project.data.order ?? 0)} class="flex gap-3 text-sm">
 							<span class="opacity-55 font-mono">{period || `#${project.data.order ?? 0}`}</span>
-							<a class="hover:text-[var(--primary)] transition-colors" href={getProjectUrlBySlug(project.slug)}>{project.data.title}</a>
+							<a class="hover:text-[var(--primary)] transition-colors" href={getProjectUrlBySlug(project.id)}>{project.data.title}</a>
 						</li>
 					);
 				})}

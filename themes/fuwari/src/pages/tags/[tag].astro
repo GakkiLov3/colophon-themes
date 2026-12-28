@@ -20,7 +20,7 @@ export const getStaticPaths = (async () => {
 			if (tag.trim()) slugs.add(tagToSlug(tag));
 		}
 	}
-	return [...slugs].map((tag) => ({ params: { tag } }));
+	return [...slugs].map((tag: string) => ({ params: { tag } }));
 }) satisfies GetStaticPaths;
 
 const slug = Astro.params.tag ?? "";
@@ -28,7 +28,7 @@ const entries = localizeEntries(
 	await getCollection("posts", ({ data }) => (import.meta.env.PROD ? data.draft !== true : true)),
 	siteConfig.lang,
 )
-	.filter((post) => (post.data.tags ?? []).some((tag) => tag.trim() && tagToSlug(tag) === slug))
+	.filter((post) => (post.data.tags ?? []).some((tag: string) => tag.trim() && tagToSlug(tag) === slug))
 	.sort((a, b) => new Date(b.data.published).getTime() - new Date(a.data.published).getTime());
 const displayTag =
 	entries
@@ -53,7 +53,7 @@ const pageTitle = `#${displayTag.trim()}`;
 					category={entry.data.category}
 					published={entry.data.published}
 					updated={entry.data.updated}
-					url={getPostUrlBySlug(entry.slug)}
+					url={getPostUrlBySlug(entry.id)}
 					image={entry.data.cover}
 					description={entry.data.description}
 					draft={entry.data.draft}

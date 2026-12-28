@@ -7,6 +7,7 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { getDir, getPostUrlBySlug } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
+import { render } from "astro:content";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
 import { siteConfig, siteDefaultLanguage } from "../../config";
@@ -16,13 +17,13 @@ import { contentLangAttr } from "../../_colophon/localized-content";
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
 	return blogEntries.map((entry) => ({
-		params: { slug: entry.slug },
+		params: { slug: entry.id },
 		props: { entry },
 	}));
 }
 
 const { entry } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 const shareUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 <MainGridLayout banner={entry.data.cover} title={entry.data.title} description={entry.data.description} lang={entry.data.lang} setOGTypeArticle={true} headings={headings} cover={entry.data.cover} publishedDate={entry.data.published} updatedDate={entry.data.updated} tags={entry.data.tags}>
