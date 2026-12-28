@@ -6,7 +6,6 @@ import tailwind from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { satteriImgMetaPlugin } from "./src/_colophon/images";
 import { colophonKatexWoff2Plugin } from "./src/_colophon/katex";
@@ -15,7 +14,6 @@ import {
 	colophonTaskLabels,
 	satteriColophonMdastPlugins,
 } from "./src/_colophon/markdown";
-import { robotsPolicy } from "./src/_colophon/robots";
 import {
 	satteriAutolinkHeadingsPlugin,
 	satteriExternalLinksPlugin,
@@ -40,11 +38,6 @@ export default defineConfig({
 		icon(),
 		sitemap({ lastmod: new Date() }),
 		mdx(),
-		robotsTxt({
-			// 站点是否允许收录，由 site.json#features.robots 决定
-			policy: robotsPolicy(siteFeatures.robots),
-			sitemap: siteFeatures.robots === false ? false : true,
-		}),
 		webmanifest({
 			// See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md
 			name: siteConfig.title,
