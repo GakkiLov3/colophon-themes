@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directories:
+      - /themes/cactus
+      - /themes/constructa
+      - /themes/firefly
+      - /themes/fuwari
+      - /themes/gyoza
+      - /themes/misthaven
+      - /themes/multiterm
+      - /themes/sphere
+      - /themes/starfolio
+      - /themes/template
+      - /themes/whono
+      - /themes/zaggonaut
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      theme-deps:
+        update-types:
+          - minor
+          - patch
