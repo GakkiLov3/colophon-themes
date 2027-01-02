@@ -3,7 +3,11 @@
  * Colophon 目标为支持 woff2 的现代浏览器，在 Vite 处理 CSS 前去掉 woff/ttf 回退，
  * 构建只复制 woff2 字体（仍保留原 CSS 的 woff2 src）。
  */
-export function colophonKatexWoff2Plugin() {
+export function colophonKatexWoff2Plugin(): {
+  name: string;
+  enforce: "pre";
+  transform(code: string, id: string): { code: string; map: null } | null;
+} {
   return {
     name: "colophon-katex-woff2-only",
     enforce: "pre" as const,

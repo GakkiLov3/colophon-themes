@@ -26,7 +26,6 @@ export type {
 	ExpressiveCodeConfig,
 	MermaidConfig,
 	NavBarConfig,
-	PlantUMLConfig,
 	ProfileConfig,
 	SakuraConfig,
 	SidebarLayoutConfig,

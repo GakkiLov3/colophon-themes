@@ -1,7 +1,7 @@
-import { definePlugin } from "@expressive-code/core";
+import { definePlugin, type ExpressiveCodePlugin } from "@expressive-code/core";
 import type { Element } from "hast";
 
-export function pluginCustomCopyButton(copyLabel = "Copy code") {
+export function pluginCustomCopyButton(copyLabel = "Copy code"): ExpressiveCodePlugin {
 	return definePlugin({
 		name: "Custom Copy Button",
 		hooks: {
