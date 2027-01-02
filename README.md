@@ -8,7 +8,7 @@ English | [中文](./README.zh-CN.md)
 Each theme lives in its own directory under `themes/` and is registered with one entry in [`themes.json`](./themes.json). Adding a theme needs zero code changes in the Colophon app.
 
 - App: <https://colophonapp.pages.dev> · Main repo: <https://github.com/GakkiLov3/colophon> · [Releases](https://github.com/GakkiLov3/colophon/releases)
-- Contract and contributor workflow: [THEMES.md](./THEMES.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Contract and contributor workflow: [THEMES.md](./THEMES.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [AGENTS.md](./AGENTS.md)
 
 ## Included themes
 

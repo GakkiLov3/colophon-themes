@@ -51,14 +51,15 @@ cd themes/cactus && pnpm biome check
 
 ## Live verification (required for new or changed themes)
 
-1. Add the registration row (`id`, `name`, `description`, `descriptionEn`, `demo`, `dir`, `thumb`) to `themes.json` and push `main`.
+1. Add the registration row (`id`, `name`, `description`, `descriptionEn`, `demo`, `dir`, `thumb`) to `themes.json` on a feature branch, open a PR, wait for `Theme Contract CI` to pass, and Squash Merge into `main`.
 2. Create a test site in <https://colophonapp.pages.dev/app/> with the theme and publish once.
 3. `curl` every required route (`/`, `/posts/hello-world/`, `/projects/sample-project/`, `/about/`, `/archive/`, `/tags/`, `/projects/`, `/notes/`, `/404`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`), `og:image` and the `Powered by Colophon` footer credit; confirm `</html>` ending, one `<h1>`, project detail renders its Markdown body and linked images, clickable heatmap days and no `/notes/tag/`.
 4. Confirm the change in a real browser (desktop light/dark, declared languages, notes heatmap on a narrow viewport if touched).
 
 ## Pull requests
 
-Run `pnpm sync:kit:check`, `pnpm check:theme all`, and `node scripts/sync-kit.mjs` only when `_shared/` changed. CI runs the same checks. Include the commands you ran and either the live URLs or why a live check is not applicable (for example, docs-only changes).
+- Never commit or push directly to `main`, and never force-push or rewrite Git history. Branch off `main` (`feat/*`, `fix/*`, `chore/*`, `docs/*`, or `revert/*`), open a focused PR, wait for all `Theme Contract CI` checks to pass, and merge via **Squash Merge** (head branches are deleted automatically on merge). See [AGENTS.md](./AGENTS.md) for repo engineering constraints.
+- Run `pnpm sync:kit:check` and `pnpm check:theme all` before pushing (run `pnpm sync:kit` whenever `_shared/` changed). CI runs the same checks. Include the commands you ran and either the live URLs or why a live check is not applicable (for example, docs-only changes).
 
 ## License
 

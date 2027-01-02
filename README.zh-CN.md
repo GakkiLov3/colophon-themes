@@ -8,7 +8,7 @@
 每套主题是 `themes/` 下的独立目录，并在 [`themes.json`](./themes.json) 里登记一行；新增主题不需要改 Colophon 应用代码。
 
 - 应用：<https://colophonapp.pages.dev> · 主仓库：<https://github.com/GakkiLov3/colophon> · [版本更新](https://github.com/GakkiLov3/colophon/releases)
-- 主题契约与贡献流程：[THEMES.md](./THEMES.md) · [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)
+- 主题契约与贡献流程：[THEMES.md](./THEMES.md) · [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) · [AGENTS.md](./AGENTS.md)
 
 ## 收录主题
 

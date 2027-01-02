@@ -51,14 +51,15 @@ cd themes/cactus && pnpm biome check
 
 ## 真站验收（新增或改动主题必做）
 
-1. 在 `themes.json` 增加一行（`id`、`name`、`description`、`descriptionEn`、`demo`、`dir`、`thumb`），推送 `main`。
+1. 在特性分支把新主题登记进 `themes.json`（`id`、`name`、`description`、`descriptionEn`、`demo`、`dir`、`thumb`），提 PR 等 `Theme Contract CI` 全绿后 **Squash Merge** 进 `main`（不直接推送 `main`）。
 2. 在 <https://colophonapp.pages.dev/app/> 用该主题新建测试站并发布一次。
 3. 逐条 `curl` 必需路由（`/`、`/posts/hello-world/`、`/projects/sample-project/`、`/about/`、`/archive/`、`/tags/`、`/projects/`、`/notes/`、`/404`、`/rss.xml`、`/robots.txt`、`/sitemap-index.xml`）、`og:image` 与页脚 `Powered by Colophon` 署名；确认以 `</html>` 收尾、单一 `<h1>`、作品详情渲染 Markdown 正文与图片、热力图日期可点击跳转、无 `/notes/tag/`。
 4. 再用真实浏览器核对（桌面明暗、声明语言；若改了热力图再看窄屏）。
 
 ## Pull Request
 
-推送前跑 `pnpm sync:kit:check`、`pnpm check:theme all`；只有 `_shared/` 变化时才需要 `pnpm sync:kit`。CI 会跑同样检查。PR 说明写清已执行的命令和真站链接（仅文档改动可说明不适用原因）。
+- **禁止直接向 `main` 提交或推送**，禁止 force push 或改写历史。所有改动从 `main` 切短命分支（`feat/*`、`fix/*`、`chore/*`、`docs/*`、`revert/*`）→ 提 PR → 等待全部 `Theme Contract CI` 检查通过 → **Squash Merge**（合后自动删分支）；仓库工程约束见 [AGENTS.md](./AGENTS.md)。
+- 推送前跑 `pnpm sync:kit:check`、`pnpm check:theme all`；只有 `_shared/` 变化时才需要 `pnpm sync:kit`。CI 会跑同样检查。PR 说明写清已执行的命令和真站链接（仅文档改动可说明不适用原因）。
 
 ## 许可
 
