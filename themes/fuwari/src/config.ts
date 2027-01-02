@@ -31,17 +31,17 @@ export const siteLanguages: string[] = (() => {
 	return list.includes(fallbackLang) ? [fallbackLang, ...list.filter((item) => item !== fallbackLang)] : [fallbackLang, ...list];
 })();
 
-export const siteDefaultLanguage = siteLanguages[0];
+export const siteDefaultLanguage: string = siteLanguages[0];
 
 /** 站点级分享图（src/data/site.json#shareImage）：文章无封面时的回退，空值用主题默认 */
 const rawShareImage = (siteOptions as { shareImage?: unknown }).shareImage;
-export const siteShareImage =
+export const siteShareImage: string =
 	typeof rawShareImage === "string" && isSafeAssetUrl(rawShareImage) ? rawShareImage.trim() : "";
 
 const rawOptions = siteOptions as Record<string, unknown>;
 /** 站点身份（应用里「站点身份」那块写的值），没有就用主题默认 */
 const rawIdentity = (rawOptions.identity ?? {}) as { logo?: string; favicon?: string; footer?: string };
-export const siteIdentity = {
+export const siteIdentity: { logo: string; favicon: string; footer: string } = {
 	logo: typeof rawIdentity.logo === "string" && isSafeAssetUrl(rawIdentity.logo) ? rawIdentity.logo.trim() : "",
 	favicon: typeof rawIdentity.favicon === "string" && isSafeAssetUrl(rawIdentity.favicon) ? rawIdentity.favicon.trim() : "",
 	footer: typeof rawIdentity.footer === "string" ? rawIdentity.footer : "",
@@ -50,7 +50,7 @@ export const siteIdentity = {
 /** 主题支持的功能开关，写在 src/data/site.json#features */
 /** 访问统计：学生自己的 GoatCounter；我们只渲染脚本，不代持数据 */
 const rawAnalytics = (rawOptions.analytics ?? {}) as { id?: unknown; showOnSite?: unknown };
-export const siteAnalytics = {
+export const siteAnalytics: { id: string; showOnSite: boolean } = {
 	id: typeof rawAnalytics.id === "string" && /^[a-z0-9-]+$/i.test(rawAnalytics.id.trim()) ? rawAnalytics.id.trim() : "",
 	showOnSite: rawAnalytics.showOnSite === true,
 };
@@ -59,7 +59,7 @@ export const siteAnalytics = {
 export const siteVerification = ((siteOptions as { verification?: { google?: string; bing?: string } }).verification ??
 	{}) as { google?: string; bing?: string };
 
-export const siteFeatures = {
+export const siteFeatures: { rss: boolean; katex: boolean; robots: boolean } = {
 	rss: (siteOptions as { features?: { rss?: boolean } }).features?.rss !== false,
 	katex: (siteOptions as { features?: { katex?: boolean } }).features?.katex !== false,
 	robots: (siteOptions as { features?: { robots?: boolean } }).features?.robots !== false,

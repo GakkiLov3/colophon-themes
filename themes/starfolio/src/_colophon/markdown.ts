@@ -761,7 +761,18 @@ export function colophonRemarkPlugin(options: Partial<MarkdownLabels> = {}) {
 /* Satteri plugin definitions (Astro 7 / Cactus)                       */
 /* ------------------------------------------------------------------ */
 
-export function satteriColophonMdastPlugins(options: Partial<MarkdownLabels> = {}): Array<{ name: string; [key: string]: unknown }> {
+interface SatteriColophonMdastPlugin {
+  name: string;
+  heading(node: AnyNode): void;
+  textDirective(node: AnyNode): void;
+  leafDirective(node: AnyNode): void;
+  containerDirective(node: AnyNode): void;
+  blockquote(node: AnyNode): void;
+}
+
+export function satteriColophonMdastPlugins(
+  options: Partial<MarkdownLabels> = {},
+): SatteriColophonMdastPlugin[] {
   const labels = markdownLabels(options);
   return [
     {

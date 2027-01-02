@@ -16,7 +16,7 @@ function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-export async function GET(context: APIContext) {
+export async function GET(context: APIContext): Promise<Response> {
 	const blog = siteFeatures.rss ? await getSortedPosts() : [];
 	const feedSite = new URL(import.meta.env.BASE_URL, context.site ?? "https://example.com/").href;
 

@@ -163,13 +163,19 @@ export function applyImageMeta(tree: unknown, publicDir: string): void {
 }
 
 /** Remark/rehype (Astro 4/5) rehype plugin. */
-export function rehypeImgMeta() {
+export function rehypeImgMeta(): (tree: unknown) => void {
   const publicDir = path.resolve(process.cwd(), "public");
   return (tree: unknown) => applyImageMeta(tree, publicDir);
 }
 
 /** Satteri (Astro 7) hast plugin, shaped as a plain object. */
-export function satteriImgMetaPlugin() {
+export function satteriImgMetaPlugin(): {
+  name: string;
+  element: {
+    filter: string[];
+    visit(node: any, ctx: any): void;
+  };
+} {
   const publicDir = path.resolve(process.cwd(), "public");
   return {
     name: "colophon-img-meta",
